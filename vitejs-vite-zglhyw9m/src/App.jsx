@@ -52,6 +52,7 @@ import {
   Shuffle,
   CheckCircle2,
   Grid,
+  Menu,
 } from "lucide-react";
 
 const THEMES = [
@@ -271,6 +272,10 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
+  // Mobile-only drawers (never rendered on laptop/desktop)
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showMobileAccount, setShowMobileAccount] = useState(false);
+
   const [activeView, setActiveView] = useState("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("active");
@@ -321,6 +326,8 @@ export default function App() {
       } else if (e.key === "Escape") {
         setShowCmdPalette(false);
         setShowThemeMenu(false);
+        setShowMobileMenu(false);
+        setShowMobileAccount(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -441,12 +448,16 @@ export default function App() {
   const handleSignIn = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
+      setShowMobileAccount(false);
+      setShowMobileMenu(false);
     } catch (err) {
       showToast(err?.message || "Popup blocked — please try again.");
     }
   };
 
   const handleSignOut = async () => {
+    setShowMobileAccount(false);
+    setShowMobileMenu(false);
     if (user) await signOut(auth);
     setIsGuest(false);
   };
@@ -516,6 +527,7 @@ export default function App() {
     showToast(`Created list "${newListName.trim()}"`);
     setNewListName("");
     setShowNewListInput(false);
+    setShowMobileMenu(false);
   };
 
   const handleJoinList = async (e) => {
@@ -527,6 +539,7 @@ export default function App() {
       await updateDoc(doc(db, "lists", snap.docs[0].id), { members: arrayUnion(user.uid) });
       setActiveView(`list:${snap.docs[0].id}`);
       setJoinListCode("");
+      setShowMobileMenu(false);
       showToast(`Joined "${snap.docs[0].data().name}"!`);
     } else {
       showToast("No list found with that code");
@@ -677,7 +690,7 @@ export default function App() {
         </>
       )}
 
-      {/* LEFT SIDEBAR */}
+      {/* LEFT SIDEBAR (DESKTOP / LAPTOP — UNCHANGED) */}
       <aside className={`hidden md:flex w-64 shrink-0 border-r flex-col justify-between p-3.5 z-20 ${glassSidebar}`}>
         <div className="space-y-3 overflow-y-auto pr-0.5">
           <div className="flex items-center justify-between gap-2 px-1 py-1">
@@ -833,15 +846,25 @@ export default function App() {
 
       {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
-        <header className="px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
-            <h1 className={`text-2xl font-black tracking-tight ${theme.accent}`}>
+        <header className="px-4 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            {/* MOBILE-ONLY MENU BUTTON (opens sidebar drawer) */}
+            <button
+              onClick={() => setShowMobileMenu(true)}
+              className="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 shrink-0 transition"
+              title="Open menu & lists"
+              aria-label="Open menu"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
+            <h1 className={`text-xl sm:text-2xl font-black tracking-tight truncate ${theme.accent}`}>
               {searchQuery ? `Search: "${searchQuery}"` : viewTitle}
             </h1>
             {currentCustomList && (
               <button
                 onClick={() => setSharingListId(currentCustomList.id)}
-                className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition"
+                className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold flex items-center gap-1.5 shrink-0 transition"
               >
                 <Share2 className="w-3.5 h-3.5 text-cyan-400" />
                 Shared ({currentCustomList.members?.length || 1})
@@ -849,7 +872,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => {
                 setShowCmdPalette(true);
@@ -869,11 +892,12 @@ export default function App() {
 
             <button
               onClick={requestAlerts}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
+              className={`px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
                 notifPerm === "granted"
                   ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"
                   : "bg-white/10 border-white/15 hover:bg-white/20"
               }`}
+              title="Notifications"
             >
               <Bell className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{notifPerm === "granted" ? "Alerts On" : "Enable Alerts"}</span>
@@ -905,17 +929,52 @@ export default function App() {
 
             <button
               onClick={() => setShowThemeMenu(true)}
-              className={`px-3 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg hover:opacity-95 transition`}
+              className={`px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg hover:opacity-95 transition`}
               title="Open Theme Studio (24 Themes)"
             >
               <Palette className="w-4 h-4" />
               <span className="hidden sm:inline">Studio</span>
             </button>
+
+            {/* MOBILE-ONLY ACCOUNT AVATAR BUTTON */}
+            <button
+              onClick={() => setShowMobileAccount(true)}
+              className="md:hidden rounded-full border-2 border-white/25 overflow-hidden w-8 h-8 shrink-0 shadow-md active:scale-95 transition"
+              title="Account"
+              aria-label="Account"
+            >
+              {user?.photoURL ? (
+                <img src={user.photoURL} alt="Account" className="w-full h-full object-cover" />
+              ) : (
+                <div className={`w-full h-full bg-gradient-to-br ${theme.btn} text-white text-xs font-black flex items-center justify-center`}>
+                  {(user?.displayName || "G")[0]}
+                </div>
+              )}
+            </button>
           </div>
         </header>
 
+        {/* MOBILE-ONLY FILTER PILLS FOR TASK VIEWS */}
+        {!isSpecialView && (
+          <div className="sm:hidden px-4 pb-2 shrink-0">
+            <div className="flex items-center bg-black/20 p-1 rounded-xl border border-white/10 text-xs font-bold">
+              {["all", "active", "completed"].map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setFilterStatus(s)}
+                  className={`flex-1 py-1 rounded-lg capitalize transition ${
+                    filterStatus === s ? "bg-white/20 shadow-sm" : "opacity-65"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* VIEWS ROUTER WITH SMOOTH ENTRANCE */}
-        <div key={searchQuery ? "search" : activeView} className="flex-1 flex flex-col min-h-0 overflow-hidden animate-page-in">
+        <div key={searchQuery ? "search" : activeView} className="flex-1 flex flex-col min-h-0 overflow-hidden pb-14 md:pb-0 animate-page-in">
           {activeView === "dashboard" && !searchQuery ? (
             <DashboardMode user={user} isGuest={isGuest} isLight={isLight} tasks={tasks} onNavigate={(v) => setActiveView(v)} />
           ) : activeView === "calendar" && !searchQuery ? (
@@ -982,7 +1041,7 @@ export default function App() {
               </div>
 
               {!searchQuery && (
-                <form onSubmit={handleAddTask} className="px-5 sm:px-7 pb-16 md:pb-5 pt-2 shrink-0">
+                <form onSubmit={handleAddTask} className="px-5 sm:px-7 pb-3 md:pb-5 pt-2 shrink-0">
                   <div className={`rounded-2xl border p-3 shadow-2xl ${glassCard}`}>
                     <div className="flex items-center gap-2.5">
                       <Plus className="w-5 h-5 opacity-60 shrink-0" />
@@ -1071,6 +1130,263 @@ export default function App() {
           })}
         </nav>
       </main>
+
+      {/* MOBILE-ONLY SLIDE-OVER SIDEBAR DRAWER */}
+      {showMobileMenu && (
+        <div
+          className="md:hidden fixed inset-0 z-50 flex bg-black/60 backdrop-blur-xs"
+          onClick={() => setShowMobileMenu(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-72 max-w-[85vw] h-full border-r flex flex-col justify-between p-4 shadow-2xl animate-page-in ${
+              isLight ? "bg-white/95 border-slate-200 text-slate-900" : "bg-slate-950/95 border-white/15 text-white"
+            } backdrop-blur-2xl`}
+          >
+            <div className="space-y-3 overflow-y-auto pr-0.5">
+              {/* Account Header inside Mobile Drawer */}
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                <div
+                  onClick={() => {
+                    setShowMobileMenu(false);
+                    setShowMobileAccount(true);
+                  }}
+                  className="flex items-center gap-2.5 min-w-0 cursor-pointer"
+                >
+                  {user?.photoURL ? (
+                    <img src={user.photoURL} alt="User" className="w-10 h-10 rounded-full border-2 border-white/25 shadow-sm shrink-0" />
+                  ) : (
+                    <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${theme.btn} text-white font-black flex items-center justify-center shadow shrink-0`}>
+                      {(user?.displayName || "G")[0]}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold truncate">{user?.displayName || "Guest User"}</div>
+                    <div className="text-[11px] opacity-60 truncate">{user?.email || "Local Guest Mode"}</div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowMobileMenu(false)}
+                  className="p-1.5 rounded-xl hover:bg-white/10 shrink-0"
+                  aria-label="Close menu"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Search inside Mobile Drawer */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 opacity-50" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") setShowMobileMenu(false);
+                  }}
+                  placeholder="Search tasks..."
+                  className={`w-full pl-8 pr-3 py-2 rounded-xl border text-xs outline-none transition ${
+                    isLight ? "bg-slate-100 border-slate-200" : "bg-white/5 border-white/10"
+                  }`}
+                />
+              </div>
+
+              {/* All Views */}
+              <nav className="space-y-0.5">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeView === item.id && !searchQuery;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setActiveView(item.id);
+                        setShowMobileMenu(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm relative transition ${
+                        active
+                          ? isLight
+                            ? "bg-slate-900/10 font-extrabold shadow-sm"
+                            : "bg-white/15 font-extrabold ring-1 ring-white/15"
+                          : "opacity-80 hover:opacity-100 hover:bg-white/10"
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 truncate">
+                        {active && (
+                          <span className={`w-1 h-5 rounded-full bg-gradient-to-b ${theme.btn} absolute left-1`} />
+                        )}
+                        <Icon className={`w-4 h-4 shrink-0 ${item.color}`} />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.count > 0 && (
+                        <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${isLight ? "bg-slate-200/80 text-slate-700" : "bg-white/10 text-white/80"}`}>
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Custom & Shared Lists */}
+              {customLists.length > 0 && (
+                <div className="pt-2 border-t border-white/10 space-y-1">
+                  <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider opacity-45">
+                    Custom & Shared Lists
+                  </div>
+                  {customLists.map((list) => {
+                    const active = activeView === `list:${list.id}`;
+                    const listCount = activeTasks.filter((t) => t.listId === list.id).length;
+                    return (
+                      <button
+                        key={list.id}
+                        onClick={() => {
+                          setSearchQuery("");
+                          setActiveView(`list:${list.id}`);
+                          setShowMobileMenu(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm transition ${
+                          active
+                            ? isLight
+                              ? "bg-slate-900/10 font-extrabold"
+                              : "bg-white/15 font-extrabold ring-1 ring-white/15"
+                            : "opacity-80 hover:opacity-100 hover:bg-white/10"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 truncate">
+                          <List className="w-4 h-4 text-violet-400 shrink-0" />
+                          <span className="truncate">{list.name}</span>
+                        </span>
+                        <span className="flex items-center gap-1.5 shrink-0">
+                          {list.members?.length > 1 && <Users className="w-3.5 h-3.5 text-cyan-400" />}
+                          {listCount > 0 && <span className="text-[10px] font-bold opacity-65">{listCount}</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Actions: Join List, New List, Sign Out / Sign In */}
+            <div className="space-y-2 pt-3 border-t border-white/10">
+              {!isGuest && (
+                <form onSubmit={handleJoinList} className="flex items-center gap-1.5">
+                  <input
+                    value={joinListCode}
+                    onChange={(e) => setJoinListCode(e.target.value)}
+                    placeholder="Join list code"
+                    className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-xs outline-none ${
+                      isLight ? "bg-slate-100 border-slate-200" : "bg-white/5 border-white/10"
+                    }`}
+                  />
+                  {joinListCode.trim() && (
+                    <button type="submit" className={`px-3 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-bold`}>
+                      Join
+                    </button>
+                  )}
+                </form>
+              )}
+
+              {showNewListInput ? (
+                <form onSubmit={handleCreateList} className="flex items-center gap-1.5">
+                  <input
+                    autoFocus
+                    value={newListName}
+                    onChange={(e) => setNewListName(e.target.value)}
+                    placeholder="List name..."
+                    className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-xs outline-none ${
+                      isLight ? "bg-slate-100 border-slate-200" : "bg-white/10 border-white/15"
+                    }`}
+                  />
+                  <button type="submit" className="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">
+                    Add
+                  </button>
+                </form>
+              ) : (
+                <button
+                  onClick={() => setShowNewListInput(true)}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 transition"
+                >
+                  <Plus className="w-4 h-4" /> New list
+                </button>
+              )}
+
+              {isGuest ? (
+                <button
+                  onClick={handleSignIn}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold shadow"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-blue-600" /> Sign in with Google
+                </button>
+              ) : (
+                <button
+                  onClick={handleSignOut}
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 text-xs font-extrabold transition"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Sign Out
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE-ONLY QUICK ACCOUNT MODAL */}
+      {showMobileAccount && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowMobileAccount(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-xs rounded-3xl border p-6 text-center shadow-2xl animate-page-in ${
+              isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-900/95 border-white/15 text-white"
+            }`}
+          >
+            <div className="flex justify-end -mt-2 -mr-2 mb-1">
+              <button onClick={() => setShowMobileAccount(false)} className="p-1.5 rounded-xl hover:bg-white/10">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {user?.photoURL ? (
+              <img src={user.photoURL} alt="User" className="w-16 h-16 rounded-full border-2 border-white/25 mx-auto mb-3 shadow-lg" />
+            ) : (
+              <div className={`w-16 h-16 rounded-full bg-gradient-to-br ${theme.btn} text-white text-2xl font-black flex items-center justify-center mx-auto mb-3 shadow-lg`}>
+                {(user?.displayName || "G")[0]}
+              </div>
+            )}
+
+            <h3 className="text-lg font-black truncate">{user?.displayName || "Guest User"}</h3>
+            <p className="text-xs opacity-65 truncate mb-3">{user?.email || "Saved locally on this phone"}</p>
+
+            <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold mb-5 ${
+              isGuest ? "bg-amber-500/15 text-amber-400 border border-amber-500/25" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25"
+            }`}>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {isGuest ? "Guest Mode (No Cloud Sync)" : "Google Cloud Sync Active"}
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {isGuest && (
+                <button
+                  onClick={handleSignIn}
+                  className="w-full py-3 rounded-2xl bg-white text-slate-900 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg"
+                >
+                  <Sparkles className="w-4 h-4 text-blue-600" /> Sign in with Google
+                </button>
+              )}
+              <button
+                onClick={handleSignOut}
+                className="w-full py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 font-extrabold text-xs flex items-center justify-center gap-2"
+              >
+                <LogOut className="w-4 h-4" /> {isGuest ? "Back to Login Screen" : "Sign Out / Switch Account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 100/10 SLIDE-OVER THEME STUDIO DRAWER */}
       {showThemeMenu && (
