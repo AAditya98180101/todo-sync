@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.todo_sync_omega.twa",
+      "sha256_cert_fingerprints": [
+        "B4:3A:A1:B3:54:61:4C:55:E4:95:98:91:B1:4B:92:53:88:A1:EE:72:58:8B:9A:6D:1A:9C:38:A5:AC:75:9F:FA"
+      ]
+    }
+  }
+]
