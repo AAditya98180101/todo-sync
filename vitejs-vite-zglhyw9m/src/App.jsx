@@ -169,18 +169,19 @@ function LoginScreen({ theme, setThemeId, onGoogleSignIn, onGuest }) {
   const featured = THEMES.filter((t) => t.mode === theme.mode).slice(0, 7);
 
   return (
-    <div
-      className={`min-h-screen w-full bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} flex items-center justify-center p-4 relative overflow-hidden`}
-      style={getPatternStyle("dots", isLight)}
-    >
-      <div className={`w-[28rem] h-[28rem] rounded-full blur-3xl absolute -top-24 -left-24 animate-aurora ${theme.orb1}`} />
-      <div className={`w-[28rem] h-[28rem] rounded-full blur-3xl absolute -bottom-24 -right-24 animate-aurora ${theme.orb2}`} />
-      <div className={`w-72 h-72 rounded-full blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse ${theme.orb3}`} />
+    <div className={`h-screen w-full overflow-y-auto overscroll-contain bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} flex items-start sm:items-center justify-center p-4 py-6 relative`}>
+      {/* Pattern & Aurora Orbs kept in fixed non-scrolling layer */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0" style={getPatternStyle("dots", isLight)} />
+        <div className={`w-[28rem] h-[28rem] rounded-full blur-3xl absolute -top-24 -left-24 animate-aurora ${theme.orb1}`} />
+        <div className={`w-[28rem] h-[28rem] rounded-full blur-3xl absolute -bottom-24 -right-24 animate-aurora ${theme.orb2}`} />
+        <div className={`w-72 h-72 rounded-full blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse ${theme.orb3}`} />
+      </div>
 
-      <div className={`relative z-10 w-full max-w-4xl rounded-3xl border shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 glass-pro animate-page-in ${isLight ? "bg-white/80 border-slate-200" : "bg-slate-950/65 border-white/15"}`}>
-        <div className="p-8 sm:p-10 flex flex-col justify-between bg-gradient-to-br from-white/5 to-transparent">
+      <div className={`relative z-10 w-full max-w-4xl my-auto rounded-3xl border shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 glass-pro animate-page-in ${isLight ? "bg-white/85 border-slate-200" : "bg-slate-950/65 border-white/15"}`}>
+        <div className="p-6 sm:p-10 flex flex-col justify-between bg-gradient-to-br from-white/5 to-transparent">
           <div>
-            <div className="flex items-center gap-2.5 mb-6">
+            <div className="flex items-center gap-2.5 mb-5">
               <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg`}>
                 <Check className="w-6 h-6 text-white stroke-[3]" />
               </div>
@@ -189,15 +190,15 @@ function LoginScreen({ theme, setThemeId, onGoogleSignIn, onGuest }) {
                 Pro Studio
               </span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black leading-tight mb-3">
+            <h1 className="text-2xl sm:text-4xl font-black leading-tight mb-2.5">
               Tasks, Workouts, Focus, Habits & Patro — All in One.
             </h1>
-            <p className={`text-sm leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+            <p className={`text-xs sm:text-sm leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
               Real-time cloud sync, 100+ workouts, smart BMI & TDEE, Pomodoro with ambient sounds, habit heatmaps, sticky notes, and English/Nepali calendar — 100% free.
             </p>
           </div>
 
-          <div className="mt-8 space-y-3">
+          <div className="mt-6 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider opacity-70">Live Theme Preview (24)</span>
               <button
@@ -223,9 +224,9 @@ function LoginScreen({ theme, setThemeId, onGoogleSignIn, onGuest }) {
           </div>
         </div>
 
-        <div className={`p-8 sm:p-10 flex flex-col justify-center ${isLight ? "bg-white/60" : "bg-black/30"}`}>
-          <h2 className="text-2xl font-extrabold mb-2">Welcome back</h2>
-          <p className={`text-sm mb-7 ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+        <div className={`p-6 sm:p-10 flex flex-col justify-center ${isLight ? "bg-white/60" : "bg-black/30"}`}>
+          <h2 className="text-xl sm:text-2xl font-extrabold mb-1.5">Welcome back</h2>
+          <p className={`text-xs sm:text-sm mb-5 sm:mb-7 ${isLight ? "text-slate-600" : "text-slate-300"}`}>
             Sign in with Google to sync across all your devices & compete on the Friend Leaderboard.
           </p>
           <button
@@ -441,7 +442,7 @@ export default function App() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      showToast(err?.message || "Open Preview in a new tab to sign in with Google.");
+      showToast(err?.message || "Popup blocked — please try again.");
     }
   };
 
@@ -648,7 +649,6 @@ export default function App() {
 
   const isCompact = uiPrefs.density === "compact";
 
-  // Command Palette Filtered Items
   const qLower = cmdQuery.trim().toLowerCase();
   const cmdViews = navItems.filter((n) => !qLower || n.label.toLowerCase().includes(qLower));
   const cmdThemes = qLower
@@ -659,10 +659,15 @@ export default function App() {
     : [];
 
   return (
-    <div
-      className={`h-screen w-screen overflow-hidden flex bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}
-      style={getPatternStyle(uiPrefs.pattern, isLight)}
-    >
+    <div className={`h-screen w-screen overflow-hidden flex bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}>
+      {/* Background Pattern Overlay (separate from gradient so all 24 themes shine!) */}
+      {uiPrefs.pattern !== "none" && (
+        <div
+          className="absolute inset-0 pointer-events-none z-0"
+          style={getPatternStyle(uiPrefs.pattern, isLight)}
+        />
+      )}
+
       {/* Animated 3-Orb Aurora Background */}
       {uiPrefs.aurora && (
         <>
@@ -675,7 +680,6 @@ export default function App() {
       {/* LEFT SIDEBAR */}
       <aside className={`hidden md:flex w-64 shrink-0 border-r flex-col justify-between p-3.5 z-20 ${glassSidebar}`}>
         <div className="space-y-3 overflow-y-auto pr-0.5">
-          {/* Profile Header */}
           <div className="flex items-center justify-between gap-2 px-1 py-1">
             <div className="flex items-center gap-2.5 min-w-0">
               {user?.photoURL ? (
@@ -695,7 +699,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Search */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 opacity-50" />
             <input
@@ -708,7 +711,6 @@ export default function App() {
             />
           </div>
 
-          {/* Primary Navigation */}
           <nav className="space-y-0.5">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -745,7 +747,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Custom Shared Lists */}
           {customLists.length > 0 && (
             <div className="pt-2 border-t border-white/10 space-y-1">
               <div className="px-3 text-[10px] font-extrabold uppercase tracking-wider opacity-45">
@@ -786,7 +787,6 @@ export default function App() {
           )}
         </div>
 
-        {/* Footer Actions */}
         <div className="space-y-2 pt-2 border-t border-white/10">
           {!isGuest && (
             <form onSubmit={handleJoinList} className="flex items-center gap-1.5">
@@ -850,7 +850,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Command Palette Trigger */}
             <button
               onClick={() => {
                 setShowCmdPalette(true);
