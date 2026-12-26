@@ -157,7 +157,6 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
             lastOut = data[i];
             data[i] *= 3.5;
           } else {
-            // Soft Rain (filtered pink-ish noise)
             data[i] = (lastOut + 0.08 * white) / 1.08;
             lastOut = data[i];
             data[i] *= 1.8;
@@ -208,7 +207,6 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
             setFocusLog(nextLog);
             localStorage.setItem(focusKey, JSON.stringify(nextLog));
 
-            // Award +25 XP to shared XP!
             try {
               const fit = JSON.parse(localStorage.getItem(fitnessKey) || "{}");
               fit.xp = (fit.xp || 0) + 25;
@@ -264,27 +262,26 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
   const subText = isLight ? "text-slate-600" : "text-slate-300";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
-      <div className="max-w-4xl mx-auto space-y-5">
-        {/* Top Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
-            <div className={`text-xs font-bold uppercase ${subText}`}>Focused Today</div>
-            <div className="text-3xl font-black text-cyan-400 mt-1">{focusLog.todayMins || 0} min</div>
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-24">
+      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5">
+        {/* Top Stats — 3 compact boxes on mobile, full cards on laptop */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
+            <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Focused</div>
+            <div className="text-xl sm:text-3xl font-black text-cyan-400 mt-1">{focusLog.todayMins || 0}m</div>
           </div>
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
-            <div className={`text-xs font-bold uppercase ${subText}`}>Sessions Done</div>
-            <div className="text-3xl font-black text-emerald-400 mt-1">{focusLog.sessions || 0}</div>
+          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
+            <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Sessions</div>
+            <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1">{focusLog.sessions || 0}</div>
           </div>
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
-            <div className={`text-xs font-bold uppercase ${subText}`}>Reward</div>
-            <div className="text-3xl font-black text-violet-400 mt-1">+25 XP</div>
+          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
+            <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Reward</div>
+            <div className="text-xl sm:text-3xl font-black text-violet-400 mt-1">+25 XP</div>
           </div>
         </div>
 
         {/* Main Timer Card */}
         <div className={`rounded-3xl border p-6 sm:p-8 flex flex-col items-center text-center ${cardBg}`}>
-          {/* Preset Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
             {FOCUS_PRESETS.map((p) => (
               <button
@@ -322,7 +319,6 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
             {mode === "work" ? "Deep Focus Mode" : "Recharge Break"}
           </span>
 
-          {/* Circular Timer */}
           <div className="relative w-56 h-56 flex items-center justify-center my-2">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" stroke="currentColor" strokeOpacity="0.12" strokeWidth="6" fill="none" />
@@ -347,7 +343,6 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
             </div>
           </div>
 
-          {/* Link a Task */}
           <select
             value={linkedTaskId}
             onChange={(e) => setLinkedTaskId(e.target.value)}
@@ -365,7 +360,6 @@ export function FocusMode({ user, isLight = false, tasks = [], notifyExternal, p
               ))}
           </select>
 
-          {/* Controls */}
           <div className="flex items-center gap-3 mt-6 w-full max-w-sm">
             <button
               onClick={() => setRunning((r) => !r)}
@@ -451,7 +445,7 @@ export function HabitsMode({ user, isLight = false }) {
     } catch {}
     return {
       waterGoal: 8,
-      waterLog: {}, // { "YYYY-MM-DD": count }
+      waterLog: {},
       habits: DEFAULT_HABITS,
     };
   });
@@ -518,7 +512,6 @@ export function HabitsMode({ user, isLight = false }) {
   return (
     <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
       <div className="max-w-5xl mx-auto space-y-5">
-        {/* Water Tracker Card */}
         <div className="rounded-3xl p-6 bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-500 text-white shadow-xl">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -552,7 +545,6 @@ export function HabitsMode({ user, isLight = false }) {
           </div>
         </div>
 
-        {/* Habits List + Add Form */}
         <div className={`rounded-3xl border p-5 ${cardBg}`}>
           <h3 className="text-base font-extrabold mb-3">Today's Daily Habits</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -620,7 +612,6 @@ export function HabitsMode({ user, isLight = false }) {
           </form>
         </div>
 
-        {/* 28-Day Activity Heatmap */}
         <div className={`rounded-3xl border p-5 ${cardBg}`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-extrabold uppercase tracking-wider">28-Day Consistency Heatmap</h3>
@@ -762,7 +753,6 @@ export function NotesMode({ user, isGuest = false, isLight = false }) {
   return (
     <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
       <div className="max-w-5xl mx-auto space-y-5">
-        {/* Create Note */}
         <form onSubmit={addNote} className={`rounded-3xl border p-5 space-y-3 ${cardBg}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <input
@@ -801,7 +791,6 @@ export function NotesMode({ user, isGuest = false, isLight = false }) {
           </div>
         </form>
 
-        {/* Search */}
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3.5 top-3 opacity-50" />
           <input
@@ -814,7 +803,6 @@ export function NotesMode({ user, isGuest = false, isLight = false }) {
           />
         </div>
 
-        {/* Sticky Notes Grid */}
         {visible.length === 0 ? (
           <div className={`rounded-3xl border p-10 text-center opacity-70 ${cardBg}`}>
             <StickyNote className="w-10 h-10 mx-auto mb-2 opacity-60" />
@@ -892,7 +880,7 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
   const waterToday = habits.waterLog?.[todayKey] || 0;
   const focusToday = focus.todayDate === todayKey ? focus.todayMins || 0 : 0;
 
-  // Live Friend Leaderboard (syncs via Firestore "leaderboard" collection)
+  // Live Friend Leaderboard (respects Account "Hide from Leaderboard" privacy toggle)
   const [leaders, setLeaders] = useState([]);
   useEffect(() => {
     if (!user || isGuest) {
@@ -908,19 +896,21 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
       return;
     }
 
-    // Publish your live score
-    setDoc(
-      doc(db, "leaderboard", user.uid),
-      {
-        name: user.displayName || "Player",
-        photoURL: user.photoURL || "",
-        xp: fit.xp || 0,
-        level: lvl.level,
-        workouts: fit.totalWorkouts || 0,
-        updatedAt: Date.now(),
-      },
-      { merge: true }
-    ).catch(() => {});
+    const isHidden = localStorage.getItem("todo_sync_hide_leaderboard") === "true";
+    if (!isHidden) {
+      setDoc(
+        doc(db, "leaderboard", user.uid),
+        {
+          name: user.displayName || "Player",
+          photoURL: user.photoURL || "",
+          xp: fit.xp || 0,
+          level: lvl.level,
+          workouts: fit.totalWorkouts || 0,
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      ).catch(() => {});
+    }
 
     const unsub = onSnapshot(
       collection(db, "leaderboard"),
@@ -955,75 +945,103 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
   const subText = isLight ? "text-slate-600" : "text-slate-300";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-24">
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         {/* Greeting Hero */}
-        <div className="rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-3xl p-5 sm:p-7 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-3.5 sm:gap-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full w-fit mb-2">
+            <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full w-fit mb-2">
               All-In-One Command Center
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black">
+            <h2 className="text-xl sm:text-3xl font-black">
               {greeting}, {user?.displayName?.split(" ")[0] || "Champ"}!
             </h2>
-            <p className="text-sm text-white/85 mt-1">
+            <p className="text-xs sm:text-sm text-white/85 mt-1">
               Level {lvl.level} • {fit.xp || 0} Total XP • {activeTasksCount} tasks waiting
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => onNavigate("exercise")}
-              className="px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow"
             >
               <Dumbbell className="w-4 h-4" /> Start Workout
             </button>
             <button
               onClick={() => onNavigate("focus")}
-              className="px-4 py-2.5 rounded-xl bg-black/25 hover:bg-black/35 text-white text-xs font-extrabold flex items-center gap-1.5"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-black/25 hover:bg-black/35 text-white text-xs font-extrabold flex items-center gap-1.5"
             >
               <Target className="w-4 h-4" /> Start Focus
             </button>
           </div>
         </div>
 
-        {/* 4 Quick Bento Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <button onClick={() => onNavigate("myDay")} className={`text-left rounded-2xl border p-5 hover:scale-[1.015] transition ${cardBg}`}>
-            <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs font-bold uppercase ${subText}`}>Tasks</span>
-              <Sun className="w-5 h-5 text-sky-400" />
+        {/* 4 Quick Bento Cards — 2x2 Square Refined Grid on Phone, 4-col on Laptop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <button
+            onClick={() => onNavigate("myDay")}
+            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Tasks</span>
+              <div className="w-8 h-8 rounded-xl bg-sky-500/15 flex items-center justify-center">
+                <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+              </div>
             </div>
-            <div className="text-3xl font-black text-sky-400">{activeTasksCount}</div>
-            <div className={`text-xs mt-1 ${subText}`}>{completedTasksCount} completed</div>
+            <div>
+              <div className="text-3xl sm:text-3xl font-black text-sky-400 leading-none">{activeTasksCount}</div>
+              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>{completedTasksCount} completed</div>
+            </div>
           </button>
 
-          <button onClick={() => onNavigate("exercise")} className={`text-left rounded-2xl border p-5 hover:scale-[1.015] transition ${cardBg}`}>
-            <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs font-bold uppercase ${subText}`}>Fitness Level</span>
-              <Award className="w-5 h-5 text-emerald-400" />
+          <button
+            onClick={() => onNavigate("exercise")}
+            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Fitness</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+              </div>
             </div>
-            <div className="text-3xl font-black text-emerald-400">Lv. {lvl.level}</div>
-            <div className={`text-xs mt-1 ${subText}`}>{fit.totalWorkouts || 0} workouts done</div>
+            <div>
+              <div className="text-3xl sm:text-3xl font-black text-emerald-400 leading-none">Lv. {lvl.level}</div>
+              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>{fit.totalWorkouts || 0} workouts</div>
+            </div>
           </button>
 
-          <button onClick={() => onNavigate("focus")} className={`text-left rounded-2xl border p-5 hover:scale-[1.015] transition ${cardBg}`}>
-            <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs font-bold uppercase ${subText}`}>Focus Today</span>
-              <Clock className="w-5 h-5 text-cyan-400" />
+          <button
+            onClick={() => onNavigate("focus")}
+            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Focus</span>
+              <div className="w-8 h-8 rounded-xl bg-cyan-500/15 flex items-center justify-center">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+              </div>
             </div>
-            <div className="text-3xl font-black text-cyan-400">{focusToday}m</div>
-            <div className={`text-xs mt-1 ${subText}`}>Tap to start Pomodoro</div>
+            <div>
+              <div className="text-3xl sm:text-3xl font-black text-cyan-400 leading-none">{focusToday}m</div>
+              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>Start Pomodoro</div>
+            </div>
           </button>
 
-          <button onClick={() => onNavigate("habits")} className={`text-left rounded-2xl border p-5 hover:scale-[1.015] transition ${cardBg}`}>
-            <div className="flex items-center justify-between mb-2">
-              <span className={`text-xs font-bold uppercase ${subText}`}>Water Today</span>
-              <Droplets className="w-5 h-5 text-blue-400" />
+          <button
+            onClick={() => onNavigate("habits")}
+            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+          >
+            <div className="flex items-center justify-between">
+              <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Water</span>
+              <div className="w-8 h-8 rounded-xl bg-blue-500/15 flex items-center justify-center">
+                <Droplets className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
+              </div>
             </div>
-            <div className="text-3xl font-black text-blue-400">
-              {waterToday}/{habits.waterGoal || 8}
+            <div>
+              <div className="text-3xl sm:text-3xl font-black text-blue-400 leading-none">
+                {waterToday}/{habits.waterGoal || 8}
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>Log glasses</div>
             </div>
-            <div className={`text-xs mt-1 ${subText}`}>Tap to log glasses</div>
           </button>
         </div>
 
@@ -1033,7 +1051,7 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
             <h3 className="text-base font-extrabold flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" /> Friend XP Leaderboard
             </h3>
-            <span className={`text-xs ${subText}`}>Earn XP from Workouts & Focus sessions</span>
+            <span className={`text-xs hidden sm:inline ${subText}`}>Earn XP from Workouts & Focus sessions</span>
           </div>
           <div className="space-y-2.5">
             {leaders.map((p, i) => (
