@@ -1,4 +1,4 @@
-const CACHE_NAME = "todo-sync-offline-v3";
+const CACHE_NAME = "todo-sync-offline-v4";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -33,13 +33,16 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Never intercept Firebase Auth or Firestore network traffic
+  // Never intercept Firebase Auth, Google Sign-In, or Firestore traffic
   if (
-    url.hostname.includes("googleapis.com") && !url.hostname.includes("fonts.googleapis.com") ||
+    url.pathname.startsWith("/__/auth/") ||
+    url.pathname.startsWith("/__/firebase/") ||
+    (url.hostname.includes("googleapis.com") && !url.hostname.includes("fonts.googleapis.com")) ||
     url.hostname.includes("firebaseapp.com") ||
     url.hostname.includes("firebaseio.com") ||
-    url.hostname.includes("gstatic.com") && !url.hostname.includes("fonts.gstatic.com") ||
-    url.hostname.includes("accounts.google.com")
+    (url.hostname.includes("gstatic.com") && !url.hostname.includes("fonts.gstatic.com")) ||
+    url.hostname.includes("accounts.google.com") ||
+    url.hostname.includes("apis.google.com")
   ) {
     return;
   }
@@ -55,7 +58,13 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match("/index.html")))
+        .catch(() =>
+          caches.match(req).then((cached) => {
+            if (cached) return cached;
+            if (req.mode === "navigate") return caches.match("/index.html");
+            return new Response("", { status: 504 });
+          })
+        )
     );
     return;
   }
