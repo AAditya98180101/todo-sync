@@ -108,7 +108,6 @@ export default function MobileApp({
   savingPrivacy,
   toggleLeaderboardPrivacy,
   isOnline,
-  handleExportBackup,
 }) {
   const [showSearch, setShowSearch] = useState(false);
   const [showAddSheet, setShowAddSheet] = useState(false);
@@ -120,7 +119,7 @@ export default function MobileApp({
   const viewTitles = {
     dashboard: "Home",
     myDay: "My Day",
-    important: "Important",
+    important: "Starred",
     planned: "Planned",
     tasks: "All Tasks",
     exercise: "Fitness",
@@ -137,6 +136,47 @@ export default function MobileApp({
     const d = new Date();
     d.setDate(d.getDate() + offsetDays);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
+  const downloadFile = (content, filename, mime) => {
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {}
+  };
+
+  const exportAsTxt = () => {
+    const lines = [
+      `TO-DO SYNC CHECKLIST (${new Date().toLocaleDateString()})`,
+      "========================================",
+      "",
+      "ACTIVE TASKS:",
+      ...(activeTasks.length
+        ? activeTasks.map((t) => `[ ] ${t.title}${t.dueDate ? ` (Due: ${t.dueDate})` : ""}${t.important ? " ★" : ""}`)
+        : ["(None)"]),
+      "",
+      "COMPLETED TASKS:",
+      ...(tasks.filter((t) => t.completed).length
+        ? tasks.filter((t) => t.completed).map((t) => `[x] ${t.title}`)
+        : ["(None)"]),
+    ];
+    downloadFile(lines.join("\n"), `ToDo-Sync-Tasks-${getDateStr(0)}.txt`, "text/plain");
+  };
+
+  const exportAsCsv = () => {
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      ["Title", "Status", "Important", "My Day", "Due Date", "Alarm"].join(","),
+      ...tasks.map((t) =>
+        [esc(t.title), t.completed ? "Completed" : "Active", t.important ? "Yes" : "No", t.myDay ? "Yes" : "No", esc(t.dueDate || ""), esc(t.alarmAt || "")].join(",")
+      ),
+    ];
+    downloadFile(rows.join("\n"), `ToDo-Sync-Tasks-${getDateStr(0)}.csv`, "text/csv");
   };
 
   const onSubmitMobileTask = async (e) => {
@@ -174,7 +214,7 @@ export default function MobileApp({
               className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold flex items-center gap-1 shrink-0"
             >
               <Share2 className="w-3 h-3 text-cyan-400" />
-              <span>{currentCustomList.members?.length || 1}</span>
+              <span>Share ({currentCustomList.members?.length || 1})</span>
             </button>
           )}
         </div>
@@ -322,7 +362,6 @@ export default function MobileApp({
               })}
             </div>
 
-            {/* Quick Controls Card */}
             <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
               <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Quick Controls</div>
 
@@ -405,7 +444,6 @@ export default function MobileApp({
               </div>
             </div>
 
-            {/* Friend XP Leaderboard Privacy */}
             <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
               <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-65">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" /> Privacy & Leaderboard
@@ -435,7 +473,6 @@ export default function MobileApp({
               </div>
             </div>
 
-            {/* Essential Settings */}
             <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
               <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-65">
                 <Sliders className="w-3.5 h-3.5 text-sky-400" /> Essential Options
@@ -469,14 +506,25 @@ export default function MobileApp({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2.5 border-t border-white/10">
-                <div className="text-sm font-bold">Export Backup (.json)</div>
-                <button
-                  onClick={handleExportBackup}
-                  className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold flex items-center gap-1"
-                >
-                  <Download className="w-3.5 h-3.5" /> Save
-                </button>
+              <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
+                <div>
+                  <div className="text-sm font-bold">Save Tasks Copy</div>
+                  <div className="text-[11px] opacity-60">Checklist (.txt) or Excel (.csv)</div>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <button
+                    onClick={exportAsTxt}
+                    className="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" /> .txt
+                  </button>
+                  <button
+                    onClick={exportAsCsv}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 text-xs font-bold flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Excel
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -499,65 +547,70 @@ export default function MobileApp({
         ) : (
           /* ================= MOBILE TASKS & SHARED LISTS VIEW ================= */
           <>
-            {/* Horizontal Swipeable List Selector Pills */}
+            {/* CLEAN 4-COLUMN SMART LIST SEGMENTED BAR (FITS 100% ON SCREEN) */}
             {!searchQuery && (
-              <div className="px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-                {[
-                  { id: "myDay", label: "My Day", count: badgeCounts.myDay },
-                  { id: "important", label: "Important", count: badgeCounts.important },
-                  { id: "planned", label: "Planned", count: badgeCounts.planned },
-                  { id: "tasks", label: "All", count: badgeCounts.tasks },
-                ].map((pill) => {
-                  const active = activeView === pill.id;
-                  return (
-                    <button
-                      key={pill.id}
-                      onClick={() => setActiveView(pill.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 border transition shrink-0 ${
-                        active
-                          ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow-md`
-                          : isLight
-                          ? "bg-white/80 border-slate-200 text-slate-700"
-                          : "bg-white/5 border-white/10 text-white/80"
-                      }`}
-                    >
-                      <span>{pill.label}</span>
-                      {pill.count > 0 && (
-                        <span className={`text-[10px] px-1.5 rounded-full ${active ? "bg-black/20" : "bg-white/10"}`}>
-                          {pill.count}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+              <div className="px-4 pb-2 space-y-2 shrink-0">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    { id: "myDay", label: "My Day", icon: Sun, count: badgeCounts.myDay },
+                    { id: "important", label: "Starred", icon: Star, count: badgeCounts.important },
+                    { id: "planned", label: "Planned", icon: Calendar, count: badgeCounts.planned },
+                    { id: "tasks", label: "All", icon: Home, count: badgeCounts.tasks },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    const active = activeView === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => setActiveView(item.id)}
+                        className={`py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition ${
+                          active
+                            ? `bg-gradient-to-br ${theme.btn} text-white border-transparent shadow-md`
+                            : isLight
+                            ? "bg-white/80 border-slate-200 text-slate-700"
+                            : "bg-white/5 border-white/10 text-white/75"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1">
+                          <Icon className="w-3.5 h-3.5" />
+                          {item.count > 0 && <span className="text-[10px] opacity-90">{item.count}</span>}
+                        </div>
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-                {customLists.map((list) => {
-                  const active = activeView === `list:${list.id}`;
-                  return (
-                    <button
-                      key={list.id}
-                      onClick={() => setActiveView(`list:${list.id}`)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 border transition shrink-0 ${
-                        active
-                          ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow-md`
-                          : isLight
-                          ? "bg-white/80 border-slate-200 text-slate-700"
-                          : "bg-white/5 border-white/10 text-white/80"
-                      }`}
-                    >
-                      <List className="w-3 h-3" />
-                      <span>{list.name}</span>
-                      {list.members?.length > 1 && <Users className="w-3 h-3 text-cyan-300" />}
-                    </button>
-                  );
-                })}
+                {/* Compact Shared Lists + New/Join Row */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {customLists.map((list) => {
+                    const active = activeView === `list:${list.id}`;
+                    return (
+                      <button
+                        key={list.id}
+                        onClick={() => setActiveView(`list:${list.id}`)}
+                        className={`px-3 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
+                          active
+                            ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow`
+                            : isLight
+                            ? "bg-white/80 border-slate-200 text-slate-700"
+                            : "bg-white/5 border-white/10 text-white/80"
+                        }`}
+                      >
+                        <List className="w-3 h-3" />
+                        <span>{list.name}</span>
+                        {list.members?.length > 1 && <Users className="w-3 h-3 text-cyan-300" />}
+                      </button>
+                    );
+                  })}
 
-                <button
-                  onClick={() => setShowListSheet(true)}
-                  className="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap flex items-center gap-1 border border-dashed border-white/25 opacity-80 shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" /> List / Join
-                </button>
+                  <button
+                    onClick={() => setShowListSheet(true)}
+                    className="px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1 border border-dashed border-white/25 opacity-80"
+                  >
+                    <Plus className="w-3 h-3" /> New / Join List
+                  </button>
+                </div>
               </div>
             )}
 
@@ -706,7 +759,6 @@ export default function MobileApp({
               </button>
             </div>
 
-            {/* Quick Chips */}
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -737,7 +789,6 @@ export default function MobileApp({
               </button>
             </div>
 
-            {/* Date & Alarm Pickers */}
             <div className="grid grid-cols-2 gap-2.5">
               <div>
                 <label className="text-[10px] font-bold uppercase opacity-60 block mb-1">Due Date</label>
