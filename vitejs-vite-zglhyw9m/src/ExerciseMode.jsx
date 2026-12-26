@@ -215,7 +215,6 @@ function calculateBmiData({
 
   const markerPct = Math.min(98, Math.max(2, ((bmi - 12) / 28) * 100));
 
-  // Mifflin-St Jeor BMR & TDEE
   const bmr = Math.round(
     10 * weightKg + 6.25 * cm - 5 * parsedAge + (safeGender === "male" ? 5 : -161)
   );
@@ -226,7 +225,6 @@ function calculateBmiData({
   const cutCals = Math.max(minSafeCals, tdee - 400);
   const bulkCals = tdee + 300;
 
-  // Estimated Body Fat % (Deurenberg)
   const sexVal = safeGender === "male" ? 1 : 0;
   const rawBf =
     parsedAge < 16
@@ -315,6 +313,8 @@ function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", ac
   const dims =
     size === "lg"
       ? "w-52 h-52 sm:w-60 sm:h-60"
+      : size === "xs"
+      ? "w-11 h-11 sm:w-14 sm:h-14"
       : size === "sm"
       ? "w-14 h-14"
       : "w-20 h-20";
@@ -511,7 +511,6 @@ export default function ExerciseMode({
   const storageKey = `todo_sync_fitness_v5_${user?.uid || "guest"}`;
   const customLocalKey = `todo_sync_custom_workouts_v5_${user?.uid || "guest"}`;
 
-  // Navigation: "hub" | "detail" | "player" | "builder"
   const [page, setPage] = useState("hub");
   const [selectedWorkoutId, setSelectedWorkoutId] = useState(null);
   const [editingWorkoutId, setEditingWorkoutId] = useState(null);
@@ -531,7 +530,6 @@ export default function ExerciseMode({
     useAsianCutoffs: true,
   };
 
-  // User Fitness Stats + Saved BMI Inputs (Synced to localStorage + Firestore)
   const [stats, setStats] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -560,21 +558,26 @@ export default function ExerciseMode({
       { ...nextStats, updatedAt: Date.now() },
       { merge: true }
     ).catch(() => {});
-    setDoc(
-      doc(db, "leaderboard", user.uid),
-      {
-        uid: user.uid,
-        name: user.displayName || "Athlete",
-        photoURL: user.photoURL || "",
-        xp: nextStats.xp || 0,
-        level: lvl.level,
-        rank: lvl.rank,
-        streak: curStreak,
-        totalWorkouts: nextStats.totalWorkouts || 0,
-        updatedAt: Date.now(),
-      },
-      { merge: true }
-    ).catch(() => {});
+
+    // Respect Account "Hide from Friend XP Leaderboard" privacy toggle
+    const isHidden = localStorage.getItem("todo_sync_hide_leaderboard") === "true";
+    if (!isHidden) {
+      setDoc(
+        doc(db, "leaderboard", user.uid),
+        {
+          uid: user.uid,
+          name: user.displayName || "Athlete",
+          photoURL: user.photoURL || "",
+          xp: nextStats.xp || 0,
+          level: lvl.level,
+          rank: lvl.rank,
+          streak: curStreak,
+          totalWorkouts: nextStats.totalWorkouts || 0,
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      ).catch(() => {});
+    }
   };
 
   const updateStats = (updater) => {
@@ -585,7 +588,6 @@ export default function ExerciseMode({
     });
   };
 
-  // Live Firestore Listener for Fitness Stats & BMI Profile across devices
   useEffect(() => {
     if (!user || isGuest) {
       setCloudSynced(false);
@@ -608,7 +610,6 @@ export default function ExerciseMode({
           }));
           setCloudSynced(true);
         } else {
-          // First time signing in: seed cloud from existing local stats so zero XP is lost
           syncFitnessToCloud(statsRef.current);
           setCloudSynced(true);
         }
@@ -628,7 +629,6 @@ export default function ExerciseMode({
     }));
   };
 
-  // Custom Workouts
   const [customWorkouts, setCustomWorkouts] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(customLocalKey) || "[]");
@@ -640,7 +640,6 @@ export default function ExerciseMode({
   const [joinMsg, setJoinMsg] = useState("");
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Builder State
   const [builderName, setBuilderName] = useState("");
   const [builderTag, setBuilderTag] = useState("Full Body");
   const [builderGradient, setBuilderGradient] = useState(COVER_THEMES[0].cls);
@@ -651,7 +650,6 @@ export default function ExerciseMode({
   const [libDiff, setLibDiff] = useState("all");
   const [onlyLowImpact, setOnlyLowImpact] = useState(false);
 
-  // Custom Exercise Sub-Form
   const [exName, setExName] = useState("");
   const [exMuscle, setExMuscle] = useState("Full Body");
   const [exMode, setExMode] = useState("reps");
@@ -662,11 +660,10 @@ export default function ExerciseMode({
   const [exTip, setExTip] = useState("");
   const [exImageUrl, setExImageUrl] = useState("");
 
-  // Circuit Round-by-Round Player State
   const [roundIndex, setRoundIndex] = useState(1);
   const [exIndex, setExIndex] = useState(0);
   const [isRoundBreak, setIsRoundBreak] = useState(false);
-  const [phase, setPhase] = useState("work"); // "work" | "rest" | "done"
+  const [phase, setPhase] = useState("work");
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [phaseTotalSeconds, setPhaseTotalSeconds] = useState(30);
   const [isPaused, setIsPaused] = useState(false);
@@ -707,7 +704,6 @@ export default function ExerciseMode({
   const activeWorkout = allWorkouts.find((w) => w.id === selectedWorkoutId) || null;
   const activeExercises = getProgramExercises(activeWorkout, stats.difficulty);
 
-  // Total circuit rounds for the active workout
   const totalRounds = !activeWorkout
     ? 1
     : activeWorkout.tag === "Warm-Up" || activeWorkout.tag === "Cool-Down"
@@ -726,7 +722,6 @@ export default function ExerciseMode({
     else playDefaultBeep();
   };
 
-  // ---------------- CIRCUIT PLAYER TIMER ----------------
   useEffect(() => {
     if (page !== "player" || phase === "done" || isPaused) return;
     const currentEx = activeExercises[exIndex];
@@ -809,7 +804,6 @@ export default function ExerciseMode({
     setPhase("done");
   };
 
-  // CIRCUIT FLOW: Exercise 1 -> 2 -> ... -> Last (Round 1) -> Round Break -> Round 2!
   const handleCompleteExercise = (fromTimer = false) => {
     const currentEx = activeExercises[exIndex];
     if (!currentEx) return;
@@ -874,7 +868,6 @@ export default function ExerciseMode({
     speakCoach(`Round ${roundIndex}! ${currentEx?.name}. Let's go!`, voiceEnabled);
   };
 
-  // ---------------- BUILDER ACTIONS ----------------
   const openNewBuilder = () => {
     setEditingWorkoutId(null);
     setBuilderName("");
@@ -1083,7 +1076,6 @@ export default function ExerciseMode({
     `}</style>
   );
 
-  // ---------------- UPGRADED BMI & CALORIE CALCULATOR MODAL ----------------
   const bmiModal = showBmiModal && (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div className={`w-full max-w-2xl rounded-3xl border p-5 sm:p-6 relative max-h-[92vh] overflow-y-auto ${cardBg}`}>
@@ -1102,7 +1094,6 @@ export default function ExerciseMode({
           Age & gender-aware BMI (with under-20 growth percentiles) plus daily BMR & TDEE calorie targets.
         </p>
 
-        {/* Metric vs Imperial Toggle */}
         <div className="flex gap-2 mb-4">
           <button
             onClick={() => updateBmiField("unit", "metric")}
@@ -1122,7 +1113,6 @@ export default function ExerciseMode({
           </button>
         </div>
 
-        {/* Inputs: Gender, Age, Height, Weight */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
           <div>
             <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Gender</label>
@@ -1210,7 +1200,6 @@ export default function ExerciseMode({
           </div>
         </div>
 
-        {/* Activity Level Selector */}
         <div className="mb-4">
           <label className={`text-[11px] font-bold block mb-1.5 ${subText}`}>
             Daily Activity Level (for Calorie / TDEE)
@@ -1234,7 +1223,6 @@ export default function ExerciseMode({
           </div>
         </div>
 
-        {/* Adult Cutoff Toggle (20+ years only) */}
         {bmiResult && !bmiResult.isYouth && (
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
             <span className={`text-[11px] font-bold flex items-center gap-1.5 ${subText}`}>
@@ -1263,7 +1251,6 @@ export default function ExerciseMode({
           </div>
         )}
 
-        {/* Result Card */}
         {bmiResult ? (
           <div className="space-y-4">
             <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
@@ -1332,7 +1319,6 @@ export default function ExerciseMode({
               )}
             </div>
 
-            {/* Daily Calories (BMR & TDEE) */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 font-extrabold text-sm">
@@ -1783,7 +1769,7 @@ export default function ExerciseMode({
   }
 
   // ==========================================================
-  // SCREEN 4: WORKOUT STUDIO (100+ LIBRARY + CUSTOM + IMAGE UPLOAD)
+  // SCREEN 4: WORKOUT STUDIO
   // ==========================================================
   if (page === "builder") {
     return (
@@ -2124,42 +2110,48 @@ export default function ExerciseMode({
   }
 
   // ==========================================================
-  // SCREEN 1: WORKOUT HUB (WITH CLOUD-SYNCED STATS & BMI CARD)
+  // SCREEN 1: WORKOUT HUB (2x2 SQUARE GRID ON PHONE, UNCHANGED ON LAPTOP)
   // ==========================================================
   const activeDiffCfg = DIFFICULTIES[stats.difficulty] || DIFFICULTIES.medium;
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-20">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-20">
       {animKeyframes}
       {bmiModal}
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Top 4-Card Bento Row: Streak, Weekly Goal, Level & BMI */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
+      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
+        {/* Top 4-Card Bento Row — 2x2 Square Refined Grid on Phone, 4-col on Laptop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Streak */}
+          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <span className={`text-xs font-bold uppercase tracking-wider ${subText}`}>Streak</span>
-              <Flame className="w-5 h-5 text-orange-400" />
+              <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Streak</span>
+              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-orange-500/15 sm:bg-transparent flex items-center justify-center">
+                <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
+              </div>
             </div>
-            <div className="text-3xl font-black text-orange-400">
-              {streak} {streak === 1 ? "Day" : "Days"}
+            <div>
+              <div className="text-2xl sm:text-3xl font-black text-orange-400 leading-tight">
+                {streak} {streak === 1 ? "Day" : "Days"}
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>{stats.totalWorkouts || 0} sessions</div>
             </div>
-            <div className={`text-xs mt-1 ${subText}`}>{stats.totalWorkouts || 0} sessions done</div>
           </div>
 
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
-            <div className="flex items-center justify-between mb-1.5">
-              <span className={`text-xs font-bold uppercase tracking-wider ${subText}`}>
-                Weekly ({completedThisWeek}/{stats.weeklyGoal})
+          {/* Weekly Goal */}
+          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
+            <div className="flex items-center justify-between gap-1 mb-1.5">
+              <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate ${subText}`}>
+                Week {completedThisWeek}/{stats.weeklyGoal}
               </span>
               <button
                 onClick={() => setEditingGoal((v) => !v)}
-                className="text-[11px] px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1 font-semibold transition"
+                className="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-0.5 font-semibold shrink-0 transition"
               >
-                <Edit3 className="w-3 h-3" /> {editingGoal ? "Done" : "Edit"}
+                <Edit3 className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> {editingGoal ? "Ok" : "Edit"}
               </button>
             </div>
             {editingGoal ? (
-              <div className="flex items-center gap-1 mt-2.5">
+              <div className="grid grid-cols-7 gap-0.5 mt-2">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <button
                     key={d}
@@ -2167,7 +2159,7 @@ export default function ExerciseMode({
                       updateStats((s) => ({ ...s, weeklyGoal: d }));
                       setEditingGoal(false);
                     }}
-                    className={`flex-1 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                    className={`py-1.5 rounded-lg text-[10px] sm:text-xs font-extrabold transition ${
                       stats.weeklyGoal === d ? "bg-emerald-500 text-white" : "bg-white/10 hover:bg-white/20"
                     }`}
                   >
@@ -2176,13 +2168,13 @@ export default function ExerciseMode({
                 ))}
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-1 mt-2.5">
+              <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mt-2">
                 {weekDays.map((d) => {
                   const done = stats.completedDates.includes(d.key);
                   return (
                     <div key={d.key} className="flex flex-col items-center gap-0.5">
                       <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border ${
+                        className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[8px] sm:text-[10px] font-bold border ${
                           done
                             ? "bg-emerald-500 border-emerald-400 text-white"
                             : d.isToday
@@ -2190,9 +2182,9 @@ export default function ExerciseMode({
                             : "border-white/15 opacity-55"
                         }`}
                       >
-                        {done ? <Check className="w-3 h-3" /> : d.label[0]}
+                        {done ? <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> : d.label[0]}
                       </div>
-                      <span className="text-[9px] opacity-70">{d.label[0]}</span>
+                      <span className="text-[8px] sm:text-[9px] opacity-65">{d.label[0]}</span>
                     </div>
                   );
                 })}
@@ -2200,73 +2192,78 @@ export default function ExerciseMode({
             )}
           </div>
 
-          <div className={`rounded-2xl border p-4 ${cardBg}`}>
-            <div className="flex items-center justify-between mb-1">
-              <span className={`text-xs font-bold uppercase tracking-wider ${subText}`}>
+          {/* Level & XP */}
+          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
+            <div className="flex items-center justify-between gap-1 mb-1">
+              <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate ${subText}`}>
                 Lv. {levelInfo.level} • {levelInfo.rank}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 {cloudSynced && (
                   <span
                     title="XP, streak & BMI synced to cloud"
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[9px] font-bold"
+                    className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[9px] font-bold"
                   >
                     <Cloud className="w-3 h-3" /> Synced
                   </span>
                 )}
-                <Award className="w-5 h-5 text-violet-400" />
+                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" />
               </div>
             </div>
-            <div className="text-lg font-black text-violet-400">
-              {levelInfo.currentXp} / {levelInfo.nextLevelXp} XP
+            <div>
+              <div className="text-base sm:text-lg font-black text-violet-400">
+                {levelInfo.currentXp} / {levelInfo.nextLevelXp} XP
+              </div>
+              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+                <div
+                  className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 transition-all duration-500"
+                  style={{ width: `${levelInfo.pct}%` }}
+                />
+              </div>
+              <div className={`text-[10px] mt-1.5 truncate ${subText}`}>{activeDiffCfg.desc}</div>
             </div>
-            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
-              <div
-                className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 transition-all duration-500"
-                style={{ width: `${levelInfo.pct}%` }}
-              />
-            </div>
-            <div className={`text-[10px] mt-1.5 truncate ${subText}`}>{activeDiffCfg.desc}</div>
           </div>
 
           {/* BMI + TDEE Quick Card */}
           <button
             onClick={() => setShowBmiModal(true)}
-            className={`text-left rounded-2xl border p-4 hover:border-cyan-400/50 transition ${cardBg}`}
+            className={`text-left rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between hover:border-cyan-400/50 transition ${cardBg}`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className={`text-xs font-bold uppercase tracking-wider ${subText}`}>
-                BMI {bmiResult?.isYouth ? "• Youth" : "Index"}
+              <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>
+                BMI {bmiResult?.isYouth ? "• Youth" : ""}
               </span>
-              <Activity className="w-5 h-5 text-cyan-400" />
+              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-cyan-500/15 sm:bg-transparent flex items-center justify-center">
+                <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+              </div>
             </div>
             {bmiResult ? (
-              <>
-                <div className="flex items-baseline gap-2">
-                  <span className={`text-3xl font-black ${bmiResult.color}`}>{bmiResult.bmi}</span>
-                  <span className="text-xs font-bold opacity-80">{bmiResult.category}</span>
+              <div>
+                <div className="flex items-baseline gap-1.5 flex-wrap">
+                  <span className={`text-2xl sm:text-3xl font-black leading-none ${bmiResult.color}`}>{bmiResult.bmi}</span>
+                  <span className="text-[10px] sm:text-xs font-bold opacity-80 truncate">{bmiResult.category}</span>
                 </div>
-                <div className="text-[11px] mt-1 text-cyan-400 font-semibold">
-                  ~{bmiResult.tdee.toLocaleString()} kcal/day • Tap to edit →
+                <div className="text-[10px] sm:text-[11px] mt-1.5 text-cyan-400 font-semibold truncate">
+                  ~{bmiResult.tdee.toLocaleString()} kcal • Edit →
                 </div>
-              </>
+              </div>
             ) : (
-              <>
-                <div className="text-xl font-black text-cyan-400">Calculate</div>
-                <div className={`text-xs mt-1 ${subText}`}>Check BMI, calories & plan</div>
-              </>
+              <div>
+                <div className="text-lg sm:text-xl font-black text-cyan-400">Calculate</div>
+                <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>BMI & calories</div>
+              </div>
             )}
           </button>
         </div>
 
         {/* Difficulty Bar + BMI + Join Code + Studio */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 bg-black/25 p-1.5 rounded-2xl border border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-1 bg-black/25 p-1.5 rounded-2xl border border-white/10 w-full sm:w-auto">
             {Object.entries(DIFFICULTIES).map(([key, cfg]) => (
               <button
                 key={key}
                 onClick={() => updateStats((s) => ({ ...s, difficulty: key }))}
-                className={`px-4 py-1.5 rounded-xl text-xs font-extrabold transition ${
+                className={`flex-1 sm:flex-none px-3 sm:px-4 py-1.5 rounded-xl text-xs font-extrabold transition ${
                   stats.difficulty === key
                     ? `bg-gradient-to-r ${cfg.color} text-white shadow`
                     : "opacity-75 hover:opacity-100"
@@ -2277,20 +2274,20 @@ export default function ExerciseMode({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setShowBmiModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold flex items-center gap-1.5 transition"
+              className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold flex items-center gap-1.5 transition"
             >
-              <Activity className="w-4 h-4" /> BMI & Calories
+              <Activity className="w-4 h-4" /> BMI
             </button>
 
-            <form onSubmit={handleJoinCode} className="flex items-center gap-1.5">
+            <form onSubmit={handleJoinCode} className="flex items-center gap-1.5 flex-1 sm:flex-none">
               <input
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="Friend's code"
-                className={`w-28 px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
+                placeholder="Code"
+                className={`w-20 sm:w-28 px-2.5 sm:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
               />
               <button type="submit" className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
                 Join
@@ -2299,7 +2296,7 @@ export default function ExerciseMode({
 
             <button
               onClick={openNewBuilder}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 hover:opacity-95 transition"
+              className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 hover:opacity-95 transition"
             >
               <Plus className="w-4 h-4" /> Studio ({EXERCISE_LIBRARY.length}+)
             </button>
@@ -2308,12 +2305,12 @@ export default function ExerciseMode({
 
         {joinMsg && <div className="text-xs text-cyan-300 font-semibold">{joinMsg}</div>}
 
-        {/* All 8 Programs */}
+        {/* All 8 Programs — 2-Column Square Tiles on Phone, 4-Column on Laptop */}
         <div>
-          <h3 className="text-sm font-extrabold uppercase tracking-wider opacity-80 mb-3">
+          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80 mb-3">
             No-Equipment Programs ({activeDiffCfg.label} Mode)
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {PROGRAMS.map((prog) => {
               const count = getProgramExercises(prog, stats.difficulty).length;
               return (
@@ -2323,25 +2320,25 @@ export default function ExerciseMode({
                     setSelectedWorkoutId(prog.id);
                     setPage("detail");
                   }}
-                  className={`group text-left rounded-3xl overflow-hidden border hover:scale-[1.015] transition ${cardBg}`}
+                  className={`group text-left rounded-3xl overflow-hidden border active:scale-[0.98] sm:hover:scale-[1.015] transition flex flex-col ${cardBg}`}
                 >
-                  <div className={`h-24 p-4 bg-gradient-to-r ${prog.gradient} flex items-center justify-between text-white`}>
+                  <div className={`h-24 p-3 sm:p-4 bg-gradient-to-br ${prog.gradient} flex items-center justify-between gap-2 text-white`}>
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">
                         {prog.tieredExercises ? activeDiffCfg.label : "Mobility"}
                       </span>
-                      <div className="text-lg font-black truncate mt-1">{prog.name}</div>
+                      <div className="text-sm sm:text-lg font-black leading-tight mt-1.5 line-clamp-2">{prog.name}</div>
                     </div>
-                    <ExerciseVisual pose={prog.pose} size="sm" />
+                    <ExerciseVisual pose={prog.pose} size="xs" />
                   </div>
-                  <div className="p-4 flex items-center justify-between gap-2">
+                  <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 flex-1">
                     <div className="min-w-0">
-                      <p className={`text-xs truncate ${subText}`}>{prog.subtitle}</p>
-                      <div className="text-xs font-bold text-emerald-400 mt-1">
+                      <p className={`hidden sm:block text-xs truncate ${subText}`}>{prog.subtitle}</p>
+                      <div className="text-xs font-extrabold text-emerald-400 sm:mt-1">
                         {count} exercises
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 opacity-50 group-hover:translate-x-1 transition shrink-0" />
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 opacity-50 group-hover:translate-x-1 transition shrink-0" />
                   </div>
                 </button>
               );
@@ -2351,12 +2348,12 @@ export default function ExerciseMode({
 
         {/* Custom & Shared Workouts */}
         <div>
-          <h3 className="text-sm font-extrabold uppercase tracking-wider opacity-80 mb-3">
+          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80 mb-3">
             My Custom & Shared Workouts
           </h3>
           {customWorkouts.length === 0 ? (
-            <div className={`rounded-3xl border p-7 text-center ${cardBg}`}>
-              <p className={`text-sm ${subText} mb-3`}>
+            <div className={`rounded-3xl border p-6 sm:p-7 text-center ${cardBg}`}>
+              <p className={`text-xs sm:text-sm ${subText} mb-3`}>
                 Build complete circuit routines from {EXERCISE_LIBRARY.length}+ exercises and share them with friends!
               </p>
               <button
@@ -2367,7 +2364,7 @@ export default function ExerciseMode({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               {customWorkouts.map((w) => (
                 <button
                   key={w.id}
@@ -2375,25 +2372,25 @@ export default function ExerciseMode({
                     setSelectedWorkoutId(w.id);
                     setPage("detail");
                   }}
-                  className={`group text-left rounded-3xl overflow-hidden border hover:scale-[1.015] transition ${cardBg}`}
+                  className={`group text-left rounded-3xl overflow-hidden border active:scale-[0.98] sm:hover:scale-[1.015] transition flex flex-col ${cardBg}`}
                 >
-                  <div className={`h-20 p-4 bg-gradient-to-r ${w.gradient || COVER_THEMES[0].cls} flex items-center justify-between text-white`}>
+                  <div className={`h-20 p-3 sm:p-4 bg-gradient-to-r ${w.gradient || COVER_THEMES[0].cls} flex items-center justify-between gap-1.5 text-white`}>
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">
                         {w.tag || "Custom"}
                       </span>
-                      <div className="text-lg font-black truncate mt-0.5">{w.name}</div>
+                      <div className="text-sm sm:text-lg font-black truncate mt-1">{w.name}</div>
                     </div>
-                    <ExerciseVisual pose={w.pose || "jumping_jacks"} size="sm" />
+                    <ExerciseVisual pose={w.pose || "jumping_jacks"} size="xs" />
                   </div>
-                  <div className="p-4 flex items-center justify-between">
-                    <div>
-                      <div className={`text-xs ${subText}`}>{w.exercises?.length || 0} exercises</div>
+                  <div className="p-3 sm:p-4 flex items-center justify-between">
+                    <div className="min-w-0">
+                      <div className={`text-xs font-bold ${subText}`}>{w.exercises?.length || 0} moves</div>
                       {w.shareCode && (
-                        <div className="text-[11px] font-bold text-cyan-400 mt-0.5">Code: {w.shareCode}</div>
+                        <div className="text-[10px] sm:text-[11px] font-bold text-cyan-400 mt-0.5 truncate">Code: {w.shareCode}</div>
                       )}
                     </div>
-                    <ChevronRight className="w-5 h-5 opacity-50 group-hover:translate-x-1 transition shrink-0" />
+                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 opacity-50 group-hover:translate-x-1 transition shrink-0" />
                   </div>
                 </button>
               ))}
