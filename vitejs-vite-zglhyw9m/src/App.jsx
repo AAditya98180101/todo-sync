@@ -203,6 +203,7 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
   const isLight = theme.mode === "light";
   const featured = THEMES.filter((t) => t.mode === theme.mode).slice(0, 6);
   const [slide, setSlide] = useState(0);
+  const [demoDone, setDemoDone] = useState(false);
 
   const slides = [
     {
@@ -210,108 +211,181 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
       title: "Tasks & Shared Lists",
       desc: "Voice add, smart alarms & real-time friend checklists.",
       icon: CheckCircle2,
-      accent: "from-sky-500 to-indigo-500",
-      chip: "3 synced • Offline ready",
-      previewRows: ["Physics Ch. 4 revision", "Morning water & workout"],
+      accent: "from-sky-400 to-indigo-500",
+      glow: "bg-sky-400/30",
+      metric: "84%",
+      metricLabel: "Today's flow",
+      previewRows: [
+        { text: "Physics Ch. 4 revision at 6 PM", done: true },
+        { text: "Shared checklist with friend", done: false },
+      ],
     },
     {
       tag: "Voice Coach + XP",
       title: "100+ Home Workouts",
-      desc: "No-equipment plans, Smart BMI & daily streak rewards.",
+      desc: "No-equipment routines, Smart BMI & daily XP streaks.",
       icon: Dumbbell,
-      accent: "from-emerald-500 to-teal-500",
-      chip: "1,250 XP • 7-day streak",
-      previewRows: ["Full Body HIIT • 15 min", "Smart BMI & Protein sync"],
+      accent: "from-emerald-400 to-teal-500",
+      glow: "bg-emerald-400/30",
+      metric: "1,250 XP",
+      metricLabel: "7-day streak",
+      previewRows: [
+        { text: "Full Body HIIT • 15 min", done: true },
+        { text: "Smart BMI & Protein target", done: false },
+      ],
     },
     {
       tag: "India & Nepal",
       title: "Dual AD & BS Patro",
       desc: "Switch English & नेपाली calendar with festivals up to 2034.",
       icon: CalendarDays,
-      accent: "from-amber-500 to-rose-500",
-      chip: "2080–2090 BS • Festivals",
-      previewRows: ["पुष २०८३ • Dual view", "Dashain, Diwali & Chhath"],
+      accent: "from-amber-400 to-rose-500",
+      glow: "bg-amber-400/30",
+      metric: "2080–2090",
+      metricLabel: "Bikram Sambat",
+      previewRows: [
+        { text: "पुष २०८३ • Live dual dates", done: true },
+        { text: "Dashain, Diwali & Chhath", done: false },
+      ],
     },
     {
       tag: "Deep Work Studio",
       title: "Focus, Habits & Notes",
-      desc: "Pomodoro timer, ambient sounds & hydration heatmap.",
+      desc: "Pomodoro timer, ambient audio & hydration heatmap.",
       icon: Target,
-      accent: "from-fuchsia-500 to-violet-500",
-      chip: "25:00 Focus • 8/8 Water",
-      previewRows: ["Rain + Brown noise audio", "Pinned quick cloud notes"],
+      accent: "from-fuchsia-400 to-violet-500",
+      glow: "bg-fuchsia-400/30",
+      metric: "25:00",
+      metricLabel: "Focus session",
+      previewRows: [
+        { text: "Rain + Brown noise soundscape", done: true },
+        { text: "8/8 Water glasses tracked", done: false },
+      ],
     },
   ];
 
   useEffect(() => {
-    const id = setInterval(() => setSlide((s) => (s + 1) % slides.length), 3400);
+    const id = setInterval(() => setSlide((s) => (s + 1) % slides.length), 3800);
     return () => clearInterval(id);
   }, [slides.length]);
+
+  useEffect(() => {
+    const id = setInterval(() => setDemoDone((v) => !v), 2800);
+    return () => clearInterval(id);
+  }, []);
 
   const activeSlide = slides[slide];
   const SlideIcon = activeSlide.icon;
 
   const loginStyles = `
+    @keyframes authOrbitA {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(26px, 18px) scale(1.08); }
+    }
+    @keyframes authOrbitB {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-24px, -20px) scale(1.06); }
+    }
     @keyframes authSheetUp {
-      from { opacity: 0; transform: translateY(36px); }
+      from { opacity: 0; transform: translateY(42px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes authFade {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes authCardIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes authRowIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes authReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes authFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-6px); }
     }
+    @keyframes authFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes authProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
     @keyframes authSheen {
       0% { transform: translateX(-140%) skewX(-20deg); }
-      100% { transform: translateX(280%) skewX(-20deg); }
+      100% { transform: translateX(300%) skewX(-20deg); }
     }
-    .auth-sheet { animation: authSheetUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .auth-fade { animation: authFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .auth-float { animation: authFloat 4s ease-in-out infinite; }
+    @keyframes authRingPulse {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(1.22); opacity: 0; }
+    }
+    .auth-orbit-a { animation: authOrbitA 11s ease-in-out infinite; }
+    .auth-orbit-b { animation: authOrbitB 13s ease-in-out infinite; }
+    .auth-sheet { animation: authSheetUp 0.58s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .auth-card-in { animation: authCardIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .auth-row-in { animation: authRowIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .auth-reveal { animation: authReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .auth-float { animation: authFloat 4.2s ease-in-out infinite; }
+    .auth-float-slow { animation: authFloatSlow 5.2s ease-in-out infinite; }
+    .auth-progress { animation: authProgress 3.8s linear forwards; }
+    .auth-ring-pulse { animation: authRingPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
     .auth-sheen {
       position: absolute;
       inset: 0;
-      width: 40%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
-      animation: authSheen 3.6s ease-in-out infinite;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
+      animation: authSheen 3.4s ease-in-out infinite;
       pointer-events: none;
+    }
+    .auth-bar-sheen {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: authSheen 2.8s ease-in-out infinite;
     }
   `;
 
   // =========================================================================
-  // 1) BRAND-NEW MOBILE LOGIN UI (< 768px) — DOCKED BOTTOM LOGIN SHEET
+  // 1) REFINED MOBILE LOGIN UI (< 768px) — STORIES SHOWCASE + BOTTOM SHEET
   // =========================================================================
   if (isMobile) {
     return (
       <div className={`h-[100dvh] w-full overflow-hidden flex flex-col justify-between bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}>
         <style>{loginStyles}</style>
 
-        {/* Ambient Mesh Glow */}
+        {/* Orbiting Ambient Lights */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
           <div className="absolute inset-0" style={getPatternStyle("dots", isLight)} />
-          <div className={`w-80 h-80 rounded-full blur-3xl absolute -top-24 -right-20 animate-aurora opacity-80 ${theme.orb1}`} />
-          <div className={`w-72 h-72 rounded-full blur-3xl absolute top-1/3 -left-24 animate-aurora opacity-70 ${theme.orb2}`} />
+          <div className={`w-80 h-80 rounded-full blur-3xl absolute -top-24 -right-20 opacity-85 auth-orbit-a ${theme.orb1}`} />
+          <div className={`w-72 h-72 rounded-full blur-3xl absolute top-1/3 -left-24 opacity-75 auth-orbit-b ${theme.orb2}`} />
+          <div className={`w-56 h-56 rounded-full blur-3xl absolute bottom-44 right-0 opacity-50 auth-orbit-a ${theme.orb3}`} />
         </div>
 
         {/* TOP BAR */}
-        <div className="relative z-10 px-5 pt-5 flex items-center justify-between">
+        <div className="relative z-10 px-5 pt-5 flex items-center justify-between auth-reveal">
           <div className="flex items-center gap-2.5">
-            <div className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg ring-2 ring-white/25`}>
-              <Check className="w-5 h-5 text-white stroke-[3]" />
+            <div className="relative">
+              <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${theme.btn} blur-md opacity-60`} />
+              <div className={`relative w-9 h-9 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg ring-1 ring-white/30`}>
+                <Check className="w-5 h-5 text-white stroke-[3]" />
+              </div>
             </div>
             <div>
-              <div className="text-base font-black tracking-tight leading-none">To-Do Sync</div>
-              <div className="text-[10px] font-bold opacity-60 mt-0.5">100% Free • Offline Ready</div>
+              <div className="text-[15px] font-black tracking-[-0.02em] leading-none">To-Do Sync</div>
+              <div className="text-[10px] font-semibold opacity-55 mt-0.5 tracking-wide">Synced • Offline • Free</div>
             </div>
           </div>
 
           <button
             onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
-            className={`px-3 py-1.5 rounded-full border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md active:scale-95 transition ${
-              isLight ? "bg-white/85 border-slate-200 text-slate-800" : "bg-white/10 border-white/15 text-white"
+            className={`px-3 py-1.5 rounded-full border text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-xl active:scale-95 transition ${
+              isLight
+                ? "bg-white/85 border-slate-200/90 text-slate-800 shadow-xs"
+                : "bg-white/10 border-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
             }`}
           >
             {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
@@ -320,79 +394,121 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
         </div>
 
         {/* MIDDLE INTERACTIVE SHOWCASE */}
-        <div className="relative z-10 px-5 flex-1 flex flex-col justify-center items-center text-center gap-4 min-h-0">
-          <div
-            key={slide}
-            className={`w-full max-w-sm rounded-3xl border p-4 text-left backdrop-blur-xl shadow-2xl auth-fade ${
-              isLight ? "bg-white/85 border-slate-200/90" : "bg-white/10 border-white/15"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${activeSlide.accent} flex items-center justify-center text-white shadow-lg auth-float`}>
-                  <SlideIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-65">
-                    {activeSlide.tag}
-                  </div>
-                  <div className="text-sm font-black leading-tight">{activeSlide.title}</div>
-                </div>
-              </div>
-              <span className="text-[10px] font-extrabold px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-400/25 shrink-0">
-                LIVE
-              </span>
-            </div>
-
-            <p className={`text-xs leading-relaxed mb-3 ${isLight ? "text-slate-600" : "text-slate-200/85"}`}>
-              {activeSlide.desc}
-            </p>
-
-            <div className="space-y-1.5">
-              {activeSlide.previewRows.map((row) => (
-                <div
-                  key={row}
-                  className={`px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-2 ${
-                    isLight ? "bg-slate-100/90 text-slate-800" : "bg-black/25 text-white/90"
-                  }`}
-                >
-                  <span className={`w-2 h-2 rounded-full bg-gradient-to-r ${activeSlide.accent} shrink-0`} />
-                  <span className="truncate">{row}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Tappable Slide Indicators */}
-          <div className="flex items-center gap-1.5">
+        <div className="relative z-10 px-5 flex-1 flex flex-col justify-center items-center gap-3.5 min-h-0">
+          {/* Stories-Style Auto-Filling Progress Bars */}
+          <div className="w-full max-w-sm grid grid-cols-4 gap-1.5 px-1">
             {slides.map((s, i) => (
               <button
                 key={s.title}
                 onClick={() => setSlide(i)}
                 aria-label={s.title}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === slide ? `w-7 bg-gradient-to-r ${theme.btn}` : isLight ? "w-2 bg-slate-400/50" : "w-2 bg-white/25"
-                }`}
-              />
+                className={`h-1 rounded-full overflow-hidden ${isLight ? "bg-slate-900/15" : "bg-white/15"}`}
+              >
+                <div
+                  key={`${i}-${slide}`}
+                  className={`h-full rounded-full bg-gradient-to-r ${theme.btn} ${
+                    i < slide ? "w-full" : i === slide ? "auth-progress" : "w-0"
+                  }`}
+                />
+              </button>
             ))}
           </div>
+
+          {/* Tappable Glass Showcase Card */}
+          <button
+            type="button"
+            onClick={() => setSlide((s) => (s + 1) % slides.length)}
+            key={slide}
+            className={`w-full max-w-sm rounded-[28px] border p-4 text-left backdrop-blur-2xl shadow-2xl auth-card-in active:scale-[0.985] transition relative overflow-hidden ${
+              isLight
+                ? "bg-white/88 border-slate-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+                : "bg-white/[0.08] border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+            }`}
+          >
+            {/* Subtle corner glow matching active slide */}
+            <div className={`w-36 h-36 rounded-full blur-2xl absolute -top-12 -right-10 pointer-events-none ${activeSlide.glow}`} />
+
+            <div className="relative z-10 flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${activeSlide.accent} blur-md opacity-55`} />
+                  <div className={`relative w-11 h-11 rounded-2xl bg-gradient-to-br ${activeSlide.accent} flex items-center justify-center text-white shadow-lg ring-1 ring-white/30 auth-float`}>
+                    <SlideIcon className="w-5 h-5" />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold uppercase tracking-[0.12em] opacity-60">
+                    {activeSlide.tag}
+                  </div>
+                  <div className="text-[15px] font-black tracking-[-0.02em] leading-tight mt-0.5">
+                    {activeSlide.title}
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0">
+                <div className="text-xs font-black leading-none">{activeSlide.metric}</div>
+                <div className="text-[9px] font-bold opacity-55 mt-0.5">{activeSlide.metricLabel}</div>
+              </div>
+            </div>
+
+            <p className={`relative z-10 text-xs leading-relaxed mb-3 ${isLight ? "text-slate-600" : "text-slate-200/80"}`}>
+              {activeSlide.desc}
+            </p>
+
+            <div className="relative z-10 space-y-1.5">
+              {activeSlide.previewRows.map((row, rIdx) => (
+                <div
+                  key={row.text}
+                  style={{ animationDelay: `${90 + rIdx * 80}ms` }}
+                  className={`auth-row-in px-3 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 ${
+                    isLight ? "bg-slate-100/90 text-slate-800" : "bg-black/25 text-white/90 border border-white/[0.06]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <span
+                      className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                        row.done
+                          ? `bg-gradient-to-br ${activeSlide.accent} text-white`
+                          : isLight
+                          ? "border-2 border-slate-300"
+                          : "border-2 border-white/25"
+                      }`}
+                    >
+                      {row.done && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </span>
+                    <span className="truncate">{row.text}</span>
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80 shrink-0" />
+                </div>
+              ))}
+            </div>
+          </button>
+
+          <p className="text-[11px] font-semibold opacity-50 tracking-wide">
+            Tap card to preview features
+          </p>
         </div>
 
-        {/* BOTTOM DOCKED LOGIN SHEET */}
+        {/* DOCKED BOTTOM LOGIN SHEET */}
         <div
-          className={`relative z-20 w-full rounded-t-[32px] border-t px-5 pt-3 pb-6 shadow-2xl backdrop-blur-2xl auth-sheet ${
-            isLight ? "bg-white/95 border-slate-200 text-slate-900" : "bg-slate-950/90 border-white/15 text-white"
+          className={`relative z-20 w-full rounded-t-[34px] border-t px-5 pt-3 pb-6 shadow-2xl backdrop-blur-2xl auth-sheet ${
+            isLight
+              ? "bg-white/95 border-slate-200/90 text-slate-900"
+              : "bg-slate-950/88 border-white/15 text-white"
           }`}
         >
-          {/* Sheet Handle */}
-          <div className={`w-10 h-1 rounded-full mx-auto mb-4 ${isLight ? "bg-slate-300" : "bg-white/20"}`} />
+          {/* Glowing Top Edge Highlight */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+          {/* Sheet Pill Handle */}
+          <div className={`w-9 h-1 rounded-full mx-auto mb-4 ${isLight ? "bg-slate-300" : "bg-white/20"}`} />
 
           <div className="max-w-sm mx-auto">
-            <div className="flex items-center justify-between mb-3.5">
+            <div className="flex items-center justify-between mb-4">
               <div>
-                <h1 className="text-xl font-black tracking-tight leading-none">Get started</h1>
-                <p className={`text-[11px] mt-1 ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                  Sync across your phone & laptop instantly
+                <h1 className="text-[20px] font-black tracking-[-0.03em] leading-none">Sign in to sync</h1>
+                <p className={`text-[11px] mt-1 font-medium ${isLight ? "text-slate-500" : "text-slate-400"}`}>
+                  Instant live sync across phone & laptop
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -401,34 +517,36 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
                     key={t.id}
                     onClick={() => setThemeId(t.id)}
                     title={t.name}
-                    className={`w-5 h-5 rounded-full bg-gradient-to-br ${t.swatch} border-2 transition ${
-                      theme.id === t.id ? "border-white scale-115 ring-2 ring-white/40" : "border-white/20 opacity-75"
+                    className={`w-5 h-5 rounded-full bg-gradient-to-br ${t.swatch} border-2 active:scale-90 transition ${
+                      theme.id === t.id
+                        ? "border-white scale-115 shadow ring-2 ring-white/40"
+                        : "border-white/20 opacity-70"
                     }`}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Primary Google Login Button */}
+            {/* Primary Google Login CTA */}
             <button
               onClick={onGoogleSignIn}
-              className="relative overflow-hidden w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl active:scale-[0.98] transition mb-2.5 border border-slate-200"
+              className="relative overflow-hidden w-full py-3.5 px-4 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl active:scale-[0.98] transition mb-2.5 border border-slate-200/90"
             >
               <div className="auth-sheen" />
               <GoogleIcon />
-              <span className="relative z-10">Continue with Google</span>
+              <span className="relative z-10 tracking-[-0.01em]">Continue with Google</span>
             </button>
 
-            {/* Secondary Guest Button */}
+            {/* Secondary Guest CTA */}
             <button
               onClick={onGuest}
               className={`w-full py-3 px-4 rounded-2xl border font-bold text-xs active:scale-[0.98] transition ${
                 isLight
-                  ? "border-slate-300 bg-slate-50 text-slate-800"
-                  : "border-white/15 bg-white/5 text-white/90 hover:bg-white/10"
+                  ? "border-slate-200 bg-slate-100/70 text-slate-700 hover:bg-slate-100"
+                  : "border-white/12 bg-white/[0.04] text-white/85 hover:bg-white/10"
               }`}
             >
-              Continue as Guest (Offline)
+              Continue as Guest (Offline Local)
             </button>
           </div>
         </div>
@@ -437,145 +555,183 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
   }
 
   // =========================================================================
-  // 2) BRAND-NEW LAPTOP / DESKTOP LOGIN UI (>= 768px) — SPLIT-SCREEN STUDIO
+  // 2) REFINED LAPTOP / DESKTOP LOGIN UI (>= 768px) — SPLIT-SCREEN STUDIO
   // =========================================================================
   return (
     <div className={`h-screen w-screen overflow-hidden flex bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}>
       <style>{loginStyles}</style>
 
-      {/* Ambient Background */}
+      {/* Orbiting Ambient Background */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0" style={getPatternStyle("grid", isLight)} />
-        <div className={`w-[36rem] h-[36rem] rounded-full blur-3xl absolute -top-40 -left-24 animate-aurora opacity-80 ${theme.orb1}`} />
-        <div className={`w-[30rem] h-[30rem] rounded-full blur-3xl absolute -bottom-32 left-1/3 animate-aurora opacity-75 ${theme.orb2}`} />
+        <div className={`w-[38rem] h-[38rem] rounded-full blur-3xl absolute -top-44 -left-24 opacity-85 auth-orbit-a ${theme.orb1}`} />
+        <div className={`w-[32rem] h-[32rem] rounded-full blur-3xl absolute -bottom-36 left-1/3 opacity-75 auth-orbit-b ${theme.orb2}`} />
+        <div className={`w-80 h-80 rounded-full blur-3xl absolute top-1/2 left-1/4 opacity-50 auth-orbit-a ${theme.orb3}`} />
       </div>
 
-      {/* LEFT PANEL (56%): LIVE PRODUCT STUDIO SHOWCASE */}
+      {/* LEFT PANEL (56%): LIVE INTERACTIVE STUDIO SHOWCASE */}
       <section className="relative z-10 w-[56%] h-full px-10 xl:px-14 py-9 flex flex-col justify-between overflow-hidden">
         {/* Brand Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between auth-reveal">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg ring-2 ring-white/25`}>
-              <Check className="w-6 h-6 text-white stroke-[3]" />
+            <div className="relative">
+              <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${theme.btn} blur-md opacity-55`} />
+              <div className={`relative w-10 h-10 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg ring-1 ring-white/30`}>
+                <Check className="w-6 h-6 text-white stroke-[3]" />
+              </div>
             </div>
             <div>
-              <div className="text-lg font-black tracking-tight leading-none">To-Do Sync</div>
-              <div className="text-[10px] font-bold uppercase tracking-widest opacity-60 mt-1">All-in-One Workspace</div>
+              <div className="text-lg font-black tracking-[-0.02em] leading-none">To-Do Sync</div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-55 mt-1">All-in-One Studio</div>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-extrabold border bg-emerald-500/15 border-emerald-400/30 text-emerald-400">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-extrabold border bg-emerald-500/15 border-emerald-400/30 text-emerald-400 backdrop-blur-md">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             Live Sync • ₹0 Forever
           </div>
         </div>
 
-        {/* Editorial Headline + Live Floating Mini-App Preview */}
+        {/* Editorial Headline + Live Animated Bento Preview */}
         <div className="space-y-6 my-auto">
-          <div className="space-y-3 max-w-xl">
-            <h1 className="text-4xl xl:text-5xl font-black tracking-tight leading-[1.06]">
+          <div className="space-y-3 max-w-xl auth-reveal" style={{ animationDelay: "80ms" }}>
+            <h1 className="text-4xl xl:text-[52px] font-black tracking-[-0.035em] leading-[1.04]">
               Everything your day needs,{" "}
               <span className={`bg-gradient-to-r ${theme.btn} bg-clip-text text-transparent`}>
                 synced in real time.
               </span>
             </h1>
-            <p className={`text-sm xl:text-base leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300"}`}>
-              Shared tasks, 100+ guided workouts, Dual English & Nepali Patro, Pomodoro focus, and habit tracking — built for both laptop and phone.
+            <p className={`text-sm xl:text-[15px] leading-relaxed ${isLight ? "text-slate-600" : "text-slate-300/85"}`}>
+              Shared tasks, 100+ guided workouts, Dual English & Nepali Patro, Pomodoro focus, and habit tracking — built seamlessly for laptop and phone.
             </p>
           </div>
 
           {/* Interactive Live Preview Bento */}
-          <div className="grid grid-cols-12 gap-3.5 max-w-xl">
-            {/* Live Task Preview */}
-            <div className={`col-span-7 rounded-3xl border p-4 backdrop-blur-xl shadow-xl auth-float ${
-              isLight ? "bg-white/85 border-slate-200" : "bg-white/8 border-white/15"
-            }`}>
+          <div className="grid grid-cols-12 gap-3.5 max-w-xl auth-reveal" style={{ animationDelay: "160ms" }}>
+            {/* Live Interactive Task Card */}
+            <div
+              className={`col-span-7 rounded-3xl border p-4 backdrop-blur-2xl shadow-xl auth-float transition duration-300 hover:border-white/25 ${
+                isLight
+                  ? "bg-white/88 border-slate-200/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+                  : "bg-white/[0.07] border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+              }`}
+            >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-extrabold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-sky-400" /> My Day
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400">
-                  Synced
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-400/20">
+                  Live Sync
                 </span>
               </div>
               <div className="space-y-2 text-xs">
-                <div className={`px-3 py-2 rounded-xl flex items-center gap-2 font-semibold ${isLight ? "bg-slate-100" : "bg-black/25"}`}>
+                <div className={`px-3 py-2 rounded-xl flex items-center gap-2 font-semibold ${isLight ? "bg-slate-100/90" : "bg-black/25 border border-white/[0.05]"}`}>
                   <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                   <span className="line-through opacity-55 truncate">Morning workout + BMI sync</span>
                 </div>
-                <div className={`px-3 py-2 rounded-xl flex items-center justify-between gap-2 font-semibold ${isLight ? "bg-slate-100" : "bg-black/25"}`}>
+                <button
+                  type="button"
+                  onClick={() => setDemoDone((v) => !v)}
+                  className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 font-semibold transition ${
+                    isLight ? "bg-slate-100/90 hover:bg-slate-200/70" : "bg-black/25 hover:bg-black/35 border border-white/[0.05]"
+                  }`}
+                >
                   <span className="flex items-center gap-2 truncate">
-                    <span className="w-4 h-4 rounded-full border-2 border-sky-400 shrink-0" />
-                    <span className="truncate">Physics revision at 6 PM</span>
+                    <span
+                      className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
+                        demoDone ? "bg-emerald-500 text-white scale-110" : "border-2 border-sky-400"
+                      }`}
+                    >
+                      {demoDone && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    </span>
+                    <span className={`truncate transition-all duration-300 ${demoDone ? "line-through opacity-55" : ""}`}>
+                      Physics revision at 6 PM
+                    </span>
                   </span>
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                </div>
+                </button>
               </div>
             </div>
 
             {/* Live Fitness & Patro Stack */}
             <div className="col-span-5 flex flex-col gap-3.5">
-              <div className={`rounded-3xl border p-3.5 backdrop-blur-xl shadow-lg ${
-                isLight ? "bg-white/85 border-slate-200" : "bg-white/8 border-white/15"
-              }`}>
-                <div className="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+              <div
+                className={`rounded-3xl border p-3.5 backdrop-blur-2xl shadow-lg auth-float-slow transition duration-300 hover:-translate-y-0.5 ${
+                  isLight
+                    ? "bg-white/88 border-slate-200/90"
+                    : "bg-white/[0.07] border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+                }`}
+              >
+                <div className="flex items-center justify-between text-[11px] font-extrabold mb-2">
                   <span className="flex items-center gap-1.5 text-emerald-400">
                     <Dumbbell className="w-3.5 h-3.5" /> Fit XP
                   </span>
                   <span>1,250 XP</span>
                 </div>
-                <div className="h-2 rounded-full bg-black/20 overflow-hidden">
-                  <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400" />
+                <div className="h-2 rounded-full bg-black/25 overflow-hidden relative">
+                  <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 relative overflow-hidden">
+                    <div className="auth-bar-sheen" />
+                  </div>
                 </div>
               </div>
 
-              <div className={`rounded-3xl border p-3.5 backdrop-blur-xl shadow-lg ${
-                isLight ? "bg-white/85 border-slate-200" : "bg-white/8 border-white/15"
-              }`}>
+              <div
+                className={`rounded-3xl border p-3.5 backdrop-blur-2xl shadow-lg transition duration-300 hover:-translate-y-0.5 ${
+                  isLight
+                    ? "bg-white/88 border-slate-200/90"
+                    : "bg-white/[0.07] border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+                }`}
+              >
                 <div className="flex items-center justify-between text-[11px] font-extrabold">
                   <span className="flex items-center gap-1.5 text-amber-400">
                     <CalendarDays className="w-3.5 h-3.5" /> Patro
                   </span>
-                  <span className="opacity-70">AD • BS</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-400/15 text-amber-300">AD • BS</span>
                 </div>
-                <div className="text-xs font-black mt-1">नेपाली पात्रो • 2080–2090</div>
+                <div className="text-xs font-black mt-1.5 tracking-[-0.01em]">नेपाली पात्रो • 2080–2090</div>
               </div>
             </div>
           </div>
         </div>
 
         {/* Live Theme Switcher Bar */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider opacity-60">Live Theme</span>
+        <div className="flex items-center justify-between gap-4 auth-reveal" style={{ animationDelay: "220ms" }}>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] opacity-55">Live Theme</span>
             <div className="flex items-center gap-2">
               {featured.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setThemeId(t.id)}
                   title={t.name}
-                  className={`w-6 h-6 rounded-full bg-gradient-to-br ${t.swatch} border-2 transition ${
-                    theme.id === t.id ? "border-white scale-115 shadow-lg ring-2 ring-white/40" : "border-white/25 opacity-75 hover:opacity-100 hover:scale-105"
+                  className={`w-6 h-6 rounded-full bg-gradient-to-br ${t.swatch} border-2 transition duration-200 ${
+                    theme.id === t.id
+                      ? "border-white scale-115 shadow-lg ring-2 ring-white/40"
+                      : "border-white/25 opacity-70 hover:opacity-100 hover:scale-110"
                   }`}
                 />
               ))}
             </div>
           </div>
-          <span className="text-xs font-bold opacity-65">{theme.name}</span>
+          <span className="text-xs font-bold opacity-60">{theme.name}</span>
         </div>
       </section>
 
-      {/* RIGHT PANEL (44%): CLEAN DEDICATED AUTH STUDIO */}
-      <aside className={`relative z-20 w-[44%] h-full border-l backdrop-blur-2xl px-10 xl:px-14 py-9 flex flex-col justify-between ${
-        isLight ? "bg-white/85 border-slate-200/90" : "bg-slate-950/75 border-white/10"
-      }`}>
-        <div className="flex justify-end">
+      {/* RIGHT PANEL (44%): MINIMALIST FROSTED AUTH PANEL */}
+      <aside
+        className={`relative z-20 w-[44%] h-full border-l backdrop-blur-2xl px-10 xl:px-14 py-9 flex flex-col justify-between ${
+          isLight ? "bg-white/88 border-slate-200/90" : "bg-slate-950/78 border-white/10"
+        }`}
+      >
+        <div className="flex justify-end auth-reveal">
           <button
             onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
-            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition hover:scale-105 ${
-              isLight ? "bg-slate-100 border-slate-200 text-slate-700" : "bg-white/10 border-white/15 text-white hover:bg-white/15"
+            className={`px-3.5 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition hover:scale-105 active:scale-95 ${
+              isLight
+                ? "bg-slate-100 border-slate-200 text-slate-700"
+                : "bg-white/[0.07] border-white/15 text-white hover:bg-white/15"
             }`}
           >
             {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
@@ -583,58 +739,74 @@ function LoginScreen({ isMobile, theme, setThemeId, onGoogleSignIn, onGuest }) {
           </button>
         </div>
 
-        <div className="w-full max-w-sm mx-auto auth-fade">
-          <div className={`w-14 h-14 rounded-3xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-2xl ring-4 ring-white/10 mb-6`}>
-            <Sparkles className="w-7 h-7 text-white" />
+        <div className="w-full max-w-sm mx-auto">
+          {/* Concentric Pulsing Brand Emblem */}
+          <div className="relative w-14 h-14 mb-6 auth-reveal" style={{ animationDelay: "60ms" }}>
+            <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${theme.btn} auth-ring-pulse`} />
+            <div className={`relative w-14 h-14 rounded-3xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-2xl ring-1 ring-white/30`}>
+              <Sparkles className="w-7 h-7 text-white" />
+            </div>
           </div>
 
-          <h2 className="text-3xl font-black tracking-tight">Welcome to To-Do Sync</h2>
-          <p className={`text-sm mt-2 leading-relaxed mb-7 ${isLight ? "text-slate-600" : "text-slate-400"}`}>
+          <h2 className="text-[32px] font-black tracking-[-0.035em] leading-tight auth-reveal" style={{ animationDelay: "110ms" }}>
+            Welcome to To-Do Sync
+          </h2>
+          <p
+            className={`text-sm mt-2 leading-relaxed mb-7 auth-reveal ${isLight ? "text-slate-600" : "text-slate-400"}`}
+            style={{ animationDelay: "150ms" }}
+          >
             Sign in with Google to keep your tasks, workouts, notes & calendar synced across your laptop and phone.
           </p>
 
-          <button
-            onClick={onGoogleSignIn}
-            className="relative overflow-hidden w-full py-4 px-5 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl hover:scale-[1.015] active:scale-[0.99] transition border border-slate-200"
-          >
-            <div className="auth-sheen" />
-            <GoogleIcon />
-            <span className="relative z-10">Continue with Google</span>
-          </button>
+          <div className="auth-reveal" style={{ animationDelay: "190ms" }}>
+            <button
+              onClick={onGoogleSignIn}
+              className="relative overflow-hidden w-full py-4 px-5 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-3 shadow-xl hover:shadow-2xl hover:scale-[1.015] active:scale-[0.985] transition border border-slate-200"
+            >
+              <div className="auth-sheen" />
+              <GoogleIcon />
+              <span className="relative z-10 tracking-[-0.01em]">Continue with Google</span>
+            </button>
 
-          <div className="flex items-center gap-3 my-4">
-            <div className={`h-px flex-1 ${isLight ? "bg-slate-200" : "bg-white/10"}`} />
-            <span className="text-[11px] font-bold uppercase tracking-wider opacity-45">or</span>
-            <div className={`h-px flex-1 ${isLight ? "bg-slate-200" : "bg-white/10"}`} />
+            <div className="flex items-center gap-3 my-4">
+              <div className={`h-px flex-1 ${isLight ? "bg-slate-200" : "bg-white/10"}`} />
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] opacity-40">or</span>
+              <div className={`h-px flex-1 ${isLight ? "bg-slate-200" : "bg-white/10"}`} />
+            </div>
+
+            <button
+              onClick={onGuest}
+              className={`w-full py-3.5 px-5 rounded-2xl border font-bold text-sm transition hover:scale-[1.01] active:scale-[0.985] ${
+                isLight
+                  ? "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800"
+                  : "border-white/12 bg-white/[0.04] hover:bg-white/10 text-white/90"
+              }`}
+            >
+              Continue as Guest (Offline Local)
+            </button>
           </div>
 
-          <button
-            onClick={onGuest}
-            className={`w-full py-3.5 px-5 rounded-2xl border font-bold text-sm transition hover:scale-[1.01] active:scale-[0.99] ${
-              isLight ? "border-slate-300 hover:bg-slate-100 text-slate-800" : "border-white/15 hover:bg-white/10 text-white"
-            }`}
+          <div
+            className="grid grid-cols-3 gap-2 mt-8 pt-6 border-t border-white/10 text-center auth-reveal"
+            style={{ animationDelay: "240ms" }}
           >
-            Continue as Guest (Offline Local)
-          </button>
-
-          <div className="grid grid-cols-3 gap-2 mt-7 pt-6 border-t border-white/10 text-center">
             <div>
-              <div className="text-sm font-black">24</div>
-              <div className="text-[10px] opacity-60 font-semibold">Themes</div>
+              <div className="text-sm font-black tracking-tight">24</div>
+              <div className="text-[10px] opacity-55 font-semibold mt-0.5">Themes</div>
             </div>
             <div>
-              <div className="text-sm font-black">100+</div>
-              <div className="text-[10px] opacity-60 font-semibold">Workouts</div>
+              <div className="text-sm font-black tracking-tight">100+</div>
+              <div className="text-[10px] opacity-55 font-semibold mt-0.5">Workouts</div>
             </div>
             <div>
-              <div className="text-sm font-black">Offline</div>
-              <div className="text-[10px] opacity-60 font-semibold">Auto-Sync</div>
+              <div className="text-sm font-black tracking-tight">Offline</div>
+              <div className="text-[10px] opacity-55 font-semibold mt-0.5">Auto-Sync</div>
             </div>
           </div>
         </div>
 
-        <div className="text-center text-[11px] opacity-50 font-semibold">
-          Zero ads • Private by default • Works on Android & Desktop
+        <div className="text-center text-[11px] opacity-45 font-semibold tracking-wide">
+          Zero ads • Private by default • Android & Desktop
         </div>
       </aside>
     </div>
