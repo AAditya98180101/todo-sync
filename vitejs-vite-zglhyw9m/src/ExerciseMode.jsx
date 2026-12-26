@@ -308,7 +308,7 @@ function calculateBmiData({
 }
 
 // ---------------- ANIMATED EXERCISE VISUAL ----------------
-function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", active = false }) {
+function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", active = false, floatIdle = false }) {
   const [imgErr, setImgErr] = useState(false);
   const dims =
     size === "lg"
@@ -321,7 +321,7 @@ function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", ac
 
   if (imageUrl && !imgErr) {
     return (
-      <div className={`${dims} rounded-2xl overflow-hidden border border-white/15 bg-black/30 shrink-0`}>
+      <div className={`${dims} rounded-2xl overflow-hidden border border-white/20 bg-black/30 shrink-0 shadow-lg`}>
         <img
           src={imageUrl}
           alt="Exercise"
@@ -334,8 +334,10 @@ function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", ac
 
   const animStyle = active
     ? pose === "pushups" || pose === "squats" || pose === "burpees" || pose === "jumping_jacks"
-      ? { animation: "exBob 1.1s ease-in-out infinite" }
-      : { animation: "exTilt 1.4s ease-in-out infinite" }
+      ? { animation: "exBob 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite" }
+      : { animation: "exTilt 1.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite" }
+    : floatIdle
+    ? { animation: "exFloat 3.2s ease-in-out infinite" }
     : undefined;
 
   const renderFigure = () => {
@@ -446,11 +448,20 @@ function ExerciseVisual({ pose = "jumping_jacks", imageUrl = "", size = "md", ac
   };
 
   return (
-    <div className={`${dims} rounded-2xl bg-gradient-to-br from-emerald-500/20 via-cyan-500/15 to-violet-500/25 border border-white/15 flex items-center justify-center text-emerald-300 shrink-0 relative overflow-hidden`}>
+    <div
+      className={`${dims} rounded-2xl bg-gradient-to-br from-white/15 via-emerald-400/15 to-cyan-400/20 border border-white/20 flex items-center justify-center text-emerald-200 shrink-0 relative overflow-hidden shadow-inner`}
+    >
       {active && (
-        <div className="absolute inset-0 bg-emerald-400/10 animate-ping rounded-2xl pointer-events-none" />
+        <div
+          className="absolute inset-0 rounded-2xl bg-emerald-400/20 pointer-events-none"
+          style={{ animation: "exAuraPulse 2s ease-in-out infinite" }}
+        />
       )}
-      <svg viewBox="0 0 120 110" className="w-4/5 h-4/5 relative z-10" style={animStyle}>
+      <svg
+        viewBox="0 0 120 110"
+        className="w-4/5 h-4/5 relative z-10 drop-shadow-[0_0_8px_rgba(52,211,153,0.45)]"
+        style={animStyle}
+      >
         {renderFigure()}
       </svg>
     </div>
@@ -517,6 +528,12 @@ export default function ExerciseMode({
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [showBmiModal, setShowBmiModal] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
+  const [hubFilled, setHubFilled] = useState(false);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setTimeout(() => setHubFilled(true), 60));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const defaultBmiProfile = {
     unit: "metric",
@@ -716,6 +733,8 @@ export default function ExerciseMode({
   const streak = computeStreak(stats.completedDates);
   const weekDays = getWeekDays();
   const completedThisWeek = weekDays.filter((d) => stats.completedDates.includes(d.key)).length;
+  const weekPct = Math.min(100, Math.round((completedThisWeek / Math.max(1, stats.weeklyGoal || 4)) * 100));
+  const streakPct = Math.min(100, Math.round((Math.min(streak, 14) / 14) * 100));
 
   const triggerChime = () => {
     if (typeof playAlarmSound === "function") playAlarmSound();
@@ -1067,341 +1086,395 @@ export default function ExerciseMode({
     <style>{`
       @keyframes exBob {
         0%, 100% { transform: translateY(0px) scale(1); }
-        50% { transform: translateY(-7px) scale(1.04); }
+        50% { transform: translateY(-7px) scale(1.05); }
       }
       @keyframes exTilt {
         0%, 100% { transform: rotate(-4deg) scale(1); }
-        50% { transform: rotate(4deg) scale(1.03); }
+        50% { transform: rotate(4deg) scale(1.04); }
+      }
+      @keyframes exFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-3px); }
+      }
+      @keyframes exAuraPulse {
+        0%, 100% { opacity: 0.25; transform: scale(0.95); }
+        50% { opacity: 0.65; transform: scale(1.06); }
+      }
+      @keyframes exCardIn {
+        0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes exShimmer {
+        0% { transform: translateX(-120%); }
+        100% { transform: translateX(220%); }
+      }
+      @keyframes exSheetUp {
+        0% { opacity: 0; transform: translateY(24px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .ex-card-in { animation: exCardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .ex-sheet-up { animation: exSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .ex-shimmer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+        animation: exShimmer 2.6s ease-in-out infinite;
       }
     `}</style>
   );
 
+  // FIXED BMI MODAL: z-[120] above mobile bottom nav + sticky header + smooth internal scroll
   const bmiModal = showBmiModal && (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className={`w-full max-w-2xl rounded-3xl border p-5 sm:p-6 relative max-h-[92vh] overflow-y-auto ${cardBg}`}>
-        <button
-          onClick={() => setShowBmiModal(false)}
-          className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20"
+    <div
+      onClick={() => setShowBmiModal(false)}
+      className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`ex-sheet-up w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl ${
+          isLight
+            ? "bg-white border-slate-200 text-slate-900"
+            : "bg-slate-950/95 border-white/15 text-white"
+        }`}
+      >
+        {/* Sticky Top Header (always reachable to close) */}
+        <div
+          className={`shrink-0 px-4 sm:px-6 pt-3 pb-3 border-b flex items-start justify-between gap-3 ${
+            isLight ? "border-slate-200 bg-white/95" : "border-white/10 bg-slate-950/95"
+          }`}
         >
-          <X className="w-4 h-4" />
-        </button>
-
-        <div className="flex items-center gap-2.5 mb-1">
-          <Activity className="w-6 h-6 text-cyan-400" />
-          <h3 className="text-2xl font-black">Smart BMI & Calorie Calculator</h3>
-        </div>
-        <p className={`text-xs mb-4 ${subText}`}>
-          Age & gender-aware BMI (with under-20 growth percentiles) plus daily BMR & TDEE calorie targets.
-        </p>
-
-        <div className="flex gap-2 mb-4">
+          <div className="min-w-0">
+            <div className="w-10 h-1 rounded-full bg-white/25 mx-auto mb-2.5 sm:hidden" />
+            <div className="flex items-center gap-2">
+              <Activity className="w-5 h-5 text-cyan-400 shrink-0" />
+              <h3 className="text-lg sm:text-2xl font-black truncate">Smart BMI & Calories</h3>
+            </div>
+            <p className={`text-[11px] sm:text-xs mt-0.5 ${subText}`}>
+              Age & gender-aware BMI + daily BMR & TDEE targets.
+            </p>
+          </div>
           <button
-            onClick={() => updateBmiField("unit", "metric")}
-            className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
-              bmiProfile.unit === "metric" ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
-            }`}
+            onClick={() => setShowBmiModal(false)}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition shrink-0"
+            aria-label="Close BMI Calculator"
           >
-            Metric (cm / kg)
-          </button>
-          <button
-            onClick={() => updateBmiField("unit", "imperial")}
-            className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
-              bmiProfile.unit === "imperial" ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
-            }`}
-          >
-            Imperial (ft + in / lbs)
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        {/* Smooth Scrollable Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 sm:px-6 py-4 pb-10 space-y-4">
+          <div className="flex gap-2">
+            <button
+              onClick={() => updateBmiField("unit", "metric")}
+              className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
+                bmiProfile.unit === "metric" ? "bg-cyan-500 text-white shadow" : "bg-white/10 hover:bg-white/20"
+              }`}
+            >
+              Metric (cm / kg)
+            </button>
+            <button
+              onClick={() => updateBmiField("unit", "imperial")}
+              className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
+                bmiProfile.unit === "imperial" ? "bg-cyan-500 text-white shadow" : "bg-white/10 hover:bg-white/20"
+              }`}
+            >
+              Imperial (ft + in / lbs)
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Gender</label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: "male", label: "Male" },
+                  { id: "female", label: "Female" },
+                ].map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => updateBmiField("gender", g.id)}
+                    className={`py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition ${
+                      bmiProfile.gender === g.id
+                        ? "bg-cyan-500 text-white shadow"
+                        : "bg-white/10 hover:bg-white/20"
+                    }`}
+                  >
+                    <User className="w-3.5 h-3.5" /> {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Age (years)</label>
+              <input
+                type="number"
+                min="2"
+                max="100"
+                value={bmiProfile.age}
+                onChange={(e) => updateBmiField("age", e.target.value)}
+                placeholder="17"
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
+              />
+            </div>
+
+            {bmiProfile.unit === "metric" ? (
+              <div>
+                <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Height (cm)</label>
+                <input
+                  type="number"
+                  value={bmiProfile.heightCm}
+                  onChange={(e) => updateBmiField("heightCm", e.target.value)}
+                  placeholder="170"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Feet</label>
+                  <input
+                    type="number"
+                    value={bmiProfile.heightFt}
+                    onChange={(e) => updateBmiField("heightFt", e.target.value)}
+                    placeholder="5"
+                    className={`w-full px-2.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
+                  />
+                </div>
+                <div>
+                  <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Inches</label>
+                  <input
+                    type="number"
+                    value={bmiProfile.heightIn}
+                    onChange={(e) => updateBmiField("heightIn", e.target.value)}
+                    placeholder="7"
+                    className={`w-full px-2.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className={`text-[11px] font-bold block mb-1 ${subText}`}>
+                Weight ({bmiProfile.unit === "metric" ? "kg" : "lbs"})
+              </label>
+              <input
+                type="number"
+                value={bmiProfile.weight}
+                onChange={(e) => updateBmiField("weight", e.target.value)}
+                placeholder={bmiProfile.unit === "metric" ? "65" : "143"}
+                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
+              />
+            </div>
+          </div>
+
           <div>
-            <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Gender</label>
-            <div className="grid grid-cols-2 gap-1.5">
-              {[
-                { id: "male", label: "Male" },
-                { id: "female", label: "Female" },
-              ].map((g) => (
+            <label className={`text-[11px] font-bold block mb-1.5 ${subText}`}>
+              Daily Activity Level (for Calorie / TDEE)
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+              {ACTIVITY_LEVELS.map((act) => (
                 <button
-                  key={g.id}
+                  key={act.id}
                   type="button"
-                  onClick={() => updateBmiField("gender", g.id)}
-                  className={`py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition ${
-                    bmiProfile.gender === g.id
-                      ? "bg-cyan-500 text-white shadow"
-                      : "bg-white/10 hover:bg-white/20"
+                  onClick={() => updateBmiField("activity", act.id)}
+                  className={`p-2 rounded-xl border text-left transition ${
+                    bmiProfile.activity === act.id
+                      ? "bg-cyan-500/20 border-cyan-400 text-cyan-300"
+                      : "bg-white/5 border-white/10 hover:bg-white/10"
                   }`}
                 >
-                  <User className="w-3.5 h-3.5" /> {g.label}
+                  <div className="text-[11px] font-extrabold">{act.label}</div>
+                  <div className={`text-[9px] mt-0.5 ${subText}`}>{act.desc}</div>
                 </button>
               ))}
             </div>
           </div>
 
-          <div>
-            <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Age (years)</label>
-            <input
-              type="number"
-              min="2"
-              max="100"
-              value={bmiProfile.age}
-              onChange={(e) => updateBmiField("age", e.target.value)}
-              placeholder="17"
-              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
-            />
-          </div>
-
-          {bmiProfile.unit === "metric" ? (
-            <div>
-              <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Height (cm)</label>
-              <input
-                type="number"
-                value={bmiProfile.heightCm}
-                onChange={(e) => updateBmiField("heightCm", e.target.value)}
-                placeholder="170"
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
-              />
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-1.5">
-              <div>
-                <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Feet</label>
-                <input
-                  type="number"
-                  value={bmiProfile.heightFt}
-                  onChange={(e) => updateBmiField("heightFt", e.target.value)}
-                  placeholder="5"
-                  className={`w-full px-2.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
-                />
-              </div>
-              <div>
-                <label className={`text-[11px] font-bold block mb-1 ${subText}`}>Inches</label>
-                <input
-                  type="number"
-                  value={bmiProfile.heightIn}
-                  onChange={(e) => updateBmiField("heightIn", e.target.value)}
-                  placeholder="7"
-                  className={`w-full px-2.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
-                />
+          {bmiResult && !bmiResult.isYouth && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
+              <span className={`text-[11px] font-bold flex items-center gap-1.5 ${subText}`}>
+                <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Adult BMI Standard:
+              </span>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => updateBmiField("useAsianCutoffs", true)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
+                    bmiProfile.useAsianCutoffs ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
+                  }`}
+                >
+                  India / Asia (18.5–22.9)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateBmiField("useAsianCutoffs", false)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
+                    !bmiProfile.useAsianCutoffs ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
+                  }`}
+                >
+                  Global WHO (18.5–24.9)
+                </button>
               </div>
             </div>
           )}
 
-          <div>
-            <label className={`text-[11px] font-bold block mb-1 ${subText}`}>
-              Weight ({bmiProfile.unit === "metric" ? "kg" : "lbs"})
-            </label>
-            <input
-              type="number"
-              value={bmiProfile.weight}
-              onChange={(e) => updateBmiField("weight", e.target.value)}
-              placeholder={bmiProfile.unit === "metric" ? "65" : "143"}
-              className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-bold outline-none ${inputCls}`}
-            />
-          </div>
-        </div>
+          {bmiResult ? (
+            <div className="space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs uppercase font-bold ${subText}`}>Your BMI</span>
+                      {bmiResult.isYouth && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                          Teen BMI-for-Age (Age {bmiResult.parsedAge})
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline gap-2.5 mt-0.5">
+                      <span className={`text-4xl font-black ${bmiResult.color}`}>{bmiResult.bmi}</span>
+                      {bmiResult.percentileText && (
+                        <span className={`text-xs font-semibold ${subText}`}>
+                          ({bmiResult.percentileText})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${bmiResult.badge}`}>
+                    {bmiResult.category}
+                  </span>
+                </div>
 
-        <div className="mb-4">
-          <label className={`text-[11px] font-bold block mb-1.5 ${subText}`}>
-            Daily Activity Level (for Calorie / TDEE)
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-            {ACTIVITY_LEVELS.map((act) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => updateBmiField("activity", act.id)}
-                className={`p-2 rounded-xl border text-left transition ${
-                  bmiProfile.activity === act.id
-                    ? "bg-cyan-500/20 border-cyan-400 text-cyan-300"
-                    : "bg-white/5 border-white/10 hover:bg-white/10"
-                }`}
-              >
-                <div className="text-[11px] font-extrabold">{act.label}</div>
-                <div className={`text-[9px] mt-0.5 ${subText}`}>{act.desc}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {bmiResult && !bmiResult.isYouth && (
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-white/5 border border-white/10">
-            <span className={`text-[11px] font-bold flex items-center gap-1.5 ${subText}`}>
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Adult BMI Standard:
-            </span>
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => updateBmiField("useAsianCutoffs", true)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
-                  bmiProfile.useAsianCutoffs ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
-                }`}
-              >
-                India / Asia (18.5–22.9)
-              </button>
-              <button
-                type="button"
-                onClick={() => updateBmiField("useAsianCutoffs", false)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
-                  !bmiProfile.useAsianCutoffs ? "bg-cyan-500 text-white" : "bg-white/10 hover:bg-white/20"
-                }`}
-              >
-                Global WHO (18.5–24.9)
-              </button>
-            </div>
-          </div>
-        )}
-
-        {bmiResult ? (
-          <div className="space-y-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-xs uppercase font-bold ${subText}`}>Your BMI</span>
-                    {bmiResult.isYouth && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-500/20 text-violet-300 border border-violet-500/30">
-                        Teen BMI-for-Age (Age {bmiResult.parsedAge})
-                      </span>
-                    )}
+                  <div className="relative h-3 rounded-full overflow-hidden flex">
+                    <div className="w-[23%] bg-sky-400" />
+                    <div className="w-[23%] bg-emerald-400" />
+                    <div className="w-[18%] bg-amber-400" />
+                    <div className="w-[36%] bg-rose-500" />
+                    <div
+                      className="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-300"
+                      style={{ left: `calc(${bmiResult.markerPct}% - 3px)` }}
+                    />
                   </div>
-                  <div className="flex items-baseline gap-2.5 mt-0.5">
-                    <span className={`text-4xl font-black ${bmiResult.color}`}>{bmiResult.bmi}</span>
-                    {bmiResult.percentileText && (
-                      <span className={`text-xs font-semibold ${subText}`}>
-                        ({bmiResult.percentileText})
-                      </span>
-                    )}
+                  <div className="flex justify-between text-[10px] opacity-75 mt-1">
+                    <span>Under (&lt;{bmiResult.thresholds[0]})</span>
+                    <span>
+                      Healthy ({bmiResult.thresholds[0]}–{(bmiResult.thresholds[1] - 0.1).toFixed(1)})
+                    </span>
+                    <span>
+                      Over ({bmiResult.thresholds[1]}–{(bmiResult.thresholds[2] - 0.1).toFixed(1)})
+                    </span>
+                    <span>{bmiResult.thresholds[2]}+</span>
                   </div>
                 </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${bmiResult.badge}`}>
-                  {bmiResult.category}
-                </span>
+
+                <div className={`text-xs ${subText}`}>
+                  Healthy weight for your height{bmiResult.isYouth ? " & age" : ""}:{" "}
+                  <strong className={isLight ? "text-slate-900" : "text-white"}>
+                    {bmiResult.minHealthyText} – {bmiResult.maxHealthyText}
+                  </strong>
+                  <span className="block text-[11px] opacity-80 mt-0.5">{bmiResult.weightDeltaText}</span>
+                </div>
+
+                {bmiResult.isYouth && (
+                  <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-start gap-2 text-[11px]">
+                    <Info className="w-4 h-4 text-violet-300 shrink-0 mt-0.5" />
+                    <span className={subText}>
+                      For ages under 20, BMI is interpreted using age- and sex-specific growth percentiles rather than adult cutoffs.
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div>
-                <div className="relative h-3 rounded-full overflow-hidden flex">
-                  <div className="w-[23%] bg-sky-400" />
-                  <div className="w-[23%] bg-emerald-400" />
-                  <div className="w-[18%] bg-amber-400" />
-                  <div className="w-[36%] bg-rose-500" />
-                  <div
-                    className="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-300"
-                    style={{ left: `calc(${bmiResult.markerPct}% - 3px)` }}
-                  />
+              <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 font-extrabold text-sm">
+                    <Flame className="w-4 h-4 text-orange-400" /> Daily Calories (BMR & TDEE)
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white/10 shrink-0">
+                    BMR: {bmiResult.bmr} kcal
+                  </span>
                 </div>
-                <div className="flex justify-between text-[10px] opacity-75 mt-1">
-                  <span>Under (&lt;{bmiResult.thresholds[0]})</span>
-                  <span>
-                    Healthy ({bmiResult.thresholds[0]}–{(bmiResult.thresholds[1] - 0.1).toFixed(1)})
-                  </span>
-                  <span>
-                    Over ({bmiResult.thresholds[1]}–{(bmiResult.thresholds[2] - 0.1).toFixed(1)})
-                  </span>
-                  <span>{bmiResult.thresholds[2]}+</span>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+                    <div className="text-[10px] font-extrabold uppercase text-sky-400">
+                      {bmiResult.isYouth ? "Gentle Cut" : "Fat Loss"}
+                    </div>
+                    <div className="text-base sm:text-xl font-black mt-0.5">
+                      {bmiResult.cutCals.toLocaleString()}
+                    </div>
+                    <div className={`text-[10px] ${subText}`}>kcal/day</div>
+                  </div>
+
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-center">
+                    <div className="text-[10px] font-extrabold uppercase text-emerald-400">
+                      Maintain
+                    </div>
+                    <div className="text-base sm:text-xl font-black text-emerald-300 mt-0.5">
+                      {bmiResult.tdee.toLocaleString()}
+                    </div>
+                    <div className={`text-[10px] ${subText}`}>kcal/day</div>
+                  </div>
+
+                  <div className="p-2.5 sm:p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+                    <div className="text-[10px] font-extrabold uppercase text-violet-400">
+                      Lean Gain
+                    </div>
+                    <div className="text-base sm:text-xl font-black mt-0.5">
+                      {bmiResult.bulkCals.toLocaleString()}
+                    </div>
+                    <div className={`text-[10px] ${subText}`}>kcal/day</div>
+                  </div>
+                </div>
+
+                {/* Clean stacked chips on phone, inline on desktop */}
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="px-2.5 py-2 rounded-xl bg-black/25 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-0.5 text-xs text-center">
+                    <span className={`flex items-center gap-1 text-[11px] ${subText}`}>
+                      <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Body Fat
+                    </span>
+                    <strong className="text-sm sm:text-xs">~{bmiResult.bodyFat}%</strong>
+                  </div>
+                  <div className="px-2.5 py-2 rounded-xl bg-black/25 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-0.5 text-xs text-center">
+                    <span className={`flex items-center gap-1 text-[11px] ${subText}`}>
+                      <Zap className="w-3.5 h-3.5 text-emerald-400" /> Protein
+                    </span>
+                    <strong className="text-sm sm:text-xs">~{bmiResult.proteinGrams}g</strong>
+                  </div>
+                  <div className="px-2.5 py-2 rounded-xl bg-black/25 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-0.5 text-xs text-center">
+                    <span className={`flex items-center gap-1 text-[11px] ${subText}`}>
+                      <Droplets className="w-3.5 h-3.5 text-sky-400" /> Water
+                    </span>
+                    <strong className="text-sm sm:text-xs">{bmiResult.waterLiters}L</strong>
+                  </div>
                 </div>
               </div>
 
-              <div className={`text-xs ${subText}`}>
-                Healthy weight for your height{bmiResult.isYouth ? " & age" : ""}:{" "}
-                <strong className={isLight ? "text-slate-900" : "text-white"}>
-                  {bmiResult.minHealthyText} – {bmiResult.maxHealthyText}
-                </strong>
-                <span className="block text-[11px] opacity-80 mt-0.5">{bmiResult.weightDeltaText}</span>
-              </div>
+              <p className={`text-xs ${subText}`}>{bmiResult.advice}</p>
 
-              {bmiResult.isYouth && (
-                <div className="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-start gap-2 text-[11px]">
-                  <Info className="w-4 h-4 text-violet-300 shrink-0 mt-0.5" />
-                  <span className={subText}>
-                    For ages under 20, BMI is interpreted using age- and sex-specific growth percentiles rather than adult cutoffs.
-                  </span>
-                </div>
-              )}
+              <button
+                onClick={() => {
+                  updateStats((s) => ({ ...s, difficulty: bmiResult.suggestedDiff }));
+                  setSelectedWorkoutId(bmiResult.suggestedProgramId);
+                  setShowBmiModal(false);
+                  setPage("detail");
+                }}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg active:scale-[0.98] transition"
+              >
+                Try Suggested Plan: {bmiResult.suggestedLabel} <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 font-extrabold text-sm">
-                  <Flame className="w-4 h-4 text-orange-400" /> Daily Calories (BMR & TDEE)
-                </div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white/10">
-                  BMR: {bmiResult.bmr} kcal
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                  <div className="text-[10px] font-extrabold uppercase text-sky-400">
-                    {bmiResult.isYouth ? "Gentle Cut" : "Fat Loss"}
-                  </div>
-                  <div className="text-lg sm:text-xl font-black mt-0.5">
-                    {bmiResult.cutCals.toLocaleString()}
-                  </div>
-                  <div className={`text-[10px] ${subText}`}>kcal / day</div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-center">
-                  <div className="text-[10px] font-extrabold uppercase text-emerald-400">
-                    Maintain (TDEE)
-                  </div>
-                  <div className="text-lg sm:text-xl font-black text-emerald-300 mt-0.5">
-                    {bmiResult.tdee.toLocaleString()}
-                  </div>
-                  <div className={`text-[10px] ${subText}`}>kcal / day</div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
-                  <div className="text-[10px] font-extrabold uppercase text-violet-400">
-                    Lean Gain
-                  </div>
-                  <div className="text-lg sm:text-xl font-black mt-0.5">
-                    {bmiResult.bulkCals.toLocaleString()}
-                  </div>
-                  <div className={`text-[10px] ${subText}`}>kcal / day</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                <div className="px-3 py-2 rounded-xl bg-black/20 flex items-center justify-between text-xs">
-                  <span className={`flex items-center gap-1 ${subText}`}>
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Body Fat
-                  </span>
-                  <strong>~{bmiResult.bodyFat}%</strong>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-black/20 flex items-center justify-between text-xs">
-                  <span className={`flex items-center gap-1 ${subText}`}>
-                    <Zap className="w-3.5 h-3.5 text-emerald-400" /> Protein
-                  </span>
-                  <strong>~{bmiResult.proteinGrams}g</strong>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-black/20 flex items-center justify-between text-xs">
-                  <span className={`flex items-center gap-1 ${subText}`}>
-                    <Droplets className="w-3.5 h-3.5 text-sky-400" /> Water
-                  </span>
-                  <strong>{bmiResult.waterLiters}L</strong>
-                </div>
-              </div>
+          ) : (
+            <div className={`text-xs text-center py-6 ${subText}`}>
+              Enter valid age (2–100), height, and weight to calculate your BMI & daily calories.
             </div>
-
-            <p className={`text-xs ${subText}`}>{bmiResult.advice}</p>
-
-            <button
-              onClick={() => {
-                updateStats((s) => ({ ...s, difficulty: bmiResult.suggestedDiff }));
-                setSelectedWorkoutId(bmiResult.suggestedProgramId);
-                setShowBmiModal(false);
-                setPage("detail");
-              }}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 hover:opacity-95 transition"
-            >
-              Try Suggested Plan: {bmiResult.suggestedLabel} <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <div className={`text-xs text-center py-6 ${subText}`}>
-            Enter valid age (2–100), height, and weight to calculate your BMI & daily calories.
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1548,7 +1621,7 @@ export default function ExerciseMode({
                   <strong className={isLight ? "text-slate-900" : "text-white"}>{currentEx.name}</strong>
                 </p>
 
-                <ExerciseVisual pose={currentEx.pose} imageUrl={currentEx.imageUrl} size="md" />
+                <ExerciseVisual pose={currentEx.pose} imageUrl={currentEx.imageUrl} size="md" floatIdle />
 
                 <div className="flex items-center gap-3 mt-6 w-full max-w-sm">
                   <button
@@ -2110,26 +2183,33 @@ export default function ExerciseMode({
   }
 
   // ==========================================================
-  // SCREEN 1: WORKOUT HUB (2x2 SQUARE GRID ON PHONE, UNCHANGED ON LAPTOP)
+  // SCREEN 1: WORKOUT HUB (AESTHETIC ANIMATED 2x2 ON PHONE, 4-COL ON LAPTOP)
   // ==========================================================
   const activeDiffCfg = DIFFICULTIES[stats.difficulty] || DIFFICULTIES.medium;
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-20">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-24">
       {animKeyframes}
       {bmiModal}
       <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
-        {/* Top 4-Card Bento Row — 2x2 Square Refined Grid on Phone, 4-col on Laptop */}
+        {/* Top 4-Card Animated Bento Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {/* Streak */}
-          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
-            <div className="flex items-center justify-between mb-1.5">
+          <div
+            style={{ animationDelay: "0ms" }}
+            className={`ex-card-in relative overflow-hidden rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}
+          >
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-orange-500/25 via-amber-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: hubFilled ? `${Math.max(14, streakPct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between mb-1.5">
               <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Streak</span>
-              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-orange-500/15 sm:bg-transparent flex items-center justify-center">
+              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-orange-500/20 sm:bg-transparent flex items-center justify-center">
                 <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
               </div>
             </div>
-            <div>
+            <div className="relative z-10">
               <div className="text-2xl sm:text-3xl font-black text-orange-400 leading-tight">
                 {streak} {streak === 1 ? "Day" : "Days"}
               </div>
@@ -2138,8 +2218,15 @@ export default function ExerciseMode({
           </div>
 
           {/* Weekly Goal */}
-          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
-            <div className="flex items-center justify-between gap-1 mb-1.5">
+          <div
+            style={{ animationDelay: "65ms" }}
+            className={`ex-card-in relative overflow-hidden rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}
+          >
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-500/20 via-teal-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: hubFilled ? `${Math.max(12, weekPct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1 mb-1.5">
               <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate ${subText}`}>
                 Week {completedThisWeek}/{stats.weeklyGoal}
               </span>
@@ -2151,7 +2238,7 @@ export default function ExerciseMode({
               </button>
             </div>
             {editingGoal ? (
-              <div className="grid grid-cols-7 gap-0.5 mt-2">
+              <div className="relative z-10 grid grid-cols-7 gap-0.5 mt-2">
                 {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                   <button
                     key={d}
@@ -2168,17 +2255,17 @@ export default function ExerciseMode({
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-7 gap-0.5 sm:gap-1 mt-2">
+              <div className="relative z-10 grid grid-cols-7 gap-0.5 sm:gap-1 mt-2">
                 {weekDays.map((d) => {
                   const done = stats.completedDates.includes(d.key);
                   return (
                     <div key={d.key} className="flex flex-col items-center gap-0.5">
                       <div
-                        className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[8px] sm:text-[10px] font-bold border ${
+                        className={`w-4 h-4 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[8px] sm:text-[10px] font-bold border transition ${
                           done
-                            ? "bg-emerald-500 border-emerald-400 text-white"
+                            ? "bg-emerald-500 border-emerald-400 text-white shadow shadow-emerald-500/40"
                             : d.isToday
-                            ? "border-cyan-400 text-cyan-300 bg-cyan-500/15"
+                            ? "border-cyan-400 text-cyan-300 bg-cyan-500/20"
                             : "border-white/15 opacity-55"
                         }`}
                       >
@@ -2193,8 +2280,15 @@ export default function ExerciseMode({
           </div>
 
           {/* Level & XP */}
-          <div className={`rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}>
-            <div className="flex items-center justify-between gap-1 mb-1">
+          <div
+            style={{ animationDelay: "130ms" }}
+            className={`ex-card-in relative overflow-hidden rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between ${cardBg}`}
+          >
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-violet-500/25 via-fuchsia-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: hubFilled ? `${Math.max(14, levelInfo.pct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-1 mb-1">
               <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider truncate ${subText}`}>
                 Lv. {levelInfo.level} • {levelInfo.rank}
               </span>
@@ -2210,14 +2304,14 @@ export default function ExerciseMode({
                 <Award className="w-4 h-4 sm:w-5 sm:h-5 text-violet-400" />
               </div>
             </div>
-            <div>
+            <div className="relative z-10">
               <div className="text-base sm:text-lg font-black text-violet-400">
                 {levelInfo.currentXp} / {levelInfo.nextLevelXp} XP
               </div>
-              <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+              <div className="relative w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
                 <div
-                  className="h-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 transition-all duration-500"
-                  style={{ width: `${levelInfo.pct}%` }}
+                  className="ex-shimmer relative h-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-pink-500 transition-all duration-1000 ease-out"
+                  style={{ width: hubFilled ? `${Math.max(6, levelInfo.pct)}%` : "0%" }}
                 />
               </div>
               <div className={`text-[10px] mt-1.5 truncate ${subText}`}>{activeDiffCfg.desc}</div>
@@ -2227,18 +2321,23 @@ export default function ExerciseMode({
           {/* BMI + TDEE Quick Card */}
           <button
             onClick={() => setShowBmiModal(true)}
-            className={`text-left rounded-3xl sm:rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between hover:border-cyan-400/50 transition ${cardBg}`}
+            style={{ animationDelay: "195ms" }}
+            className={`ex-card-in relative overflow-hidden text-left rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between hover:border-cyan-400/50 active:scale-[0.97] transition ${cardBg}`}
           >
-            <div className="flex items-center justify-between mb-1">
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-cyan-500/20 via-sky-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: hubFilled ? "28%" : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between mb-1">
               <span className={`text-[10px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>
                 BMI {bmiResult?.isYouth ? "• Youth" : ""}
               </span>
-              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-cyan-500/15 sm:bg-transparent flex items-center justify-center">
+              <div className="w-7 h-7 sm:w-auto sm:h-auto rounded-lg sm:rounded-none bg-cyan-500/20 sm:bg-transparent flex items-center justify-center">
                 <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
               </div>
             </div>
             {bmiResult ? (
-              <div>
+              <div className="relative z-10">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
                   <span className={`text-2xl sm:text-3xl font-black leading-none ${bmiResult.color}`}>{bmiResult.bmi}</span>
                   <span className="text-[10px] sm:text-xs font-bold opacity-80 truncate">{bmiResult.category}</span>
@@ -2248,7 +2347,7 @@ export default function ExerciseMode({
                 </div>
               </div>
             ) : (
-              <div>
+              <div className="relative z-10">
                 <div className="text-lg sm:text-xl font-black text-cyan-400">Calculate</div>
                 <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>BMI & calories</div>
               </div>
@@ -2277,7 +2376,7 @@ export default function ExerciseMode({
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setShowBmiModal(true)}
-              className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold flex items-center gap-1.5 transition"
+              className="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition"
             >
               <Activity className="w-4 h-4" /> BMI
             </button>
@@ -2296,7 +2395,7 @@ export default function ExerciseMode({
 
             <button
               onClick={openNewBuilder}
-              className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 hover:opacity-95 transition"
+              className="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 hover:opacity-95 active:scale-95 transition"
             >
               <Plus className="w-4 h-4" /> Studio ({EXERCISE_LIBRARY.length}+)
             </button>
@@ -2305,31 +2404,33 @@ export default function ExerciseMode({
 
         {joinMsg && <div className="text-xs text-cyan-300 font-semibold">{joinMsg}</div>}
 
-        {/* All 8 Programs — 2-Column Square Tiles on Phone, 4-Column on Laptop */}
+        {/* All 8 Programs — Aesthetic 2-Column Tiles on Phone, 4-Column on Laptop */}
         <div>
           <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider opacity-80 mb-3">
             No-Equipment Programs ({activeDiffCfg.label} Mode)
           </h3>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {PROGRAMS.map((prog) => {
+            {PROGRAMS.map((prog, idx) => {
               const count = getProgramExercises(prog, stats.difficulty).length;
               return (
                 <button
                   key={prog.id}
+                  style={{ animationDelay: `${Math.min(idx * 45, 280)}ms` }}
                   onClick={() => {
                     setSelectedWorkoutId(prog.id);
                     setPage("detail");
                   }}
-                  className={`group text-left rounded-3xl overflow-hidden border active:scale-[0.98] sm:hover:scale-[1.015] transition flex flex-col ${cardBg}`}
+                  className={`ex-card-in group text-left rounded-3xl overflow-hidden border active:scale-[0.97] sm:hover:scale-[1.02] transition-all duration-200 flex flex-col shadow-md ${cardBg}`}
                 >
-                  <div className={`h-24 p-3 sm:p-4 bg-gradient-to-br ${prog.gradient} flex items-center justify-between gap-2 text-white`}>
-                    <div className="min-w-0">
+                  <div className={`relative h-24 p-3 sm:p-4 bg-gradient-to-br ${prog.gradient} flex items-center justify-between gap-2 text-white overflow-hidden`}>
+                    <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-white/15 blur-xl" />
+                    <div className="min-w-0 relative z-10">
                       <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">
                         {prog.tieredExercises ? activeDiffCfg.label : "Mobility"}
                       </span>
                       <div className="text-sm sm:text-lg font-black leading-tight mt-1.5 line-clamp-2">{prog.name}</div>
                     </div>
-                    <ExerciseVisual pose={prog.pose} size="xs" />
+                    <ExerciseVisual pose={prog.pose} size="xs" floatIdle />
                   </div>
                   <div className="p-3 sm:p-4 flex items-center justify-between gap-1.5 flex-1">
                     <div className="min-w-0">
@@ -2372,7 +2473,7 @@ export default function ExerciseMode({
                     setSelectedWorkoutId(w.id);
                     setPage("detail");
                   }}
-                  className={`group text-left rounded-3xl overflow-hidden border active:scale-[0.98] sm:hover:scale-[1.015] transition flex flex-col ${cardBg}`}
+                  className={`group text-left rounded-3xl overflow-hidden border active:scale-[0.97] sm:hover:scale-[1.02] transition flex flex-col ${cardBg}`}
                 >
                   <div className={`h-20 p-3 sm:p-4 bg-gradient-to-r ${w.gradient || COVER_THEMES[0].cls} flex items-center justify-between gap-1.5 text-white`}>
                     <div className="min-w-0">
@@ -2381,7 +2482,7 @@ export default function ExerciseMode({
                       </span>
                       <div className="text-sm sm:text-lg font-black truncate mt-1">{w.name}</div>
                     </div>
-                    <ExerciseVisual pose={w.pose || "jumping_jacks"} size="xs" />
+                    <ExerciseVisual pose={w.pose || "jumping_jacks"} size="xs" floatIdle />
                   </div>
                   <div className="p-3 sm:p-4 flex items-center justify-between">
                     <div className="min-w-0">
