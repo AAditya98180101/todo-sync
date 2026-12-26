@@ -851,6 +851,9 @@ export function NotesMode({ user, isGuest = false, isLight = false }) {
 // =========================================================================
 export function DashboardMode({ user, isGuest = false, isLight = false, tasks = [], onNavigate }) {
   const uid = user?.uid || "guest";
+  const habitsKey = `todo_sync_habits_v1_${uid}`;
+  const todayKey = getTodayKey();
+
   const fit = (() => {
     try {
       return JSON.parse(localStorage.getItem(`todo_sync_fitness_v5_${uid}`) || "{}");
@@ -865,20 +868,56 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
       return {};
     }
   })();
-  const habits = (() => {
+
+  const [habitsState, setHabitsState] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(`todo_sync_habits_v1_${uid}`) || "{}");
+      return JSON.parse(localStorage.getItem(habitsKey) || "{}") || {};
     } catch {
       return {};
     }
-  })();
+  });
 
-  const todayKey = getTodayKey();
+  // Trigger smooth fill-up animations right after mount
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setTimeout(() => setFilled(true), 60));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const quickAddWater = (e) => {
+    e.stopPropagation();
+    setHabitsState((prev) => {
+      const next = {
+        waterGoal: prev.waterGoal || 8,
+        habits: prev.habits || DEFAULT_HABITS,
+        ...prev,
+        waterLog: {
+          ...(prev.waterLog || {}),
+          [todayKey]: (prev.waterLog?.[todayKey] || 0) + 1,
+        },
+      };
+      try {
+        localStorage.setItem(habitsKey, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const activeTasksCount = tasks.filter((t) => !t.completed).length;
   const completedTasksCount = tasks.filter((t) => t.completed).length;
+  const totalTasksCount = activeTasksCount + completedTasksCount;
+  const tasksPct = totalTasksCount > 0 ? Math.round((completedTasksCount / totalTasksCount) * 100) : 0;
+
   const lvl = getLevelFromXp(fit.xp || 0);
-  const waterToday = habits.waterLog?.[todayKey] || 0;
+  const xpPct = Math.min(100, Math.round((lvl.currentXp / Math.max(1, lvl.nextXp)) * 100));
+
   const focusToday = focus.todayDate === todayKey ? focus.todayMins || 0 : 0;
+  const focusGoal = 60;
+  const focusPct = Math.min(100, Math.round((focusToday / focusGoal) * 100));
+
+  const waterGoal = habitsState.waterGoal || 8;
+  const waterToday = habitsState.waterLog?.[todayKey] || 0;
+  const waterPct = Math.min(100, Math.round((waterToday / Math.max(1, waterGoal)) * 100));
 
   // Live Friend Leaderboard (respects Account "Hide from Leaderboard" privacy toggle)
   const [leaders, setLeaders] = useState([]);
@@ -946,103 +985,226 @@ export function DashboardMode({ user, isGuest = false, isLight = false, tasks = 
 
   return (
     <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-24">
+      <style>{`
+        @keyframes tsWaveDrift {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes tsCardPop {
+          0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes tsShimmer {
+          0% { transform: translateX(-120%); }
+          100% { transform: translateX(220%); }
+        }
+        .ts-wave { animation: tsWaveDrift 5.5s linear infinite; }
+        .ts-card-in { animation: tsCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .ts-shimmer::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+          animation: tsShimmer 2.6s ease-in-out infinite;
+        }
+      `}</style>
+
       <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         {/* Greeting Hero */}
-        <div className="rounded-3xl p-5 sm:p-7 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-3.5 sm:gap-4">
+        <div className="rounded-3xl p-4 sm:p-7 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div>
-            <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full w-fit mb-2">
+            <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full w-fit mb-1.5 sm:mb-2">
               All-In-One Command Center
             </div>
             <h2 className="text-xl sm:text-3xl font-black">
               {greeting}, {user?.displayName?.split(" ")[0] || "Champ"}!
             </h2>
-            <p className="text-xs sm:text-sm text-white/85 mt-1">
+            <p className="text-xs sm:text-sm text-white/85 mt-0.5 sm:mt-1">
               Level {lvl.level} • {fit.xp || 0} Total XP • {activeTasksCount} tasks waiting
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => onNavigate("exercise")}
-              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1.5 shadow active:scale-95 transition"
             >
               <Dumbbell className="w-4 h-4" /> Start Workout
             </button>
             <button
               onClick={() => onNavigate("focus")}
-              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-black/25 hover:bg-black/35 text-white text-xs font-extrabold flex items-center gap-1.5"
+              className="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-black/25 hover:bg-black/35 text-white text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition"
             >
               <Target className="w-4 h-4" /> Start Focus
             </button>
           </div>
         </div>
 
-        {/* 4 Quick Bento Cards — 2x2 Square Refined Grid on Phone, 4-col on Laptop */}
+        {/* 4 Compact Animated Bento Cards — 2x2 Compact on Phone, 4-col on Laptop */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <button
+          {/* 1. TASKS */}
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigate("myDay")}
-            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+            style={{ animationDelay: "0ms" }}
+            className={`ts-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl border p-3.5 sm:p-5 min-h-[126px] sm:min-h-[140px] flex flex-col justify-between active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ${cardBg}`}
           >
-            <div className="flex items-center justify-between">
+            {/* Animated Rising Fill */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-sky-500/25 via-sky-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: filled ? `${Math.max(12, tasksPct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Tasks</span>
-              <div className="w-8 h-8 rounded-xl bg-sky-500/15 flex items-center justify-center">
-                <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-sky-500/20 flex items-center justify-center">
+                <Sun className="w-4 h-4 text-sky-400" />
               </div>
             </div>
-            <div>
-              <div className="text-3xl sm:text-3xl font-black text-sky-400 leading-none">{activeTasksCount}</div>
-              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>{completedTasksCount} completed</div>
+            <div className="relative z-10 mt-2">
+              <div className="flex items-baseline justify-between gap-1">
+                <div className="text-2xl sm:text-3xl font-black text-sky-400 leading-none">{activeTasksCount}</div>
+                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
+                  {tasksPct}%
+                </span>
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>{completedTasksCount} completed</div>
+              <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+                <div
+                  className="ts-shimmer relative h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-1000 ease-out"
+                  style={{ width: filled ? `${Math.max(6, tasksPct)}%` : "0%" }}
+                />
+              </div>
             </div>
-          </button>
+          </div>
 
-          <button
+          {/* 2. FITNESS */}
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigate("exercise")}
-            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+            style={{ animationDelay: "70ms" }}
+            className={`ts-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl border p-3.5 sm:p-5 min-h-[126px] sm:min-h-[140px] flex flex-col justify-between active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ${cardBg}`}
           >
-            <div className="flex items-center justify-between">
+            {/* Animated Rising XP Fill */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-500/25 via-emerald-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: filled ? `${Math.max(12, xpPct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Fitness</span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-                <Award className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                <Award className="w-4 h-4 text-emerald-400" />
               </div>
             </div>
-            <div>
-              <div className="text-3xl sm:text-3xl font-black text-emerald-400 leading-none">Lv. {lvl.level}</div>
-              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>{fit.totalWorkouts || 0} workouts</div>
+            <div className="relative z-10 mt-2">
+              <div className="flex items-baseline justify-between gap-1">
+                <div className="text-2xl sm:text-3xl font-black text-emerald-400 leading-none">Lv. {lvl.level}</div>
+                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                  {xpPct}% XP
+                </span>
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>
+                {fit.totalWorkouts || 0} workouts • {lvl.currentXp}/{lvl.nextXp}
+              </div>
+              <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+                <div
+                  className="ts-shimmer relative h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-1000 ease-out"
+                  style={{ width: filled ? `${Math.max(6, xpPct)}%` : "0%" }}
+                />
+              </div>
             </div>
-          </button>
+          </div>
 
-          <button
+          {/* 3. FOCUS */}
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigate("focus")}
-            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+            style={{ animationDelay: "140ms" }}
+            className={`ts-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl border p-3.5 sm:p-5 min-h-[126px] sm:min-h-[140px] flex flex-col justify-between active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ${cardBg}`}
           >
-            <div className="flex items-center justify-between">
+            {/* Animated Rising Focus Fill */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-cyan-500/25 via-cyan-400/10 to-transparent transition-all duration-1000 ease-out"
+              style={{ height: filled ? `${Math.max(12, focusPct)}%` : "0%" }}
+            />
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Focus</span>
-              <div className="w-8 h-8 rounded-xl bg-cyan-500/15 flex items-center justify-center">
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                <Clock className="w-4 h-4 text-cyan-400" />
               </div>
             </div>
-            <div>
-              <div className="text-3xl sm:text-3xl font-black text-cyan-400 leading-none">{focusToday}m</div>
-              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>Start Pomodoro</div>
+            <div className="relative z-10 mt-2">
+              <div className="flex items-baseline justify-between gap-1">
+                <div className="text-2xl sm:text-3xl font-black text-cyan-400 leading-none">{focusToday}m</div>
+                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
+                  {focusPct}%
+                </span>
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>Goal {focusGoal}m • Pomodoro</div>
+              <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+                <div
+                  className="ts-shimmer relative h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-1000 ease-out"
+                  style={{ width: filled ? `${Math.max(6, focusPct)}%` : "0%" }}
+                />
+              </div>
             </div>
-          </button>
+          </div>
 
-          <button
+          {/* 4. WATER (Animated Moving Wave + Quick +1 Tap) */}
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigate("habits")}
-            className={`text-left rounded-3xl sm:rounded-2xl border p-4 sm:p-5 aspect-square sm:aspect-auto flex flex-col justify-between active:scale-[0.98] sm:hover:scale-[1.015] transition ${cardBg}`}
+            style={{ animationDelay: "210ms" }}
+            className={`ts-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl border p-3.5 sm:p-5 min-h-[126px] sm:min-h-[140px] flex flex-col justify-between active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ${cardBg}`}
           >
-            <div className="flex items-center justify-between">
+            {/* Animated Rising Liquid Water Wave */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-1000 ease-out"
+              style={{ height: filled ? `${Math.max(16, waterPct)}%` : "0%" }}
+            >
+              <svg
+                viewBox="0 0 240 24"
+                preserveAspectRatio="none"
+                className="ts-wave w-[200%] h-3 -mt-2.5 text-blue-500/35 fill-current"
+              >
+                <path d="M0,12 C30,24 60,0 90,12 C120,24 150,0 180,12 C210,24 240,0 240,12 L240,24 L0,24 Z" />
+              </svg>
+              <div className="w-full h-full bg-gradient-to-t from-blue-600/35 via-blue-500/25 to-blue-400/20" />
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${subText}`}>Water</span>
-              <div className="w-8 h-8 rounded-xl bg-blue-500/15 flex items-center justify-center">
-                <Droplets className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
+              <button
+                type="button"
+                onClick={quickAddWater}
+                title="Add 1 glass"
+                className="px-2 py-1 rounded-xl bg-blue-500/25 hover:bg-blue-500/40 active:scale-90 text-blue-300 text-[10px] font-black flex items-center gap-0.5 transition"
+              >
+                <Droplets className="w-3 h-3" /> +1
+              </button>
+            </div>
+            <div className="relative z-10 mt-2">
+              <div className="flex items-baseline justify-between gap-1">
+                <div className="text-2xl sm:text-3xl font-black text-blue-400 leading-none">
+                  {waterToday}/{waterGoal}
+                </div>
+                <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300">
+                  {waterPct}%
+                </span>
+              </div>
+              <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>
+                {waterToday >= waterGoal ? "Goal hit! 💧" : "Tap +1 to log"}
+              </div>
+              <div className="relative w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+                <div
+                  className="ts-shimmer relative h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-300 transition-all duration-700 ease-out"
+                  style={{ width: filled ? `${Math.max(6, waterPct)}%` : "0%" }}
+                />
               </div>
             </div>
-            <div>
-              <div className="text-3xl sm:text-3xl font-black text-blue-400 leading-none">
-                {waterToday}/{habits.waterGoal || 8}
-              </div>
-              <div className={`text-[11px] sm:text-xs mt-1.5 ${subText}`}>Log glasses</div>
-            </div>
-          </button>
+          </div>
         </div>
 
         {/* Friend XP Leaderboard */}
