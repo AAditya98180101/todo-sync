@@ -1,10 +1,14 @@
-import React, { useState } from "react";
-import { Bell, BellOff, Play, Smartphone, Volume2, VolumeX } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Bell, BellOff, Play, Smartphone, Square, Volume2, VolumeX } from "lucide-react";
 import {
+  ALARM_TONES,
   ALERT_SOUNDS,
   loadSoundSettings,
   playSoundById,
+  resolveAlarmTone,
   saveSoundSettings,
+  startAlarmLoop,
+  stopAlarmLoop,
   triggerAlertVibration,
 } from "../utils/audio";
 
@@ -15,7 +19,14 @@ export default function SoundSettingsPanel({
   className = "",
 }) {
   const [settings, setSettings] = useState(() => loadSoundSettings());
+  const [previewingAlarmId, setPreviewingAlarmId] = useState("");
   const [testingId, setTestingId] = useState("");
+
+  useEffect(() => {
+    return () => {
+      stopAlarmLoop({ onlySource: "preview" });
+    };
+  }, []);
 
   const update = (patch) => {
     setSettings((prev) => {
@@ -25,12 +36,30 @@ export default function SoundSettingsPanel({
     });
   };
 
+  const stopPreview = () => {
+    stopAlarmLoop({ onlySource: "preview" });
+    setPreviewingAlarmId("");
+  };
+
+  const toggleAlarmPreview = (id) => {
+    if (previewingAlarmId === id) {
+      stopPreview();
+      return;
+    }
+    update({ alarmSoundId: id });
+    setPreviewingAlarmId(id);
+    startAlarmLoop(id, undefined, { force: true, source: "preview" });
+  };
+
   const previewSound = (id) => {
+    stopPreview();
     setTestingId(id);
     playSoundById(id, Math.max(25, settings.volume));
     triggerAlertVibration([80]);
     setTimeout(() => setTestingId((cur) => (cur === id ? "" : cur)), 650);
   };
+
+  const selectedAlarmId = resolveAlarmTone(settings.alarmSoundId).id;
 
   const cardSurface = isLight
     ? "bg-slate-50 border-slate-200 text-slate-800"
@@ -46,7 +75,7 @@ export default function SoundSettingsPanel({
             <Volume2 className="w-4 h-4 text-cyan-500" /> Alarm Sound &amp; Alert Options
           </div>
           <p className={`text-[11px] mt-0.5 ${subText}`}>
-            Choose your ringtone, workout timer beep, volume, vibration, and snooze timer.
+            Choose your looping alarm clock tone, volume, workout timer beep, vibration, and snooze timer.
           </p>
         </div>
 
@@ -77,7 +106,7 @@ export default function SoundSettingsPanel({
             ) : (
               <Volume2 className="w-4 h-4 text-cyan-500" />
             )}
-            Master Alert Volume
+            Alarm &amp; Alert Volume
           </span>
           <span className="font-black text-cyan-500 tabular-nums">{settings.volume}%</span>
         </div>
@@ -88,48 +117,85 @@ export default function SoundSettingsPanel({
           step="5"
           value={settings.volume}
           onChange={(e) => update({ volume: Number(e.target.value) })}
+          aria-label="Alarm and alert volume"
           className="w-full accent-cyan-500 cursor-pointer"
         />
+        <p className={`text-[10px] ${subText}`}>
+          Slide while previewing an alarm tone to test how loud and intense it feels.
+        </p>
       </div>
 
-      {/* Task & Reminder Alarm Sound Grid */}
+      {/* Looping Alarm Clock Tone Picker */}
       <div className="space-y-2">
-        <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-70">
-          Task Alarm &amp; Reminder Tone
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-70">
+            Alarm Clock Tone (Loops Until Dismissed)
+          </div>
+          {previewingAlarmId && (
+            <button
+              type="button"
+              onClick={stopPreview}
+              className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-400 text-[10px] font-black flex items-center gap-1 hover:bg-rose-500/30 transition"
+            >
+              <Square className="w-2.5 h-2.5 fill-current" /> Stop Preview
+            </button>
+          )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {ALERT_SOUNDS.map((sound) => {
-            const active = settings.alarmSoundId === sound.id;
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {ALARM_TONES.map((tone) => {
+            const active = selectedAlarmId === tone.id;
+            const previewing = previewingAlarmId === tone.id;
             return (
               <div
-                key={sound.id}
-                onClick={() => {
-                  update({ alarmSoundId: sound.id });
-                  previewSound(sound.id);
-                }}
+                key={tone.id}
+                onClick={() => toggleAlarmPreview(tone.id)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
-                    update({ alarmSoundId: sound.id });
-                    previewSound(sound.id);
+                    e.preventDefault();
+                    toggleAlarmPreview(tone.id);
                   }
                 }}
-                className={`p-2.5 rounded-2xl border cursor-pointer transition flex flex-col justify-between gap-1.5 ${
-                  active
+                className={`p-3 rounded-2xl border cursor-pointer transition flex flex-col justify-between gap-2 ${
+                  previewing
+                    ? "bg-gradient-to-br from-amber-500/25 to-rose-500/20 border-amber-400 shadow-md"
+                    : active
                     ? "bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border-cyan-400 shadow-sm"
                     : cardSurface + " hover:border-cyan-400/50"
                 }`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-black truncate">{sound.name}</span>
-                  <Play
-                    className={`w-3 h-3 shrink-0 transition ${
-                      testingId === sound.id ? "text-emerald-400 scale-125" : active ? "text-cyan-400" : "opacity-50"
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black truncate">{tone.name}</span>
+                  <span
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${
+                      previewing
+                        ? "bg-amber-400 text-slate-950"
+                        : active
+                        ? "bg-cyan-500/20 text-cyan-400"
+                        : isLight
+                        ? "bg-slate-200 text-slate-600"
+                        : "bg-white/10 text-slate-300"
                     }`}
-                  />
+                    aria-hidden="true"
+                  >
+                    {previewing ? (
+                      <Square className="w-2.5 h-2.5 fill-current" />
+                    ) : (
+                      <Play className="w-3 h-3" />
+                    )}
+                  </span>
                 </div>
-                <span className={`text-[10px] truncate ${subText}`}>{sound.desc}</span>
+                <div className="space-y-0.5">
+                  <span className={`block text-[10px] leading-tight ${subText}`}>{tone.desc}</span>
+                  <span
+                    className={`block text-[9px] font-black uppercase tracking-wider ${
+                      previewing ? "text-amber-400" : active ? "text-cyan-400" : "opacity-50"
+                    }`}
+                  >
+                    {previewing ? "Playing loop • tap to stop" : active ? "Selected • tap to test" : "Tap to select & test"}
+                  </span>
+                </div>
               </div>
             );
           })}
@@ -158,7 +224,7 @@ export default function SoundSettingsPanel({
                     : cardSurface + " hover:border-emerald-400/50"
                 }`}
               >
-                {sound.name}
+                {testingId === sound.id ? "Playing..." : sound.name}
               </button>
             );
           })}

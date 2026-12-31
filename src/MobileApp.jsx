@@ -618,11 +618,10 @@ export default function MobileApp({
                   <div className={`flex items-center justify-between pt-3 border-t ${dividerCls}`}>
                     <div>
                       <div className="text-xs font-extrabold">Preview Ringing Alarm</div>
-                      <div className="text-[11px] opacity-60">Test chime &amp; snooze modal</div>
+                      <div className="text-[11px] opacity-60">Test looping alarm &amp; snooze modal</div>
                     </div>
                     <button
                       onClick={() => {
-                        playAlarmChime();
                         setRingingTask({ id: "test", title: "Test Alarm Ringing!" });
                       }}
                       className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${

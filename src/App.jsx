@@ -17,7 +17,7 @@ import {
 } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firebase";
 import UserAvatar from "./components/UserAvatar";
-import { playAlarmChime, loadSoundSettings } from "./utils/audio";
+import { playAlarmChime, loadSoundSettings, startAlarmLoop, stopAlarmLoop } from "./utils/audio";
 import {
   getTodayKey,
   parseNaturalTask,
@@ -824,14 +824,36 @@ export default function App() {
       if (dueNow.length > 0) {
         persistFired();
         setRingingTask(dueNow[0]);
-        playAlarmChime();
         dueNow.forEach((t) => notifyExternal("⏰ Task Alarm!", t.title));
       }
     }, 8000);
     return () => clearInterval(timer);
   }, [tasks]);
 
+  useEffect(() => {
+    if (ringingTask) {
+      startAlarmLoop(undefined, undefined, {
+        force: ringingTask.id === "test",
+        source: "alarm",
+      });
+    } else {
+      stopAlarmLoop({ onlySource: "alarm" });
+    }
+    return () => stopAlarmLoop({ onlySource: "alarm" });
+  }, [ringingTask]);
+
+  const handleDismissAlarm = () => {
+    stopAlarmLoop();
+    setRingingTask(null);
+  };
+
   const handleSnoozeAlarm = async (task, minutes) => {
+    stopAlarmLoop();
+    if (!task || task.id === "test") {
+      showToast(`Test alarm snoozed for ${minutes}m`);
+      setRingingTask(null);
+      return;
+    }
     const nextDate = new Date(Date.now() + minutes * 60000);
     const nextAlarmAt = formatLocalDateTimeInput(nextDate);
     try {
@@ -2148,7 +2170,6 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => {
-                                playAlarmChime();
                                 setRingingTask({ id: "test", title: "Test Alarm Ringing!" });
                               }}
                               className="flex items-center gap-1 opacity-70 hover:opacity-100 font-semibold"
@@ -2721,42 +2742,53 @@ export default function App() {
       {/* RINGING ALARM MODAL WITH SNOOZE */}
       {ringingTask && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
-          onClick={() => setRingingTask(null)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Alarm ringing"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl border border-amber-400/40 bg-slate-900 text-white p-6 md:p-7 text-center shadow-2xl animate-page-in"
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl border border-amber-400/50 bg-slate-900 text-white p-6 md:p-7 text-center shadow-2xl animate-page-in"
           >
-            <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 animate-bounce">
+            <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 animate-bounce ring-4 ring-amber-400/20">
               <BellRing className="w-8 h-8" />
             </div>
-            <div className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Reminder Alarm</div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-black uppercase tracking-wider text-amber-300 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+              Alarm Ringing &bull; Repeating
+            </div>
             <h3 className="text-2xl font-black mb-5">{ringingTask.title}</h3>
             <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => handleSnoozeAlarm(ringingTask, 5)}
+                className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition"
+              >
+                Snooze 5m
+              </button>
               {ringingTask.id !== "test" && (
                 <>
                   <button
+                    type="button"
                     onClick={() => {
                       toggleTaskField(ringingTask, "completed");
-                      setRingingTask(null);
+                      handleDismissAlarm();
                     }}
-                    className="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm"
+                    className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition"
                   >
                     Mark Done ✓
                   </button>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {Array.from(new Set([loadSoundSettings().snoozeMins || 10, 5, 15, 60]))
+                    {Array.from(new Set([loadSoundSettings().snoozeMins || 10, 10, 15, 60]))
+                      .filter((m) => m !== 5)
                       .slice(0, 3)
-                      .map((mins, idx) => (
+                      .map((mins) => (
                         <button
                           key={mins}
+                          type="button"
                           onClick={() => handleSnoozeAlarm(ringingTask, mins)}
-                          className={`py-2 rounded-xl border text-xs font-bold ${
-                            idx === 0
-                              ? "bg-amber-400 text-slate-950 border-amber-300 font-black"
-                              : "bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/30 text-amber-300"
-                          }`}
+                          className="py-2 rounded-xl border text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/30 text-amber-300 transition"
                         >
                           +{mins < 60 ? `${mins}m` : "1h"}
                         </button>
@@ -2764,7 +2796,11 @@ export default function App() {
                   </div>
                 </>
               )}
-              <button onClick={() => setRingingTask(null)} className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm">
+              <button
+                type="button"
+                onClick={handleDismissAlarm}
+                className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm transition"
+              >
                 Dismiss
               </button>
             </div>

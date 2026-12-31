@@ -77,14 +77,68 @@ export const ALERT_SOUNDS = [
   },
 ];
 
+export const ALARM_TONES = [
+  {
+    id: "classic-beep",
+    name: "Classic Beep",
+    desc: "3-beep alarm clock (880/1046Hz)",
+    notes: [880, 1046.5, 880],
+    type: "square",
+    attack: 0.008,
+    dur: 0.13,
+    step: 0.19,
+    pauseMs: 560,
+    filterFreq: 2600,
+    basePeak: 0.16,
+    vibratePattern: [160, 60, 160, 60, 160],
+  },
+  {
+    id: "urgent-pulse",
+    name: "Urgent Pulse",
+    desc: "Fast alternating high-intensity pulse",
+    notes: [1046.5, 1396.91, 1046.5, 1396.91],
+    type: "square",
+    attack: 0.006,
+    dur: 0.095,
+    step: 0.135,
+    pauseMs: 300,
+    filterFreq: 3200,
+    basePeak: 0.19,
+    vibratePattern: [110, 45, 110, 45, 110, 45, 110],
+  },
+  {
+    id: "soft-wake",
+    name: "Soft Wake",
+    desc: "Warm rising 3-tone wake loop",
+    notes: [587.33, 739.99, 880],
+    type: "triangle",
+    attack: 0.04,
+    dur: 0.25,
+    step: 0.3,
+    pauseMs: 780,
+    filterFreq: 0,
+    basePeak: 0.26,
+    vibratePattern: [220, 100, 220],
+  },
+];
+
 export const DEFAULT_SOUND_SETTINGS = {
-  alarmSoundId: "chime",
+  alarmSoundId: "classic-beep",
   workoutSoundId: "pulse",
   volume: 80,
   vibrate: true,
   alertsEnabled: true,
-  snoozeMins: 10,
+  snoozeMins: 5,
 };
+
+let activeAlarmTimer = null;
+let activeAlarmNodes = new Set();
+let isAlarmLooping = false;
+let activeAlarmSource = null; // "alarm" | "preview" | null
+
+export function resolveAlarmTone(soundId) {
+  return ALARM_TONES.find((t) => t.id === soundId) || ALARM_TONES[0];
+}
 
 export function loadSoundSettings() {
   if (typeof window === "undefined") return { ...DEFAULT_SOUND_SETTINGS };
@@ -141,6 +195,72 @@ function playNotes(freqs, type = "triangle", gainPeak = 0.16, step = 0.14, dur =
   } catch {}
 }
 
+function scheduleAlarmCycle(cfg, normalizedVol, trackNodes = false) {
+  const sequenceEndMs =
+    cfg.notes.length > 0
+      ? ((cfg.notes.length - 1) * cfg.step + cfg.dur) * 1000
+      : 400;
+
+  if (normalizedVol <= 0.01) {
+    return sequenceEndMs;
+  }
+
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return sequenceEndMs;
+    const now = ctx.currentTime + 0.01;
+    const peak = Math.max(0.01, Math.min(0.38, cfg.basePeak * normalizedVol));
+
+    let destination = ctx.destination;
+    if (cfg.filterFreq > 0 && typeof ctx.createBiquadFilter === "function") {
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = cfg.filterFreq;
+      filter.Q.value = 0.9;
+      filter.connect(ctx.destination);
+      destination = filter;
+    }
+
+    cfg.notes.forEach((freq, i) => {
+      const start = now + i * cfg.step;
+      const stop = start + cfg.dur;
+      const attack = Math.min(cfg.attack || 0.01, cfg.dur * 0.35);
+      const release = Math.min(0.028, cfg.dur * 0.35);
+      const sustainEnd = Math.max(start + attack, stop - release);
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = cfg.type || "square";
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + attack);
+      gain.gain.setValueAtTime(peak, sustainEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, stop);
+
+      osc.connect(gain);
+      gain.connect(destination);
+
+      if (trackNodes) {
+        const entry = { osc, gain };
+        activeAlarmNodes.add(entry);
+        osc.onended = () => {
+          activeAlarmNodes.delete(entry);
+          try {
+            osc.disconnect();
+            gain.disconnect();
+          } catch {}
+        };
+      }
+
+      osc.start(start);
+      osc.stop(stop + 0.02);
+    });
+  } catch {}
+
+  return sequenceEndMs;
+}
+
 export function triggerAlertVibration(pattern = [180, 80, 180]) {
   try {
     const s = loadSoundSettings();
@@ -148,6 +268,82 @@ export function triggerAlertVibration(pattern = [180, 80, 180]) {
       navigator.vibrate(pattern);
     }
   } catch {}
+}
+
+export function stopAlarmLoop(options = {}) {
+  const { onlySource = null } = options;
+  if (onlySource && activeAlarmSource !== onlySource) return;
+
+  isAlarmLooping = false;
+  activeAlarmSource = null;
+
+  if (activeAlarmTimer !== null) {
+    clearTimeout(activeAlarmTimer);
+    activeAlarmTimer = null;
+  }
+
+  activeAlarmNodes.forEach(({ osc, gain }) => {
+    try {
+      osc.onended = null;
+      osc.stop();
+    } catch {}
+    try {
+      osc.disconnect();
+      gain.disconnect();
+    } catch {}
+  });
+  activeAlarmNodes.clear();
+
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(0);
+    }
+  } catch {}
+}
+
+export function isAlarmPlaying() {
+  return isAlarmLooping;
+}
+
+export function getActiveAlarmSource() {
+  return activeAlarmSource;
+}
+
+export function startAlarmLoop(soundIdOverride, volumeOverride, options = {}) {
+  const { force = false, source = "alarm" } = options;
+  const initial = loadSoundSettings();
+  if (!force && !initial.alertsEnabled) {
+    stopAlarmLoop();
+    return () => {};
+  }
+
+  stopAlarmLoop();
+  isAlarmLooping = true;
+  activeAlarmSource = source;
+
+  const runCycle = () => {
+    if (!isAlarmLooping) return;
+    const latest = loadSoundSettings();
+    if (!force && !latest.alertsEnabled) {
+      stopAlarmLoop();
+      return;
+    }
+
+    const cfg = resolveAlarmTone(soundIdOverride || latest.alarmSoundId);
+    const vol = typeof volumeOverride === "number" ? volumeOverride : latest.volume;
+    const normalizedVol = Math.max(0, Math.min(100, vol)) / 100;
+
+    const seqMs = scheduleAlarmCycle(cfg, normalizedVol, true);
+    if (latest.vibrate) {
+      triggerAlertVibration(cfg.vibratePattern || [180, 80, 180]);
+    }
+
+    const waitMs = Math.max(200, Math.round(seqMs + (cfg.pauseMs || 500)));
+    activeAlarmTimer = setTimeout(runCycle, waitMs);
+  };
+
+  runCycle();
+  return () => stopAlarmLoop({ onlySource: source });
 }
 
 export function playSoundById(soundId, volumeOverride) {
@@ -163,8 +359,10 @@ export function playSoundById(soundId, volumeOverride) {
 export function playAlarmChime() {
   const s = loadSoundSettings();
   if (!s.alertsEnabled) return;
-  playSoundById(s.alarmSoundId, s.volume);
-  triggerAlertVibration([220, 100, 220]);
+  const cfg = resolveAlarmTone(s.alarmSoundId);
+  const normalizedVol = Math.max(0, Math.min(100, s.volume)) / 100;
+  scheduleAlarmCycle(cfg, normalizedVol, false);
+  triggerAlertVibration(cfg.vibratePattern || [220, 100, 220]);
 }
 
 export function playWorkoutBeep() {
