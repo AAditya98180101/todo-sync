@@ -42,6 +42,7 @@ import {
   Edit3,
   AlertCircle,
   ArrowLeft,
+  RefreshCw,
 } from "lucide-react";
 import UserAvatar from "./components/UserAvatar";
 import { getTodayKey, getDateKeyOffset, normalizeRepeat, repeatLabel } from "./utils/date";
@@ -130,6 +131,12 @@ export default function MobileApp({
   savingPrivacy,
   toggleLeaderboardPrivacy,
   isOnline,
+  isSyncing = false,
+  canInstall = false,
+  promptInstall,
+  onStartPomodoro,
+  focusAutoStart = 0,
+  onFocusAutoStartHandled,
   handleExportBackup,
   handleExportTxt,
   handleExportCsv,
@@ -152,8 +159,13 @@ export default function MobileApp({
         setShowListSheet(false);
       }
     };
+    const onOpenNewTask = () => setShowAddSheet(true);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("todo-sync-open-new-task", onOpenNewTask);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("todo-sync-open-new-task", onOpenNewTask);
+    };
   }, []);
 
   const isTaskSection =
@@ -215,26 +227,30 @@ export default function MobileApp({
     return false;
   };
 
-  const syncPill = isGuest
-    ? {
-        cls: isLight ? "bg-slate-200 border-slate-300 text-slate-700" : "bg-white/10 border-white/20 text-slate-200",
-        icon: WifiOff,
-        label: "Local Guest • Saved Offline",
-        shortLabel: "Local Guest",
-      }
-    : isOnline
-    ? {
-        cls: isLight ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
-        icon: Wifi,
-        label: "Cloud Sync Active",
-        shortLabel: "Cloud Synced",
-      }
-    : {
-        cls: isLight ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-amber-500/15 border-amber-500/30 text-amber-400",
-        icon: WifiOff,
-        label: "Offline • Auto-Sync Queued",
-        shortLabel: "Offline",
-      };
+  const syncPill =
+    !isOnline || isGuest
+      ? {
+          cls: isLight ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-amber-500/15 border-amber-500/30 text-amber-400",
+          icon: WifiOff,
+          spin: false,
+          label: "Offline (saved locally)",
+          shortLabel: "Offline (saved locally)",
+        }
+      : isSyncing
+      ? {
+          cls: isLight ? "bg-cyan-100 border-cyan-300 text-cyan-800" : "bg-cyan-500/15 border-cyan-500/30 text-cyan-300",
+          icon: RefreshCw,
+          spin: true,
+          label: "Syncing...",
+          shortLabel: "Syncing...",
+        }
+      : {
+          cls: isLight ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
+          icon: Wifi,
+          spin: false,
+          label: "Synced",
+          shortLabel: "Synced",
+        };
   const SyncIcon = syncPill.icon;
 
   const isSubTool = ["focus", "habits", "notes", "account"].includes(activeView);
@@ -262,8 +278,8 @@ export default function MobileApp({
             <h1 className={`text-base font-black tracking-tight truncate leading-tight ${theme.accent}`}>
               {headerTitle}
             </h1>
-            <div className="flex items-center gap-1 text-[10px] font-bold opacity-70 leading-none mt-0.5">
-              <SyncIcon className="w-2.5 h-2.5 shrink-0" />
+            <div className="flex items-center gap-1 text-[10px] font-bold opacity-75 leading-none mt-0.5">
+              <SyncIcon className={`w-2.5 h-2.5 shrink-0 ${syncPill.spin ? "animate-spin" : ""}`} />
               <span className="truncate">{isSubTool ? syncPill.shortLabel : syncPill.label}</span>
             </div>
           </div>
@@ -279,6 +295,18 @@ export default function MobileApp({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {canInstall && (
+            <button
+              type="button"
+              onClick={promptInstall}
+              className={`px-2 py-1.5 rounded-xl border text-[10px] font-extrabold flex items-center gap-1 shrink-0 ${subtleBtn}`}
+              aria-label="Install App"
+              title="Install App"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-500" />
+              <span className="hidden xs:inline">Install</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
@@ -380,6 +408,7 @@ export default function MobileApp({
               isOnline={isOnline}
               tasks={tasks}
               onNavigate={(v) => setActiveView(v)}
+              onStartPomodoro={onStartPomodoro}
               privacyReady={privacyReady}
               hideLeaderboard={hideLeaderboard}
             />
@@ -413,6 +442,8 @@ export default function MobileApp({
               playAlarmSound={playAlarmChime}
               privacyReady={privacyReady}
               hideLeaderboard={hideLeaderboard}
+              autoStartSignal={focusAutoStart}
+              onAutoStartHandled={onFocusAutoStartHandled}
             />
           </Suspense>
         ) : activeView === "habits" && !searchQuery ? (

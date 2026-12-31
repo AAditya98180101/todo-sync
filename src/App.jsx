@@ -106,7 +106,9 @@ import {
   RotateCcw,
   Laptop,
   ArrowRight,
+  RefreshCw,
 } from "lucide-react";
+import { useInstallPrompt } from "./utils/useInstallPrompt";
 import AuthExperience from "./components/AuthExperience";
 import { THEMES, THEME_CATEGORIES, getPatternStyle } from "./data/themes";
 
@@ -187,6 +189,11 @@ export default function App() {
   const [privacyReady, setPrivacyReady] = useState(false);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
   const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [focusAutoStart, setFocusAutoStart] = useState(0);
+  const { canInstall, promptInstall } = useInstallPrompt();
+  const searchInputRef = useRef(null);
+  const taskInputRef = useRef(null);
 
   const [activeView, setActiveView] = useState("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
@@ -632,23 +639,64 @@ export default function App() {
   };
 
   useEffect(() => {
+    const isEditable = (el) => {
+      if (!el) return false;
+      const tag = el.tagName;
+      return (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        el.isContentEditable ||
+        Boolean(el.closest?.("[contenteditable='true']"))
+      );
+    };
+
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setShowCmdPalette((v) => !v);
         setCmdQuery("");
-      } else if (e.key === "Escape") {
+        return;
+      }
+
+      if (e.key === "Escape") {
         setShowCmdPalette(false);
         setShowThemeMenu(false);
         setSharingListId(null);
         setEditingTask(null);
         setRingingTask(null);
         if (!isImporting) setPendingImport(null);
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditable(e.target)) return;
+      if (showCmdPalette || showThemeMenu || editingTask || sharingListId || pendingImport) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+        } else {
+          setShowCmdPalette(true);
+          setCmdQuery("");
+        }
+      } else if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        if (isMobile) {
+          window.dispatchEvent(new CustomEvent("todo-sync-open-new-task"));
+        } else {
+          setSearchQuery("");
+          if (CUSTOM_VIEWS.includes(activeView)) {
+            setActiveView("myDay");
+          }
+          setTimeout(() => taskInputRef.current?.focus(), 60);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isImporting]);
+  }, [isImporting, isMobile, activeView, showCmdPalette, showThemeMenu, editingTask, sharingListId, pendingImport]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -684,12 +732,15 @@ export default function App() {
     const q = query(collection(db, "lists"), where("members", "array-contains", user.uid));
     return onSnapshot(
       q,
+      { includeMetadataChanges: true },
       (snap) => {
         const nextLists = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         cacheUserLists(user.uid, nextLists);
         setCustomLists(nextLists);
+        setIsSyncing(Boolean(snap.metadata?.hasPendingWrites));
       },
       () => {
+        setIsSyncing(false);
         if (navigator.onLine) showToast("Could not sync shared lists right now.");
       }
     );
@@ -722,13 +773,16 @@ export default function App() {
     const qOwn = query(collection(db, "tasks"), where("userId", "==", user.uid));
     const unsubOwn = onSnapshot(
       qOwn,
+      { includeMetadataChanges: true },
       (snap) => {
         const nextOwn = {};
         snap.docs.forEach((d) => (nextOwn[d.id] = { id: d.id, ...d.data() }));
         ownTasksRef.current = nextOwn;
         combineAndSetTasks(user.uid);
+        setIsSyncing(Boolean(snap.metadata?.hasPendingWrites));
       },
       () => {
+        setIsSyncing(false);
         if (navigator.onLine) showToast("Could not sync tasks right now.");
       }
     );
@@ -1091,7 +1145,8 @@ export default function App() {
       if (isGuest) saveGuestTasks(tasks.filter((t) => t.id !== task.id));
       else await deleteDoc(doc(db, "tasks", task.id));
 
-      showToast(`Deleted "${task.title}"`, {
+      showToast(`Task deleted — "${task.title}"`, {
+        duration: 5000,
         undoFn: async () => {
           const { id, ...rest } = snapshot;
           try {
@@ -1353,23 +1408,33 @@ export default function App() {
 
   const isCompact = uiPrefs.density === "compact";
 
-  const syncPill = isGuest
-    ? {
-        cls: isLight ? "bg-slate-200 border-slate-300 text-slate-700" : "bg-white/10 border-white/20 text-slate-200",
-        icon: WifiOff,
-        label: "Local Guest Mode • Saved Offline Only",
-      }
-    : isOnline
-    ? {
-        cls: isLight ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
-        icon: Wifi,
-        label: "Online • Cloud Sync Active",
-      }
-    : {
-        cls: isLight ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-amber-500/15 border-amber-500/30 text-amber-400",
-        icon: WifiOff,
-        label: "Offline • Auto-Sync Queued",
-      };
+  const syncPill =
+    !isOnline || isGuest
+      ? {
+          cls: isLight
+            ? "bg-amber-100 border-amber-300 text-amber-800"
+            : "bg-amber-500/15 border-amber-500/30 text-amber-400",
+          icon: WifiOff,
+          spin: false,
+          label: "Offline (saved locally)",
+        }
+      : isSyncing
+      ? {
+          cls: isLight
+            ? "bg-cyan-100 border-cyan-300 text-cyan-800"
+            : "bg-cyan-500/15 border-cyan-500/30 text-cyan-300",
+          icon: RefreshCw,
+          spin: true,
+          label: "Syncing...",
+        }
+      : {
+          cls: isLight
+            ? "bg-emerald-100 border-emerald-300 text-emerald-800"
+            : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
+          icon: Wifi,
+          spin: false,
+          label: "Synced",
+        };
   const SyncIcon = syncPill.icon;
 
   const qLower = cmdQuery.trim().toLowerCase();
@@ -1459,6 +1524,15 @@ export default function App() {
           savingPrivacy={savingPrivacy}
           toggleLeaderboardPrivacy={toggleLeaderboardPrivacy}
           isOnline={isOnline}
+          isSyncing={isSyncing}
+          canInstall={canInstall}
+          promptInstall={promptInstall}
+          onStartPomodoro={() => {
+            setFocusAutoStart((n) => n + 1);
+            setActiveView("focus");
+          }}
+          focusAutoStart={focusAutoStart}
+          onFocusAutoStartHandled={() => setFocusAutoStart(0)}
           handleExportBackup={handleExportBackup}
           handleExportTxt={handleExportTxt}
           handleExportCsv={handleExportCsv}
@@ -1512,9 +1586,10 @@ export default function App() {
               <div className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 opacity-50" />
                 <input
+                  ref={searchInputRef}
                   value={searchQuery}
                   onChange={(e) => handleSearchInput(e.target.value)}
-                  placeholder="Search tasks..."
+                  placeholder="Search tasks... (/)"
                   className={`w-full pl-8 pr-3 py-2 rounded-xl border text-xs outline-none transition ${
                     isLight ? "bg-slate-100/80 border-slate-300 focus:bg-white" : "bg-white/[0.05] border-white/10 focus:bg-white/10 focus:border-cyan-400/50"
                   }`}
@@ -1672,9 +1747,9 @@ export default function App() {
                     <h1 className={`text-2xl font-black tracking-tight ${theme.accent}`}>
                       {searchQuery ? `Search: "${searchQuery}"` : viewTitle}
                     </h1>
-                    <span className={`hidden xl:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${syncPill.cls}`}>
-                      <SyncIcon className="w-3 h-3" />
-                      {isGuest ? "Local Guest" : isOnline ? "Cloud Synced" : "Offline"}
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${syncPill.cls}`}>
+                      <SyncIcon className={`w-3 h-3 ${syncPill.spin ? "animate-spin" : ""}`} />
+                      {syncPill.label}
                     </span>
                   </div>
                 </div>
@@ -1693,6 +1768,17 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2">
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={promptInstall}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${subtleBtn}`}
+                    title="Install TodoSync OS as an app"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Install App</span>
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setShowCmdPalette(true);
@@ -1953,6 +2039,10 @@ export default function App() {
                     isOnline={isOnline}
                     tasks={tasks}
                     onNavigate={(v) => setActiveView(v)}
+                    onStartPomodoro={() => {
+                      setFocusAutoStart((n) => n + 1);
+                      setActiveView("focus");
+                    }}
                     privacyReady={privacyReady}
                     hideLeaderboard={hideLeaderboard}
                   />
@@ -1986,6 +2076,8 @@ export default function App() {
                     playAlarmSound={playAlarmChime}
                     privacyReady={privacyReady}
                     hideLeaderboard={hideLeaderboard}
+                    autoStartSignal={focusAutoStart}
+                    onAutoStartHandled={() => setFocusAutoStart(0)}
                   />
                 </Suspense>
               ) : activeView === "habits" && !searchQuery ? (
@@ -2112,6 +2204,7 @@ export default function App() {
                           <div className="flex items-center gap-2.5">
                             <Plus className="w-5 h-5 opacity-60 shrink-0" />
                             <input
+                              ref={taskInputRef}
                               value={taskInput}
                               onChange={(e) => setTaskInput(e.target.value)}
                               placeholder='Add a task — try "Physics revision tomorrow at 6 pm, important"'

@@ -22,7 +22,16 @@ import {
   Palette,
   Info,
 } from "lucide-react";
-import { getTodayKey } from "./utils/date";
+import {
+  getTodayKey,
+  BS_MONTH_DAYS,
+  BS_YEARS,
+  BS_MONTHS_EN,
+  BS_MONTHS_NP,
+  toNpDigits,
+  adKeyToBs,
+  bsToAdKey,
+} from "./utils/date";
 import { mergeCloudAndLocalPending, readJsonStorage, writeJsonStorage } from "./utils/offlineSync";
 import { getFitnessStorageKey } from "./utils/xpSync";
 
@@ -92,94 +101,13 @@ const EVENT_COLORS = [
 // Anchored at 1 Baisakh 2080 = 2023-04-14 AD
 // Verified through 2084 BS (Apr 12, 2028) against Hamro Patro / Nepal Panchanga & Bhitta.
 // 2085 BS verified against Bhitta (366 days: Apr 13, 2028 – Apr 13, 2029).
-// 2086–2090 BS are provisional until Nepal Panchanga Nirnayak Samiti publishes annual tables.
-const BS_MONTH_DAYS = {
-  2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30], // 365 days (Apr 14 2023 – Apr 12 2024)
-  2081: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31], // 366 days (Apr 13 2024 – Apr 13 2025)
-  2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30], // 365 days (Apr 14 2025 – Apr 13 2026)
-  2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30], // 365 days (Apr 14 2026 – Apr 13 2027)
-  2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30], // 365 days (Apr 14 2027 – Apr 12 2028)
-  2085: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30], // 366 days (Apr 13 2028 – Apr 13 2029)
-  2086: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30], // 365 days provisional (Apr 14 2029 – Apr 13 2030)
-  2087: [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30], // 366 days provisional (Apr 14 2030 – Apr 14 2031)
-  2088: [30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30], // 365 days provisional (Apr 15 2031 – Apr 13 2032)
-  2089: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30], // 365 days provisional (Apr 14 2032 – Apr 13 2033)
-  2090: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30], // 365 days provisional (Apr 14 2033 – Apr 13 2034)
-};
-
-const BS_YEARS = Object.keys(BS_MONTH_DAYS).map(Number);
 const AD_YEARS = Array.from({ length: 13 }, (_, i) => 2023 + i); // 2023–2035 AD
-
-const BS_MONTHS_EN = [
-  "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin",
-  "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra",
-];
-const BS_MONTHS_NP = [
-  "बैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज",
-  "कार्तिक", "मंसिर", "पुष", "माघ", "फागुन", "चैत",
-];
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_NP = ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"];
 const MONTHS_EN = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-
-const NP_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
-function toNpDigits(num) {
-  return String(num).replace(/\d/g, (d) => NP_DIGITS[Number(d)]);
-}
-
-const BS_EPOCH_UTC = Date.UTC(2023, 3, 14); // 2023-04-14 = 2080-01-01 BS
-
-function adKeyToUtc(key) {
-  const [y, m, d] = key.split("-").map(Number);
-  return Date.UTC(y, m - 1, d);
-}
-
-function utcToAdKey(ms) {
-  const d = new Date(ms);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(
-    d.getUTCDate()
-  ).padStart(2, "0")}`;
-}
-
-function adKeyToBs(adKey) {
-  let diff = Math.round((adKeyToUtc(adKey) - BS_EPOCH_UTC) / 86400000);
-  if (diff < 0) return null;
-  for (const yr of BS_YEARS) {
-    const months = BS_MONTH_DAYS[yr];
-    for (let m = 0; m < 12; m++) {
-      if (diff < months[m]) {
-        return {
-          year: yr,
-          month: m,
-          day: diff + 1,
-          monthEn: BS_MONTHS_EN[m],
-          monthNp: BS_MONTHS_NP[m],
-        };
-      }
-      diff -= months[m];
-    }
-  }
-  return null;
-}
-
-function bsToAdKey(bsYear, bsMonth, bsDay) {
-  if (!BS_MONTH_DAYS[bsYear]) return null;
-  let days = 0;
-  for (const yr of BS_YEARS) {
-    const months = BS_MONTH_DAYS[yr];
-    if (yr < bsYear) {
-      days += months.reduce((a, b) => a + b, 0);
-    } else if (yr === bsYear) {
-      for (let m = 0; m < bsMonth; m++) days += months[m];
-      days += bsDay - 1;
-      break;
-    }
-  }
-  return utcToAdKey(BS_EPOCH_UTC + days * 86400000);
-}
 
 // ---------------- INDIA & NEPAL FESTIVALS (2026–2034) ----------------
 const CORE_FESTIVALS = [

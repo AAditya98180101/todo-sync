@@ -66,6 +66,8 @@ export function FocusMode({
   playAlarmSound,
   privacyReady = false,
   hideLeaderboard = false,
+  autoStartSignal = 0,
+  onAutoStartHandled,
 }) {
   const focusKey = `todo_sync_focus_v1_${user?.uid || "guest"}`;
 
@@ -78,6 +80,7 @@ export function FocusMode({
   const [linkedTaskId, setLinkedTaskId] = useState("");
   const [showSoundMobile, setShowSoundMobile] = useState(false);
   const handledZeroRef = useRef(false);
+  const lastAutoStartRef = useRef(0);
 
   // Offline Web Audio Ambient Sound Engine
   const [soundType, setSoundType] = useState("off"); // off | rain | brown | drone
@@ -203,6 +206,42 @@ export function FocusMode({
     }, 1000);
     return () => clearInterval(t);
   }, [running]);
+
+  // One-tap Pomodoro auto-start when launched from the Today summary card
+  useEffect(() => {
+    if (!autoStartSignal || autoStartSignal === lastAutoStartRef.current) return;
+    lastAutoStartRef.current = autoStartSignal;
+    setPreset(FOCUS_PRESETS[0]);
+    setMode("work");
+    setSecondsLeft(FOCUS_PRESETS[0].work * 60);
+    setTotalSeconds(FOCUS_PRESETS[0].work * 60);
+    setRunning(true);
+    if (typeof onAutoStartHandled === "function") onAutoStartHandled();
+  }, [autoStartSignal, onAutoStartHandled]);
+
+  // Global Space shortcut to start/pause Pomodoro while on Focus tab
+  useEffect(() => {
+    const onSpace = (e) => {
+      if (e.code !== "Space" && e.key !== " ") return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const el = e.target;
+      if (
+        el &&
+        (el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT" ||
+          el.tagName === "BUTTON" ||
+          el.isContentEditable ||
+          el.closest?.("[contenteditable='true']"))
+      ) {
+        return;
+      }
+      e.preventDefault();
+      setRunning((r) => !r);
+    };
+    window.addEventListener("keydown", onSpace);
+    return () => window.removeEventListener("keydown", onSpace);
+  }, []);
 
   // Completion effect runs strictly once per session
   useEffect(() => {
