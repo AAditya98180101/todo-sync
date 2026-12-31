@@ -142,6 +142,7 @@ export default function MobileApp({
   const [showSearch, setShowSearch] = useState(false);
   const [showAddSheet, setShowAddSheet] = useState(false);
   const [showListSheet, setShowListSheet] = useState(false);
+  const [accountTab, setAccountTab] = useState("overview"); // "overview" | "sounds" | "backup"
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -219,27 +220,30 @@ export default function MobileApp({
         cls: isLight ? "bg-slate-200 border-slate-300 text-slate-700" : "bg-white/10 border-white/20 text-slate-200",
         icon: WifiOff,
         label: "Local Guest • Saved Offline",
+        shortLabel: "Local Guest",
       }
     : isOnline
     ? {
         cls: isLight ? "bg-emerald-100 border-emerald-300 text-emerald-800" : "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
         icon: Wifi,
         label: "Cloud Sync Active",
+        shortLabel: "Cloud Synced",
       }
     : {
         cls: isLight ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-amber-500/15 border-amber-500/30 text-amber-400",
         icon: WifiOff,
         label: "Offline • Auto-Sync Queued",
+        shortLabel: "Offline",
       };
   const SyncIcon = syncPill.icon;
 
   const isSubTool = ["focus", "habits", "notes", "account"].includes(activeView);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
+    <div className="flex-1 flex flex-col min-w-0 h-full overflow-clip relative z-10">
       {/* STICKY SAFE-AREA MOBILE TOP BAR — always stays pinned at top */}
       <header
-        className={`sticky top-0 z-30 safe-top px-4 pb-2.5 border-b backdrop-blur-2xl flex items-center justify-between gap-2 shrink-0 ${
+        className={`z-30 safe-top px-3.5 pb-2 border-b backdrop-blur-2xl flex items-center justify-between gap-2 shrink-0 ${
           isLight ? "bg-white/85 border-slate-200/80" : "bg-slate-950/78 border-white/10"
         }`}
       >
@@ -255,12 +259,12 @@ export default function MobileApp({
             </button>
           )}
           <div className="min-w-0">
-            <h1 className={`text-lg font-black tracking-tight truncate leading-tight ${theme.accent}`}>
+            <h1 className={`text-base font-black tracking-tight truncate leading-tight ${theme.accent}`}>
               {headerTitle}
             </h1>
-            <div className="flex items-center gap-1.5 text-[10px] font-bold opacity-70 leading-none mt-0.5">
+            <div className="flex items-center gap-1 text-[10px] font-bold opacity-70 leading-none mt-0.5">
               <SyncIcon className="w-2.5 h-2.5 shrink-0" />
-              <span className="truncate">{syncPill.label}</span>
+              <span className="truncate">{isSubTool ? syncPill.shortLabel : syncPill.label}</span>
             </div>
           </div>
           {currentCustomList && !searchQuery && (
@@ -330,7 +334,7 @@ export default function MobileApp({
       {/* GUEST MIGRATION BANNER */}
       {guestMigrationCount > 0 && user && !isGuest && (
         <div
-          className={`mx-4 mt-2 mb-1 px-3 py-2 rounded-2xl border flex items-center justify-between gap-2 text-xs shrink-0 ${
+          className={`mx-3.5 mt-2 mb-1 px-3 py-2 rounded-2xl border flex items-center justify-between gap-2 text-xs shrink-0 ${
             isLight ? "bg-indigo-50 border-indigo-200 text-indigo-900" : "bg-indigo-500/20 border-indigo-400/35 text-indigo-100"
           }`}
         >
@@ -339,7 +343,7 @@ export default function MobileApp({
             <button onClick={onMigrateGuestData} className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-[11px]">
               Import
             </button>
-            <button onClick={onDismissGuestMigration} className="p-1 opacity-70">
+            <button onClick={onDismissGuestMigration} className="p-1 opacity-70" aria-label="Dismiss import">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -348,7 +352,7 @@ export default function MobileApp({
 
       {/* COLLAPSIBLE SEARCH BAR */}
       {showSearch && (
-        <div className="px-4 py-2 shrink-0 animate-page-in">
+        <div className="px-3.5 py-2 shrink-0 animate-page-in">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3.5 top-2.5 opacity-55" />
             <input
@@ -365,7 +369,7 @@ export default function MobileApp({
       )}
 
       {/* MAIN CONTENT */}
-      <div key={searchQuery ? "search" : activeView} className="flex-1 flex flex-col min-h-0 overflow-hidden pt-2 pb-16 animate-page-in">
+      <div key={searchQuery ? "search" : activeView} className="flex-1 flex flex-col min-h-0 overflow-hidden pt-1.5 pb-16 animate-page-in">
         {activeView === "dashboard" && !searchQuery ? (
           <Suspense fallback={<ViewFallback />}>
             <DashboardMode
@@ -420,22 +424,22 @@ export default function MobileApp({
             <NotesMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} onConvertToTask={onConvertNoteToTask} />
           </Suspense>
         ) : activeView === "more" && !searchQuery ? (
-          <div className="flex-1 overflow-y-auto px-4 pb-24 space-y-4">
+          <div className="flex-1 overflow-y-auto px-3.5 pb-6 space-y-3">
             <button
               onClick={() => setActiveView("account")}
-              className={`w-full rounded-3xl border p-4 flex items-center justify-between gap-3 text-left ${glassCard}`}
+              className={`w-full rounded-2xl border p-3.5 flex items-center justify-between gap-3 text-left ${glassCard}`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <UserAvatar user={user} gradientClass={theme.btn} className="w-12 h-12 rounded-2xl border border-white/20" textClass="text-lg" />
+                <UserAvatar user={user} gradientClass={theme.btn} className="w-11 h-11 rounded-2xl border border-white/20" textClass="text-base" />
                 <div className="min-w-0">
                   <div className="text-sm font-black truncate">{user?.displayName || "Guest User"}</div>
-                  <div className="text-xs opacity-65 truncate">Alarm Sounds, Privacy &amp; Backup</div>
+                  <div className="text-[11px] opacity-65 truncate">Alarm Sounds, Privacy &amp; Backup</div>
                 </div>
               </div>
-              <span className="text-xs font-extrabold opacity-60">Open →</span>
+              <span className="text-xs font-extrabold opacity-60 shrink-0">Open →</span>
             </button>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               {[
                 { id: "focus", label: "Focus Timer", sub: "Pomodoro + Audio", icon: Target, color: "text-cyan-500", bg: "bg-cyan-500/15" },
                 { id: "habits", label: "Habits & Water", sub: "Cloud-synced heatmap", icon: Droplets, color: "text-blue-500", bg: "bg-blue-500/15" },
@@ -447,36 +451,36 @@ export default function MobileApp({
                   <button
                     key={item.id}
                     onClick={() => setActiveView(item.id)}
-                    className={`rounded-3xl border p-4 text-left transition active:scale-[0.98] ${glassCard}`}
+                    className={`rounded-2xl border p-3.5 text-left transition active:scale-[0.98] ${glassCard}`}
                   >
-                    <div className={`w-10 h-10 rounded-2xl ${item.bg} flex items-center justify-center mb-3`}>
-                      <Icon className={`w-5 h-5 ${item.color}`} />
+                    <div className={`w-9 h-9 rounded-xl ${item.bg} flex items-center justify-center mb-2.5`}>
+                      <Icon className={`w-4 h-4 ${item.color}`} />
                     </div>
                     <div className="text-sm font-extrabold">{item.label}</div>
-                    <div className="text-[11px] opacity-60 mt-0.5">{item.sub}</div>
+                    <div className="text-[11px] opacity-60 mt-0.5 truncate">{item.sub}</div>
                   </button>
                 );
               })}
             </div>
 
-            <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
+            <div className={`rounded-2xl border p-3.5 space-y-2.5 ${glassCard}`}>
               <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-60">Quick Controls</div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5 text-sm font-bold">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold">
                   {isLight ? <Moon className="w-4 h-4 text-indigo-500" /> : <Sun className="w-4 h-4 text-amber-300" />}
                   <span>Appearance</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold ${subtleBtn}`}
+                    className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold ${subtleBtn}`}
                   >
                     {isLight ? "Dark" : "Light"}
                   </button>
                   <button
                     onClick={() => setShowThemeMenu(true)}
-                    className={`px-3 py-1.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold`}
+                    className={`px-2.5 py-1.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold`}
                   >
                     {themeCount} Themes
                   </button>
@@ -484,7 +488,7 @@ export default function MobileApp({
               </div>
 
               <div className={`flex items-center justify-between pt-2 border-t ${dividerCls}`}>
-                <div className="flex items-center gap-2.5 text-sm font-bold">
+                <div className="flex items-center gap-2 text-xs font-bold">
                   <Bell className="w-4 h-4 text-emerald-500" />
                   <span>Task Alerts</span>
                 </div>
@@ -504,183 +508,219 @@ export default function MobileApp({
             </div>
           </div>
         ) : activeView === "account" && !searchQuery ? (
-          <div className="flex-1 overflow-y-auto px-4 pb-24 space-y-3.5">
-            <div className={`rounded-3xl border p-5 ${glassCard}`}>
-              <div className="flex items-center gap-3.5">
-                <UserAvatar user={user} gradientClass={theme.btn} className="w-14 h-14 rounded-2xl border-2 border-white/25 shadow" textClass="text-xl" />
-                <div className="min-w-0">
-                  <div className="text-lg font-black truncate">{user?.displayName || "Guest User"}</div>
-                  <div className="text-xs opacity-65 truncate">{user?.email || "Local Guest Mode"}</div>
-                  <div className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold mt-1.5 border ${syncPill.cls}`}>
-                    <SyncIcon className="w-3 h-3" />
-                    {syncPill.label}
-                  </div>
-                </div>
-              </div>
-
-              <div className={`grid grid-cols-3 gap-2 mt-4 pt-4 border-t ${dividerCls} text-center`}>
-                <div className={`rounded-2xl border py-2.5 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
-                  <div className="text-lg font-black">{activeTasks.length}</div>
-                  <div className="text-[10px] opacity-60 font-bold">ACTIVE</div>
-                </div>
-                <div className={`rounded-2xl border py-2.5 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
-                  <div className="text-lg font-black text-emerald-500">{completedCount}</div>
-                  <div className="text-[10px] opacity-60 font-bold">DONE</div>
-                </div>
-                <div className={`rounded-2xl border py-2.5 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
-                  <div className="text-lg font-black text-cyan-500">{customLists.length}</div>
-                  <div className="text-[10px] opacity-60 font-bold">LISTS</div>
-                </div>
-              </div>
-            </div>
-
-            <div className={`rounded-3xl border p-4 ${glassCard}`}>
-              <SoundSettingsPanel
-                isLight={isLight}
-                notifPerm={notifPerm}
-                onRequestAlerts={requestAlerts}
-              />
-            </div>
-
-            <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-65">
-                <Shield className="w-3.5 h-3.5 text-emerald-500" /> Privacy & Leaderboard
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>Friend XP Leaderboard</span>
-                  </div>
-                  <p className="text-[11px] opacity-65 mt-0.5">
-                    {hideLeaderboard ? "Your name is hidden from friends" : "Your name & XP appear on leaderboard"}
-                  </p>
-                </div>
-                <button
-                  disabled={savingPrivacy}
-                  onClick={toggleLeaderboardPrivacy}
-                  className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 border ${
-                    !hideLeaderboard
-                      ? isLight
-                        ? "bg-emerald-100 border-emerald-300 text-emerald-800"
-                        : "bg-emerald-500/20 border-emerald-400/40 text-emerald-400"
-                      : isLight
-                      ? "bg-rose-100 border-rose-300 text-rose-800"
-                      : "bg-rose-500/15 border-rose-400/35 text-rose-400"
-                  }`}
-                >
-                  {!hideLeaderboard ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                  {!hideLeaderboard ? "Visible" : "Hidden"}
-                </button>
-              </div>
-            </div>
-
-            <div className={`rounded-3xl border p-4 space-y-3 ${glassCard}`}>
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-65">
-                <Sliders className="w-3.5 h-3.5 text-sky-500" /> Essential Options
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="text-sm font-bold">Theme ({theme.name})</div>
-                <button
-                  onClick={() => setShowThemeMenu(true)}
-                  className={`px-3 py-1.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold`}
-                >
-                  Studio
-                </button>
-              </div>
-
-              <div className={`flex items-center justify-between pt-2.5 border-t ${dividerCls}`}>
-                <div className="text-sm font-bold">Alarms & Alerts</div>
-                <div className="flex gap-1.5">
-                  <button onClick={requestAlerts} className={`px-3 py-1.5 rounded-xl border text-xs font-bold ${subtleBtn}`}>
-                    {notifPerm === "granted" ? "On ✓" : "Enable"}
-                  </button>
-                  <button
-                    onClick={() => {
-                      playAlarmChime();
-                      setRingingTask({ id: "test", title: "Test Alarm Ringing!" });
-                    }}
-                    className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${
-                      isLight
-                        ? "bg-amber-100 border-amber-300 text-amber-800"
-                        : "bg-amber-500/15 border-amber-400/30 text-amber-300"
-                    }`}
-                  >
-                    <Volume2 className="w-3.5 h-3.5" /> Test
-                  </button>
-                </div>
-              </div>
-
-              <div className={`space-y-2 pt-2.5 border-t ${dividerCls}`}>
-                <div>
-                  <div className="text-sm font-bold">Backup & Restore</div>
-                  <div className="text-[11px] opacity-60">Export (.json / .txt / .csv) or import a JSON backup</div>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <button onClick={handleExportBackup} className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${subtleBtn}`}>
-                    <Download className="w-3.5 h-3.5" /> .json
-                  </button>
-                  <button onClick={handleExportTxt} className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${subtleBtn}`}>
-                    <Download className="w-3.5 h-3.5" /> .txt
-                  </button>
-                  <button
-                    onClick={handleExportCsv}
-                    className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${
-                      isLight
-                        ? "bg-emerald-100 border-emerald-300 text-emerald-800"
-                        : "bg-emerald-500/15 border-emerald-400/30 text-emerald-400"
-                    }`}
-                  >
-                    <Download className="w-3.5 h-3.5" /> .csv
-                  </button>
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${
-                      isLight
-                        ? "bg-indigo-100 border-indigo-300 text-indigo-800"
-                        : "bg-indigo-500/20 border-indigo-400/30 text-indigo-300"
-                    }`}
-                  >
-                    <Upload className="w-3.5 h-3.5" /> Import
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={handleImportBackupFile}
-                    className="hidden"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {isGuest ? (
-              <button
-                onClick={handleSignIn}
-                className="w-full py-3.5 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl border border-slate-200"
-              >
-                <GoogleIcon /> Sign in with Google
-              </button>
-            ) : (
-              <button
-                onClick={handleSignOut}
-                className={`w-full py-3.5 rounded-2xl border font-extrabold text-sm flex items-center justify-center gap-2 ${
-                  isLight
-                    ? "bg-rose-50 border-rose-300 text-rose-700"
-                    : "bg-rose-500/15 border-rose-500/30 text-rose-400"
+          <div className="flex-1 flex flex-col min-h-0">
+            {/* Compact Horizontal Account Tabs */}
+            <div className="px-3.5 pb-2 shrink-0">
+              <div
+                className={`flex items-center p-1 rounded-xl border text-xs font-extrabold ${
+                  isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/25 border-white/10"
                 }`}
               >
-                <LogOut className="w-4 h-4" /> Sign Out / Switch Account
-              </button>
-            )}
+                {[
+                  { id: "overview", label: "Overview" },
+                  { id: "sounds", label: "Sounds" },
+                  { id: "backup", label: "Privacy & Backup" },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setAccountTab(t.id)}
+                    className={`flex-1 py-1.5 px-2 rounded-lg transition truncate ${
+                      accountTab === t.id
+                        ? isLight
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "bg-white/20 text-white shadow-sm"
+                        : "opacity-65"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-3.5 pb-6 space-y-3">
+              {accountTab === "overview" && (
+                <>
+                  <div className={`rounded-2xl border p-4 ${glassCard}`}>
+                    <div className="flex items-center gap-3">
+                      <UserAvatar user={user} gradientClass={theme.btn} className="w-12 h-12 rounded-2xl border-2 border-white/25 shadow" textClass="text-lg" />
+                      <div className="min-w-0">
+                        <div className="text-base font-black truncate">{user?.displayName || "Guest User"}</div>
+                        <div className="text-xs opacity-65 truncate">{user?.email || "Local Guest Mode"}</div>
+                        <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold mt-1 border ${syncPill.cls}`}>
+                          <SyncIcon className="w-3 h-3" />
+                          {syncPill.label}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={`grid grid-cols-3 gap-2 mt-3.5 pt-3.5 border-t ${dividerCls} text-center`}>
+                      <div className={`rounded-xl border py-2 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
+                        <div className="text-base font-black">{activeTasks.length}</div>
+                        <div className="text-[10px] opacity-60 font-bold">ACTIVE</div>
+                      </div>
+                      <div className={`rounded-xl border py-2 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
+                        <div className="text-base font-black text-emerald-500">{completedCount}</div>
+                        <div className="text-[10px] opacity-60 font-bold">DONE</div>
+                      </div>
+                      <div className={`rounded-xl border py-2 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
+                        <div className="text-base font-black text-cyan-500">{customLists.length}</div>
+                        <div className="text-[10px] opacity-60 font-bold">LISTS</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className={`rounded-2xl border p-3.5 flex items-center justify-between gap-2 ${glassCard}`}>
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold truncate">Theme: {theme.name}</div>
+                      <div className="text-[11px] opacity-60">Customize colors &amp; glass FX</div>
+                    </div>
+                    <button
+                      onClick={() => setShowThemeMenu(true)}
+                      className={`px-3 py-1.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold shrink-0`}
+                    >
+                      Studio
+                    </button>
+                  </div>
+
+                  {isGuest ? (
+                    <button
+                      onClick={handleSignIn}
+                      className="w-full py-3 rounded-2xl bg-white text-slate-900 font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl border border-slate-200"
+                    >
+                      <GoogleIcon /> Sign in with Google
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleSignOut}
+                      className={`w-full py-3 rounded-2xl border font-extrabold text-sm flex items-center justify-center gap-2 ${
+                        isLight
+                          ? "bg-rose-50 border-rose-300 text-rose-700"
+                          : "bg-rose-500/15 border-rose-500/30 text-rose-400"
+                      }`}
+                    >
+                      <LogOut className="w-4 h-4" /> Sign Out / Switch Account
+                    </button>
+                  )}
+                </>
+              )}
+
+              {accountTab === "sounds" && (
+                <div className={`rounded-2xl border p-4 space-y-3 ${glassCard}`}>
+                  <SoundSettingsPanel
+                    isLight={isLight}
+                    notifPerm={notifPerm}
+                    onRequestAlerts={requestAlerts}
+                  />
+                  <div className={`flex items-center justify-between pt-3 border-t ${dividerCls}`}>
+                    <div>
+                      <div className="text-xs font-extrabold">Preview Ringing Alarm</div>
+                      <div className="text-[11px] opacity-60">Test chime &amp; snooze modal</div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        playAlarmChime();
+                        setRingingTask({ id: "test", title: "Test Alarm Ringing!" });
+                      }}
+                      className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
+                        isLight
+                          ? "bg-amber-100 border-amber-300 text-amber-800"
+                          : "bg-amber-500/15 border-amber-400/30 text-amber-300"
+                      }`}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> Test Alarm
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {accountTab === "backup" && (
+                <>
+                  <div className={`rounded-2xl border p-4 space-y-3 ${glassCard}`}>
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider opacity-65">
+                      <Shield className="w-3.5 h-3.5 text-emerald-500" /> Privacy &amp; Leaderboard
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold flex items-center gap-1.5">
+                          <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+                          <span>Friend XP Leaderboard</span>
+                        </div>
+                        <p className="text-[11px] opacity-65 mt-0.5">
+                          {hideLeaderboard ? "Your name is hidden from friends" : "Your name & XP appear on leaderboard"}
+                        </p>
+                      </div>
+                      <button
+                        disabled={savingPrivacy}
+                        onClick={toggleLeaderboardPrivacy}
+                        className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 shrink-0 border ${
+                          !hideLeaderboard
+                            ? isLight
+                              ? "bg-emerald-100 border-emerald-300 text-emerald-800"
+                              : "bg-emerald-500/20 border-emerald-400/40 text-emerald-400"
+                            : isLight
+                            ? "bg-rose-100 border-rose-300 text-rose-800"
+                            : "bg-rose-500/15 border-rose-400/35 text-rose-400"
+                        }`}
+                      >
+                        {!hideLeaderboard ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                        {!hideLeaderboard ? "Visible" : "Hidden"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={`rounded-2xl border p-4 space-y-2.5 ${glassCard}`}>
+                    <div>
+                      <div className="text-sm font-bold">Backup &amp; Restore</div>
+                      <div className="text-[11px] opacity-60">Export (.json / .txt / .csv) or import a JSON backup</div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button onClick={handleExportBackup} className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${subtleBtn}`}>
+                        <Download className="w-3.5 h-3.5" /> .json
+                      </button>
+                      <button onClick={handleExportTxt} className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${subtleBtn}`}>
+                        <Download className="w-3.5 h-3.5" /> .txt
+                      </button>
+                      <button
+                        onClick={handleExportCsv}
+                        className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${
+                          isLight
+                            ? "bg-emerald-100 border-emerald-300 text-emerald-800"
+                            : "bg-emerald-500/15 border-emerald-400/30 text-emerald-400"
+                        }`}
+                      >
+                        <Download className="w-3.5 h-3.5" /> .csv
+                      </button>
+                      <button
+                        onClick={() => fileInputRef.current?.click()}
+                        className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${
+                          isLight
+                            ? "bg-indigo-100 border-indigo-300 text-indigo-800"
+                            : "bg-indigo-500/20 border-indigo-400/30 text-indigo-300"
+                        }`}
+                      >
+                        <Upload className="w-3.5 h-3.5" /> Import
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="application/json,.json"
+                        onChange={handleImportBackupFile}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         ) : (
-          /* MOBILE TASKS & SHARED LISTS VIEW */
+          /* MOBILE TASKS & SHARED LISTS VIEW — COMPACT ABOVE THE FOLD */
           <>
             {!searchQuery && (
-              <div className="px-4 pb-2 space-y-2 shrink-0">
-                <div className="grid grid-cols-4 gap-1.5">
+              <div className="px-3.5 pb-1.5 shrink-0">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   {[
                     { id: "myDay", label: "My Day", icon: Sun, count: badgeCounts.myDay },
                     { id: "important", label: "Starred", icon: Star, count: badgeCounts.important },
@@ -693,63 +733,63 @@ export default function MobileApp({
                       <button
                         key={item.id}
                         onClick={() => setActiveView(item.id)}
-                        className={`py-2 px-1 rounded-2xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-extrabold transition ${
+                        className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap shrink-0 transition ${
                           active
-                            ? `bg-gradient-to-br ${theme.btn} text-white border-transparent shadow-md`
+                            ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow-sm`
                             : isLight
                             ? "bg-white/90 border-slate-200 text-slate-700"
-                            : "bg-white/5 border-white/10 text-white/75"
+                            : "bg-white/5 border-white/10 text-white/80"
                         }`}
                       >
-                        <div className="flex items-center gap-1">
-                          <Icon className="w-3.5 h-3.5" />
-                          {item.count > 0 && <span className="text-[10px] opacity-90">{item.count}</span>}
-                        </div>
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span>{item.label}</span>
+                        {item.count > 0 && (
+                          <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${active ? "bg-black/20 text-white" : "opacity-70"}`}>
+                            {item.count}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
-                </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
                   {customLists.map((list) => {
                     const active = activeView === `list:${list.id}`;
                     return (
                       <button
                         key={list.id}
                         onClick={() => setActiveView(`list:${list.id}`)}
-                        className={`px-3 py-1 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border whitespace-nowrap shrink-0 transition ${
                           active
-                            ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow`
+                            ? `bg-gradient-to-r ${theme.btn} text-white border-transparent shadow-sm`
                             : isLight
                             ? "bg-white/90 border-slate-200 text-slate-700"
                             : "bg-white/5 border-white/10 text-white/80"
                         }`}
                       >
-                        <List className="w-3 h-3" />
+                        <List className="w-3.5 h-3.5 shrink-0" />
                         <span>{list.name}</span>
-                        {list.members?.length > 1 && <Users className="w-3 h-3 text-cyan-400" />}
+                        {list.members?.length > 1 && <Users className="w-3 h-3 text-cyan-400 shrink-0" />}
                       </button>
                     );
                   })}
 
                   <button
                     onClick={() => setShowListSheet(true)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold flex items-center gap-1 border border-dashed ${
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 border border-dashed whitespace-nowrap shrink-0 ${
                       isLight
                         ? "border-slate-400 text-slate-700 bg-white/60"
                         : "border-white/25 text-white/80"
                     }`}
                   >
-                    <Plus className="w-3 h-3" /> New / Join List
+                    <Plus className="w-3.5 h-3.5" /> List
                   </button>
                 </div>
               </div>
             )}
 
-            <div className="px-4 pb-2.5 shrink-0">
+            <div className="px-3.5 pb-2 shrink-0 flex items-center gap-2">
               <div
-                className={`flex items-center p-1 rounded-xl border text-xs font-bold ${
+                className={`flex-1 flex items-center p-0.5 rounded-xl border text-[11px] font-bold ${
                   isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/20 border-white/10"
                 }`}
               >
@@ -769,15 +809,18 @@ export default function MobileApp({
                   </button>
                 ))}
               </div>
+              <span className="text-[11px] font-extrabold opacity-60 shrink-0 tabular-nums">
+                {filteredTasks.length} {filteredTasks.length === 1 ? "item" : "items"}
+              </span>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-4 pb-20 space-y-2.5">
+            <div className="flex-1 overflow-y-auto px-3.5 pb-20 space-y-2">
               {filteredTasks.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center opacity-75 py-16">
-                  <div className={`w-14 h-14 rounded-3xl bg-gradient-to-br ${theme.btn} flex items-center justify-center mb-3 shadow-xl`}>
-                    <Sparkles className="w-7 h-7 text-white" />
+                <div className="flex flex-col items-center justify-center text-center opacity-75 py-12">
+                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.btn} flex items-center justify-center mb-3 shadow-xl`}>
+                    <Sparkles className="w-6 h-6 text-white" />
                   </div>
-                  <div className="font-extrabold text-base">Nothing here yet</div>
+                  <div className="font-extrabold text-sm">Nothing here yet</div>
                   <p className="text-xs opacity-70 mt-1">Tap the + button below to add a task.</p>
                 </div>
               ) : (
@@ -787,7 +830,7 @@ export default function MobileApp({
                   return (
                     <div
                       key={task.id}
-                      className={`rounded-2xl border px-3.5 py-3 flex items-center gap-3 ${glassCard}`}
+                      className={`rounded-2xl border px-3 py-2.5 flex items-center gap-2.5 ${glassCard}`}
                     >
                       <button
                         onClick={() => toggleTaskField(task, "completed")}
@@ -806,29 +849,28 @@ export default function MobileApp({
                         <div className={`text-sm font-semibold truncate ${task.completed ? "line-through opacity-50" : ""}`}>
                           {task.title}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] opacity-80 mt-0.5">
-                          {task.myDay && <span className="text-sky-500 font-semibold">My Day</span>}
-                          {overdue && (
-                            <span className="text-rose-500 font-extrabold flex items-center gap-0.5">
-                              <AlertCircle className="w-3 h-3" /> Overdue
-                            </span>
-                          )}
-                          {task.dueDate && <span>Due: {task.dueDate}</span>}
-                          {task.alarmAt && (
-                            <span className={`flex items-center gap-1 font-semibold ${isLight ? "text-amber-700" : "text-amber-400"}`}>
-                              <Clock className="w-3 h-3" /> {task.alarmAt.replace("T", " ")}
-                            </span>
-                          )}
-                          {repText && <span className="text-violet-500 font-semibold">{repText}</span>}
-                        </div>
+                        {(task.myDay || overdue || task.dueDate || task.alarmAt || repText) && (
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] opacity-80 mt-0.5">
+                            {task.myDay && <span className="text-sky-500 font-semibold">My Day</span>}
+                            {overdue && (
+                              <span className="text-rose-500 font-extrabold flex items-center gap-0.5">
+                                <AlertCircle className="w-3 h-3" /> Overdue
+                              </span>
+                            )}
+                            {task.dueDate && <span>Due: {task.dueDate}</span>}
+                            {task.alarmAt && (
+                              <span className={`flex items-center gap-1 font-semibold ${isLight ? "text-amber-700" : "text-amber-400"}`}>
+                                <Clock className="w-3 h-3" /> {task.alarmAt.replace("T", " ")}
+                              </span>
+                            )}
+                            {repText && <span className="text-violet-500 font-semibold">{repText}</span>}
+                          </div>
+                        )}
                       </button>
-                      <button onClick={() => onEditTask(task)} className="p-1 opacity-60" aria-label="Edit task">
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button onClick={() => toggleTaskField(task, "important")} className="p-1" aria-label="Toggle important">
+                      <button onClick={() => toggleTaskField(task, "important")} className="p-1.5 shrink-0" aria-label="Toggle important">
                         <Star className={`w-4 h-4 ${task.important ? "fill-amber-400 text-amber-400" : "opacity-45"}`} />
                       </button>
-                      <button onClick={() => deleteTask(task)} className="p-1 text-rose-500 opacity-75" aria-label="Delete task">
+                      <button onClick={() => deleteTask(task)} className="p-1.5 text-rose-500 opacity-75 shrink-0" aria-label="Delete task">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -840,10 +882,10 @@ export default function MobileApp({
             {!searchQuery && (
               <button
                 onClick={() => setShowAddSheet(true)}
-                className={`fixed bottom-20 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-br ${theme.btn} text-white shadow-2xl flex items-center justify-center active:scale-90 transition ring-2 ring-white/25`}
+                className={`fixed bottom-20 right-4 z-30 w-13 h-13 rounded-2xl bg-gradient-to-br ${theme.btn} text-white shadow-2xl flex items-center justify-center active:scale-90 transition ring-2 ring-white/25`}
                 aria-label="Add new task"
               >
-                <Plus className="w-7 h-7 stroke-[2.5]" />
+                <Plus className="w-6 h-6 stroke-[2.5]" />
               </button>
             )}
           </>
@@ -892,7 +934,7 @@ export default function MobileApp({
           <form
             onSubmit={onSubmitMobileTask}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full rounded-t-3xl border-t p-5 pb-7 space-y-4 shadow-2xl animate-page-in ${
+            className={`w-full max-h-[90dvh] overflow-y-auto safe-bottom rounded-t-3xl border-t p-4 pb-6 space-y-3.5 shadow-2xl animate-page-in ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
             }`}
           >
@@ -903,27 +945,28 @@ export default function MobileApp({
               </button>
             </div>
 
-            <div className={`flex items-center gap-2 rounded-2xl border px-3.5 py-3 ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}>
+            <div className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}>
               <input
                 autoFocus
                 value={taskInput}
                 onChange={(e) => setTaskInput(e.target.value)}
-                placeholder='e.g. "Physics revision tomorrow at 6 pm"'
-                className="flex-1 bg-transparent text-sm outline-none font-medium"
+                placeholder='e.g. "Revision tomorrow 6 pm"'
+                className="flex-1 min-w-0 bg-transparent text-sm outline-none font-medium"
               />
               <button
                 type="button"
                 onClick={toggleVoice}
-                className={`p-2 rounded-xl border ${isListening ? "bg-rose-500 text-white border-rose-500 animate-pulse" : subtleBtn}`}
+                aria-label="Voice input"
+                className={`p-2 rounded-xl border shrink-0 ${isListening ? "bg-rose-500 text-white border-rose-500 animate-pulse" : subtleBtn}`}
               >
                 {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
-                onClick={() => setDueInput(getDateKeyOffset(0))}
+                onClick={() => setDueInput(dueInput === getDateKeyOffset(0) ? "" : getDateKeyOffset(0))}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
                   dueInput === getDateKeyOffset(0)
                     ? `bg-gradient-to-r ${theme.btn} text-white border-transparent`
@@ -934,7 +977,7 @@ export default function MobileApp({
               </button>
               <button
                 type="button"
-                onClick={() => setDueInput(getDateKeyOffset(1))}
+                onClick={() => setDueInput(dueInput === getDateKeyOffset(1) ? "" : getDateKeyOffset(1))}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${
                   dueInput === getDateKeyOffset(1)
                     ? `bg-gradient-to-r ${theme.btn} text-white border-transparent`
@@ -961,23 +1004,37 @@ export default function MobileApp({
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="text-[10px] font-bold uppercase opacity-60 block mb-1">Due Date</label>
+            <div className="space-y-2.5">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[10px] font-bold uppercase opacity-60">Due Date</label>
+                  {dueInput && (
+                    <button type="button" onClick={() => setDueInput("")} className="text-[10px] font-bold text-rose-500">
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <input
                   type="date"
                   value={dueInput}
                   onChange={(e) => setDueInput(e.target.value)}
-                  className={`w-full px-2.5 py-2 rounded-xl border text-xs outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
+                  className={`w-full min-w-0 px-3 py-2 rounded-xl border text-xs outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
                 />
               </div>
-              <div>
-                <label className="text-[10px] font-bold uppercase opacity-60 block mb-1">Alarm</label>
+              <div className="min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[10px] font-bold uppercase opacity-60">Alarm</label>
+                  {alarmInput && (
+                    <button type="button" onClick={() => setAlarmInput("")} className="text-[10px] font-bold text-rose-500">
+                      Clear
+                    </button>
+                  )}
+                </div>
                 <input
                   type="datetime-local"
                   value={alarmInput}
                   onChange={(e) => setAlarmInput(e.target.value)}
-                  className={`w-full px-2.5 py-2 rounded-xl border text-xs outline-none ${
+                  className={`w-full min-w-0 px-3 py-2 rounded-xl border text-xs outline-none ${
                     isLight ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-amber-500/10 border-amber-500/30 text-amber-300"
                   }`}
                 />
@@ -987,7 +1044,7 @@ export default function MobileApp({
             <button
               type="submit"
               disabled={!taskInput.trim()}
-              className={`w-full py-3.5 rounded-2xl bg-gradient-to-r ${theme.btn} text-white font-extrabold text-sm shadow-xl disabled:opacity-45`}
+              className={`w-full py-3 rounded-2xl bg-gradient-to-r ${theme.btn} text-white font-extrabold text-sm shadow-xl disabled:opacity-45`}
             >
               Add Task
             </button>
@@ -1005,7 +1062,7 @@ export default function MobileApp({
             }`}
           >
             <div className="flex items-center justify-between">
-              <div className="text-base font-black">Shared & Custom Lists</div>
+              <div className="text-base font-black">Shared &amp; Custom Lists</div>
               <button onClick={() => setShowListSheet(false)} className={`p-1.5 rounded-xl border ${subtleBtn}`}>
                 <X className="w-4 h-4" />
               </button>
@@ -1018,9 +1075,9 @@ export default function MobileApp({
                   value={newListName}
                   onChange={(e) => setNewListName(e.target.value)}
                   placeholder="List name (e.g. Study Group)..."
-                  className={`flex-1 px-3 py-2.5 rounded-xl border text-sm outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
+                  className={`flex-1 min-w-0 px-3 py-2.5 rounded-xl border text-sm outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
                 />
-                <button type="submit" className="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">
+                <button type="submit" className="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shrink-0">
                   Create
                 </button>
               </div>
@@ -1034,9 +1091,9 @@ export default function MobileApp({
                     value={joinListCode}
                     onChange={(e) => setJoinListCode(e.target.value)}
                     placeholder="Enter code..."
-                    className={`flex-1 px-3 py-2.5 rounded-xl border text-sm uppercase outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
+                    className={`flex-1 min-w-0 px-3 py-2.5 rounded-xl border text-sm uppercase outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
                   />
-                  <button type="submit" className={`px-4 py-2.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold`}>
+                  <button type="submit" className={`px-4 py-2.5 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold shrink-0`}>
                     Join
                   </button>
                 </div>

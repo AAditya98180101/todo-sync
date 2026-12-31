@@ -634,12 +634,21 @@ export default function App() {
   };
 
   const requestAlerts = async () => {
-    if (!("Notification" in window)) return;
-    const res = await Notification.requestPermission();
-    setNotifPerm(res);
-    if (res === "granted") {
-      notifyExternal("Alerts Enabled 🔔", "You'll get task, focus & workout alerts!");
-      showToast("Alerts enabled!");
+    if (typeof window === "undefined" || !("Notification" in window) || typeof Notification.requestPermission !== "function") {
+      showToast("Push notifications are not supported in this browser.");
+      return;
+    }
+    try {
+      const res = await Notification.requestPermission();
+      setNotifPerm(res);
+      if (res === "granted") {
+        notifyExternal("Alerts Enabled 🔔", "You'll get task, focus & workout alerts!");
+        showToast("Alerts enabled!");
+      } else if (res === "denied") {
+        showToast("Notifications blocked — enable them in browser settings.");
+      }
+    } catch {
+      showToast("Could not enable notifications on this device.");
     }
   };
 
@@ -1202,7 +1211,10 @@ export default function App() {
     : [];
 
   return (
-    <div className={`h-[100dvh] w-screen overflow-hidden flex bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}>
+    <div
+      style={{ colorScheme: isLight ? "light" : "dark" }}
+      className={`h-[100dvh] w-screen overflow-hidden max-md:overflow-clip flex bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}
+    >
       {uiPrefs.pattern !== "none" && (
         <div className="absolute inset-0 pointer-events-none z-0" style={getPatternStyle(uiPrefs.pattern, isLight)} />
       )}
@@ -2040,7 +2052,7 @@ export default function App() {
           <form
             onSubmit={saveEditTask}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-md rounded-3xl border p-6 space-y-4 shadow-2xl animate-page-in ${
+            className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 md:p-6 space-y-4 shadow-2xl animate-page-in ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-900 border-white/15 text-white"
             }`}
           >
@@ -2064,23 +2076,23 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <div>
+                <div className="min-w-0">
                   <label className="text-[11px] font-bold uppercase opacity-65 block mb-1">Due Date</label>
                   <input
                     type="date"
                     value={editDue}
                     onChange={(e) => setEditDue(e.target.value)}
-                    className={`w-full px-2.5 py-2 rounded-xl border text-xs outline-none ${
+                    className={`w-full min-w-0 px-2.5 py-2 rounded-xl border text-xs outline-none ${
                       isLight ? "bg-slate-50 border-slate-300" : "bg-white/5 border-white/15"
                     }`}
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="text-[11px] font-bold uppercase opacity-65 block mb-1">Repeat</label>
                   <select
                     value={editRepeat}
                     onChange={(e) => setEditRepeat(e.target.value)}
-                    className={`w-full px-2.5 py-2 rounded-xl border text-xs outline-none ${
+                    className={`w-full min-w-0 px-2.5 py-2 rounded-xl border text-xs outline-none ${
                       isLight ? "bg-slate-50 border-slate-300" : "bg-white/5 border-white/15"
                     }`}
                   >
@@ -2426,7 +2438,7 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-sm rounded-3xl border p-6 text-center space-y-4 glass-pro animate-page-in ${
+            className={`w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 md:p-6 text-center space-y-4 glass-pro animate-page-in ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-900 border-white/15 text-white"
             }`}
           >
@@ -2465,13 +2477,13 @@ export default function App() {
                   value={renameListInput}
                   onChange={(e) => setRenameListInput(e.target.value)}
                   placeholder="Rename list..."
-                  className={`flex-1 px-3 py-2 rounded-xl border text-xs outline-none ${
+                  className={`flex-1 min-w-0 px-3 py-2 rounded-xl border text-xs outline-none ${
                     isLight ? "bg-slate-50 border-slate-300" : "bg-white/5 border-white/15"
                   }`}
                 />
                 <button
                   onClick={() => handleRenameList(sharingList)}
-                  className={`px-3 py-2 rounded-xl border text-xs font-bold ${subtleBtn}`}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold shrink-0 ${subtleBtn}`}
                 >
                   Rename
                 </button>
@@ -2507,7 +2519,7 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl border border-amber-400/40 bg-slate-900 text-white p-7 text-center shadow-2xl animate-page-in"
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-3xl border border-amber-400/40 bg-slate-900 text-white p-6 md:p-7 text-center shadow-2xl animate-page-in"
           >
             <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 animate-bounce">
               <BellRing className="w-8 h-8" />

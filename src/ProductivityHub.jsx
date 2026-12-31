@@ -76,6 +76,7 @@ export function FocusMode({
   const [totalSeconds, setTotalSeconds] = useState(25 * 60);
   const [running, setRunning] = useState(false);
   const [linkedTaskId, setLinkedTaskId] = useState("");
+  const [showSoundMobile, setShowSoundMobile] = useState(false);
   const handledZeroRef = useRef(false);
 
   // Offline Web Audio Ambient Sound Engine
@@ -277,27 +278,27 @@ export function FocusMode({
     : "bg-white/10 hover:bg-white/20 text-white border border-transparent";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-3 sm:py-4 pb-24">
-      <div className="max-w-4xl mx-auto space-y-4 sm:space-y-5">
-        <div className="rounded-3xl p-5 bg-gradient-to-r from-indigo-600 via-cyan-600 to-teal-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
+      <div className="max-w-4xl mx-auto space-y-3 md:space-y-5">
+        <div className="rounded-2xl md:rounded-3xl p-3.5 md:p-5 bg-gradient-to-r from-indigo-600 via-cyan-600 to-teal-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-2.5 md:gap-3 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl" />
           <div className="relative z-10">
             <div className="text-[10px] font-black uppercase tracking-widest text-white/85">Deep Work Cockpit</div>
-            <h2 className="text-xl sm:text-2xl font-black leading-tight mt-0.5">Focus Timer</h2>
-            <p className="text-xs text-white/90">Stay locked in, earn +25 XP per session, and sync with your alerts.</p>
+            <h2 className="text-lg md:text-2xl font-black leading-tight mt-0.5">Focus Timer</h2>
+            <p className="hidden md:block text-xs text-white/90">Stay locked in, earn +25 XP per session, and sync with your alerts.</p>
           </div>
           <div className="relative z-10 flex items-center gap-2 text-center">
-            <div className="px-3.5 py-2 rounded-2xl bg-black/25 backdrop-blur">
-              <div className="text-lg font-black leading-none">{todayDisplayMins}m</div>
+            <div className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl md:rounded-2xl bg-black/25 backdrop-blur">
+              <div className="text-base md:text-lg font-black leading-none">{todayDisplayMins}m</div>
               <div className="text-[9px] font-bold uppercase text-white/80 mt-0.5">Today</div>
             </div>
-            <div className="px-3.5 py-2 rounded-2xl bg-black/25 backdrop-blur">
-              <div className="text-lg font-black leading-none">{focusLog.sessions || 0}</div>
+            <div className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl md:rounded-2xl bg-black/25 backdrop-blur">
+              <div className="text-base md:text-lg font-black leading-none">{focusLog.sessions || 0}</div>
               <div className="text-[9px] font-bold uppercase text-white/80 mt-0.5">Sessions</div>
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="hidden md:grid grid-cols-3 gap-2.5 sm:gap-4">
           <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
             <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Focused</div>
             <div className={`text-xl sm:text-3xl font-black mt-1 ${isLight ? "text-cyan-700" : "text-cyan-400"}`}>
@@ -318,13 +319,13 @@ export function FocusMode({
           </div>
         </div>
 
-        <div className={`rounded-3xl border p-6 sm:p-8 flex flex-col items-center text-center ${cardBg}`}>
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+        <div className={`rounded-2xl md:rounded-3xl border p-4 md:p-8 flex flex-col items-center text-center ${cardBg}`}>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2 mb-3 md:mb-6">
             {FOCUS_PRESETS.map((p) => (
               <button
                 key={p.id}
                 onClick={() => selectPreset(p)}
-                className={`px-4 py-1.5 rounded-full text-xs font-extrabold transition ${
+                className={`px-3 md:px-4 py-1 md:py-1.5 rounded-full text-[11px] md:text-xs font-extrabold transition ${
                   preset.id === p.id && totalSeconds === p.work * 60
                     ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow"
                     : subtleBtn
@@ -340,7 +341,7 @@ export function FocusMode({
                 max="180"
                 value={customMin}
                 onChange={(e) => setCustomMin(e.target.value)}
-                className="w-12 bg-transparent text-xs font-bold text-center outline-none"
+                className="w-10 md:w-12 bg-transparent text-[11px] md:text-xs font-bold text-center outline-none"
               />
               <button
                 onClick={applyCustom}
@@ -352,7 +353,7 @@ export function FocusMode({
           </div>
 
           <span
-            className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-4 ${
+            className={`px-3 py-0.5 md:py-1 rounded-full text-[11px] md:text-xs font-extrabold uppercase tracking-wider mb-2 md:mb-4 ${
               mode === "work"
                 ? isLight
                   ? "bg-emerald-100 text-emerald-800"
@@ -365,7 +366,7 @@ export function FocusMode({
             {mode === "work" ? "Deep Focus Mode" : "Recharge Break"}
           </span>
 
-          <div className="relative w-56 h-56 flex items-center justify-center my-2">
+          <div className="relative w-40 h-40 md:w-56 md:h-56 flex items-center justify-center my-1 md:my-2">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" stroke="currentColor" strokeOpacity="0.12" strokeWidth="6" fill="none" />
               <circle
@@ -382,17 +383,17 @@ export function FocusMode({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-5xl font-black tabular-nums tracking-tight">
+              <div className="text-4xl md:text-5xl font-black tabular-nums tracking-tight">
                 {minsStr}:{secsStr}
               </div>
-              <div className={`text-xs mt-1 ${subText}`}>{running ? "Stay focused..." : "Paused"}</div>
+              <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>{running ? "Stay focused..." : "Paused"}</div>
             </div>
           </div>
 
           <select
             value={linkedTaskId}
             onChange={(e) => setLinkedTaskId(e.target.value)}
-            className={`mt-4 w-full max-w-sm px-4 py-2.5 rounded-xl border text-xs font-semibold outline-none ${
+            className={`mt-3 md:mt-4 w-full max-w-sm px-3.5 md:px-4 py-2 md:py-2.5 rounded-xl border text-xs font-semibold outline-none ${
               isLight ? "bg-slate-100 border-slate-300 text-slate-900" : "bg-white/10 border-white/15 text-white"
             }`}
           >
@@ -406,10 +407,10 @@ export function FocusMode({
               ))}
           </select>
 
-          <div className="flex items-center gap-3 mt-6 w-full max-w-sm">
+          <div className="flex items-center gap-2.5 md:gap-3 mt-4 md:mt-6 w-full max-w-sm">
             <button
               onClick={() => setRunning((r) => !r)}
-              className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition"
+              className="flex-1 py-3 md:py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition"
             >
               {running ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
               {running ? "Pause" : "Start Focus"}
@@ -419,7 +420,7 @@ export function FocusMode({
                 setRunning(false);
                 setSecondsLeft(totalSeconds);
               }}
-              className={`p-3.5 rounded-2xl transition ${subtleBtn}`}
+              className={`p-3 md:p-3.5 rounded-2xl transition ${subtleBtn}`}
               title="Reset"
             >
               <RotateCcw className="w-5 h-5" />
@@ -427,12 +428,19 @@ export function FocusMode({
           </div>
         </div>
 
-        <div className={`rounded-3xl border p-5 ${cardBg}`}>
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2 font-extrabold text-sm">
+        <div className={`rounded-2xl md:rounded-3xl border p-3.5 md:p-5 ${cardBg}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
+            <button
+              type="button"
+              onClick={() => setShowSoundMobile((v) => !v)}
+              className="flex items-center gap-2 font-extrabold text-xs md:text-sm md:pointer-events-none"
+            >
               {soundType === "off" ? <VolumeX className="w-4 h-4 opacity-60" /> : <Volume2 className="w-4 h-4 text-emerald-500" />}
-              Offline Ambient Focus Sounds
-            </div>
+              <span>Offline Ambient Focus Sounds</span>
+              <span className="md:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500">
+                {soundType === "off" ? "Off" : soundType}
+              </span>
+            </button>
             <input
               type="range"
               min="0.05"
@@ -440,10 +448,10 @@ export function FocusMode({
               step="0.05"
               value={volume}
               onChange={(e) => setVolume(Number(e.target.value))}
-              className="w-28 accent-cyan-500"
+              className={`w-24 md:w-28 accent-cyan-500 ${showSoundMobile ? "block" : "hidden md:block"}`}
             />
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className={`${showSoundMobile ? "grid" : "hidden md:grid"} grid-cols-2 sm:grid-cols-4 gap-2 md:gap-2.5 mt-3`}>
             {[
               { id: "off", label: "🔇 Mute" },
               { id: "rain", label: "🌧️ Soft Rain" },
@@ -453,7 +461,7 @@ export function FocusMode({
               <button
                 key={s.id}
                 onClick={() => setSoundType(s.id)}
-                className={`py-2.5 rounded-xl text-xs font-extrabold border transition ${
+                className={`py-2 md:py-2.5 rounded-xl text-xs font-extrabold border transition ${
                   soundType === s.id
                     ? isLight
                       ? "bg-emerald-100 border-emerald-500 text-emerald-900"
@@ -498,6 +506,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
 
   const [newHabit, setNewHabit] = useState("");
   const [newEmoji, setNewEmoji] = useState("⭐");
+  const [showHeatmapMobile, setShowHeatmapMobile] = useState(false);
 
   // Reload & sync from Firestore when user changes
   useEffect(() => {
@@ -586,51 +595,51 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
   const subText = isLight ? "text-slate-600" : "text-slate-300";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className="rounded-3xl p-6 bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-500 text-white shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
+      <div className="max-w-5xl mx-auto space-y-3.5 md:space-y-5">
+        <div className="rounded-2xl md:rounded-3xl p-4 md:p-6 bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-500 text-white shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 md:gap-4">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full w-fit mb-2">
+              <div className="flex items-center gap-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wider bg-black/20 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full w-fit mb-1.5 md:mb-2">
                 <Droplets className="w-3.5 h-3.5" /> Daily Hydration
               </div>
-              <h2 className="text-3xl font-black">
+              <h2 className="text-2xl md:text-3xl font-black">
                 {waterToday} / {data.waterGoal} Glasses
               </h2>
-              <p className="text-xs text-white/85 mt-0.5">
+              <p className="text-[11px] md:text-xs text-white/85 mt-0.5">
                 {waterToday >= data.waterGoal ? "Hydration goal crushed today! 💧" : "Stay hydrated while studying & working out"}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => adjustWater(-1)}
-                className="px-4 py-2.5 rounded-xl bg-black/25 hover:bg-black/40 font-black text-lg"
+                className="px-3.5 md:px-4 py-2 md:py-2.5 rounded-xl bg-black/25 hover:bg-black/40 font-black text-base md:text-lg"
                 aria-label="Remove 1 glass"
               >
                 −
               </button>
               <button
                 onClick={() => adjustWater(1)}
-                className="px-5 py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-sm shadow hover:opacity-95 transition"
+                className="px-4 md:px-5 py-2 md:py-2.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs md:text-sm shadow hover:opacity-95 transition"
               >
                 +1 Glass 💧
               </button>
             </div>
           </div>
-          <div className="w-full h-3 rounded-full bg-black/25 overflow-hidden mt-4">
+          <div className="w-full h-2.5 md:h-3 rounded-full bg-black/25 overflow-hidden mt-3 md:mt-4">
             <div className="h-full bg-white transition-all duration-300" style={{ width: `${waterPct}%` }} />
           </div>
         </div>
 
-        <div className={`rounded-3xl border p-5 ${cardBg}`}>
-          <h3 className="text-base font-extrabold mb-3">Today's Daily Habits</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div className={`rounded-2xl md:rounded-3xl border p-3.5 md:p-5 ${cardBg}`}>
+          <h3 className="text-sm md:text-base font-extrabold mb-2.5 md:mb-3">Today's Daily Habits</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 md:gap-3 mb-3.5 md:mb-4">
             {data.habits.map((h) => {
               const done = h.dates.includes(todayKey);
               return (
                 <div
                   key={h.id}
-                  className={`p-4 rounded-2xl border flex items-center justify-between gap-3 transition ${
+                  className={`p-3 md:p-4 rounded-2xl border flex items-center justify-between gap-3 transition ${
                     done
                       ? isLight
                         ? "bg-emerald-50 border-emerald-400"
@@ -640,9 +649,9 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                       : "bg-white/5 border-white/10"
                   }`}
                 >
-                  <button onClick={() => toggleHabitToday(h.id)} className="flex items-center gap-3 flex-1 text-left">
+                  <button onClick={() => toggleHabitToday(h.id)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
                     <div
-                      className={`w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                      className={`w-6 h-6 md:w-7 md:h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
                         done
                           ? "bg-emerald-500 border-emerald-500 text-white"
                           : isLight
@@ -650,10 +659,10 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                           : "border-white/30"
                       }`}
                     >
-                      {done && <Check className="w-4 h-4 stroke-[3]" />}
+                      {done && <Check className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[3]" />}
                     </div>
-                    <div>
-                      <div className="font-bold text-sm">
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm truncate">
                         {h.emoji} {h.name}
                       </div>
                       <div className={`text-[11px] ${subText}`}>{h.dates.length} total days</div>
@@ -661,7 +670,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                   </button>
                   <button
                     onClick={() => deleteHabit(h.id)}
-                    className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75"
+                    className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75 shrink-0"
                     aria-label={`Delete ${h.name}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -675,7 +684,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
             <select
               value={newEmoji}
               onChange={(e) => setNewEmoji(e.target.value)}
-              className={`px-3 py-2 rounded-xl border text-sm outline-none ${
+              className={`px-2.5 md:px-3 py-2 rounded-xl border text-sm outline-none shrink-0 ${
                 isLight ? "bg-slate-100 border-slate-300" : "bg-white/10 border-white/15"
               }`}
             >
@@ -688,23 +697,32 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
             <input
               value={newHabit}
               onChange={(e) => setNewHabit(e.target.value)}
-              placeholder="Add new daily habit (e.g., Practice 10 Math problems)"
-              className={`flex-1 min-w-[180px] px-4 py-2 rounded-xl border text-sm outline-none ${
+              placeholder="Add daily habit..."
+              className={`flex-1 min-w-0 md:min-w-[180px] px-3 md:px-4 py-2 rounded-xl border text-sm outline-none ${
                 isLight ? "bg-slate-100 border-slate-300" : "bg-white/10 border-white/15"
               }`}
             />
-            <button type="submit" className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center gap-1">
-              <Plus className="w-4 h-4" /> Add Habit
+            <button type="submit" className="px-3.5 md:px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs flex items-center gap-1 shrink-0">
+              <Plus className="w-4 h-4" /> Add
             </button>
           </form>
         </div>
 
-        <div className={`rounded-3xl border p-5 ${cardBg}`}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider">28-Day Consistency Heatmap</h3>
-            <span className={`text-xs ${subText}`}>Darker green = more habits done</span>
+        <div className={`rounded-2xl md:rounded-3xl border p-3.5 md:p-5 ${cardBg}`}>
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setShowHeatmapMobile((v) => !v)}
+              className="flex items-center gap-2 text-left md:pointer-events-none"
+            >
+              <h3 className="text-xs md:text-sm font-extrabold uppercase tracking-wider">28-Day Consistency Heatmap</h3>
+              <span className="md:hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
+                {showHeatmapMobile ? "Hide" : "Show"}
+              </span>
+            </button>
+            <span className={`hidden md:inline text-xs ${subText}`}>Darker green = more habits done</span>
           </div>
-          <div className="grid grid-cols-7 sm:grid-cols-14 gap-2">
+          <div className={`${showHeatmapMobile ? "grid" : "hidden md:grid"} grid-cols-7 sm:grid-cols-14 gap-1.5 md:gap-2 mt-3`}>
             {last28.map((dKey) => {
               const count = data.habits.filter((h) => h.dates.includes(dKey)).length;
               const ratio = data.habits.length ? count / data.habits.length : 0;
@@ -722,7 +740,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                 <div
                   key={dKey}
                   title={`${dKey}: ${count}/${data.habits.length} habits`}
-                  className={`h-8 rounded-lg ${shade} flex items-center justify-center text-[10px] font-bold`}
+                  className={`h-7 md:h-8 rounded-lg ${shade} flex items-center justify-center text-[10px] font-bold`}
                 >
                   {dKey.slice(8)}
                 </div>
@@ -753,6 +771,7 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
   const [body, setBody] = useState("");
   const [color, setColor] = useState("amber");
   const [search, setSearch] = useState("");
+  const [showComposerMobile, setShowComposerMobile] = useState(false);
 
   // Inline note editing state
   const [editingId, setEditingId] = useState(null);
@@ -799,12 +818,14 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
         await addDoc(collection(db, "notes"), payload);
         setTitle("");
         setBody("");
+        setShowComposerMobile(false);
         return;
       } catch {}
     }
     saveLocal([{ ...payload, id: `n-${Date.now()}` }, ...notes]);
     setTitle("");
     setBody("");
+    setShowComposerMobile(false);
   };
 
   const startEdit = (note) => {
@@ -866,29 +887,43 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
     : "bg-slate-900/70 border-white/10 text-white backdrop-blur-md";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-24">
-      <div className="max-w-5xl mx-auto space-y-5">
-        <div className="rounded-3xl p-5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
+      <div className="max-w-5xl mx-auto space-y-3 md:space-y-5">
+        <div className="rounded-2xl md:rounded-3xl p-3.5 md:p-5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-2.5 md:gap-3 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl" />
           <div className="relative z-10">
             <div className="text-[10px] font-black uppercase tracking-widest text-white/85">Capture &amp; Organize</div>
-            <h2 className="text-xl sm:text-2xl font-black leading-tight mt-0.5">Quick Notes</h2>
-            <p className="text-xs text-white/90">Pin color-coded ideas, formulas &amp; turn any note into a task in one click.</p>
+            <h2 className="text-lg md:text-2xl font-black leading-tight mt-0.5">Quick Notes</h2>
+            <p className="hidden md:block text-xs text-white/90">Pin color-coded ideas, formulas &amp; turn any note into a task in one click.</p>
           </div>
-          <div className="relative z-10 px-4 py-2 rounded-2xl bg-black/25 backdrop-blur text-center">
-            <div className="text-xl font-black leading-none">{notes.length}</div>
+          <div className="relative z-10 px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl bg-black/25 backdrop-blur text-center">
+            <div className="text-lg md:text-xl font-black leading-none">{notes.length}</div>
             <div className="text-[9px] font-bold uppercase text-white/80 mt-0.5">Saved</div>
           </div>
         </div>
-        <form onSubmit={addNote} className={`rounded-3xl border p-5 space-y-3 ${cardBg}`}>
+
+        {notes.length > 0 && !showComposerMobile && (
+          <button
+            type="button"
+            onClick={() => setShowComposerMobile(true)}
+            className="md:hidden w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow"
+          >
+            <Plus className="w-4 h-4" /> New Quick Note
+          </button>
+        )}
+
+        <form
+          onSubmit={addNote}
+          className={`${notes.length === 0 || showComposerMobile ? "block" : "hidden md:block"} rounded-2xl md:rounded-3xl border p-4 md:p-5 space-y-2.5 md:space-y-3 ${cardBg}`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Note title (e.g., Physics Formulas, Ideas...)"
-              className="flex-1 bg-transparent font-extrabold text-base outline-none"
+              placeholder="Note title..."
+              className="flex-1 min-w-0 bg-transparent font-extrabold text-sm md:text-base outline-none"
             />
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               {NOTE_COLORS.map((c) => (
                 <button
                   key={c.id}
@@ -903,13 +938,24 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
             </div>
           </div>
           <textarea
-            rows={3}
+            rows={2}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write anything — formulas, checklists, quick reminders..."
             className="w-full bg-transparent text-sm outline-none resize-none opacity-90"
           />
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            {notes.length > 0 && showComposerMobile && (
+              <button
+                type="button"
+                onClick={() => setShowComposerMobile(false)}
+                className={`md:hidden px-3 py-2 rounded-xl border text-xs font-bold ${
+                  isLight ? "bg-slate-100 border-slate-300 text-slate-700" : "bg-white/10 border-white/15 text-white"
+                }`}
+              >
+                Cancel
+              </button>
+            )}
             <button
               type="submit"
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-extrabold flex items-center gap-1.5"
@@ -920,24 +966,24 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
         </form>
 
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-3 opacity-50" />
+          <Search className="w-4 h-4 absolute left-3.5 top-2.5 md:top-3 opacity-50" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search your notes..."
-            className={`w-full pl-10 pr-4 py-2.5 rounded-2xl border text-sm outline-none ${
+            className={`w-full pl-10 pr-4 py-2 md:py-2.5 rounded-2xl border text-sm outline-none ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-white/5 border-white/10 text-white"
             }`}
           />
         </div>
 
         {visible.length === 0 ? (
-          <div className={`rounded-3xl border p-10 text-center opacity-70 ${cardBg}`}>
-            <StickyNote className="w-10 h-10 mx-auto mb-2 opacity-60" />
+          <div className={`rounded-2xl md:rounded-3xl border p-8 md:p-10 text-center opacity-70 ${cardBg}`}>
+            <StickyNote className="w-9 h-9 md:w-10 md:h-10 mx-auto mb-2 opacity-60" />
             <p className="text-sm font-semibold">No notes yet. Jot down your first note above!</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             {visible.map((note) => {
               const colorObj = NOTE_COLORS.find((c) => c.id === note.color) || NOTE_COLORS[0];
               const style = isLight ? colorObj.clsLight : colorObj.clsDark;

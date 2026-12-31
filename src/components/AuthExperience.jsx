@@ -206,7 +206,10 @@ export default function AuthExperience({
   if (stage === "landing") {
     if (isMobile) {
       return (
-        <div className={`h-[100dvh] w-full overflow-y-auto overscroll-contain flex flex-col bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}>
+        <div
+          style={{ colorScheme: isLight ? "light" : "dark" }}
+          className={`h-[100dvh] w-full overflow-y-auto overscroll-contain flex flex-col bg-gradient-to-br ${theme.bg} ${isLight ? "text-slate-900" : "text-white"} relative`}
+        >
           {themeDrawer}
           <div className="fixed inset-0 pointer-events-none">
             <div className="absolute inset-0" style={getPatternStyle("dots", isLight)} />
@@ -216,7 +219,7 @@ export default function AuthExperience({
 
           {/* STICKY SAFE-AREA MOBILE TOP BAR — always visible at the top */}
           <header
-            className={`sticky top-0 z-30 safe-top px-4 pb-3 border-b backdrop-blur-2xl flex items-center justify-between gap-2 ${
+            className={`sticky top-0 z-30 safe-top px-3.5 pb-2.5 border-b backdrop-blur-2xl flex items-center justify-between gap-2 ${
               isLight ? "bg-white/85 border-slate-200/80" : "bg-slate-950/75 border-white/10"
             }`}
           >
@@ -258,21 +261,21 @@ export default function AuthExperience({
           </header>
 
           {/* MOBILE WELCOME CONTENT */}
-          <main className="relative z-10 flex-1 px-4 py-5 space-y-5 pb-28">
-            <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">
-                <Smartphone className="w-3 h-3" /> Crafted for Mobile & Laptop
+          <main className="relative z-10 flex-1 px-3.5 py-3 space-y-3 pb-24">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">
+                <Smartphone className="w-3 h-3" /> Crafted for Mobile &amp; Laptop
               </div>
-              <h1 className="text-3xl font-black tracking-tight leading-[1.08]">
-                Organize tasks, train calisthenics & track your Nepali Patro.
+              <h1 className="text-2xl font-black tracking-tight leading-[1.12]">
+                Organize tasks, train calisthenics &amp; track your Nepali Patro.
               </h1>
-              <p className={`text-xs leading-relaxed ${mutedCls}`}>
-                One fast workspace with offline mode, live Google cloud sync, 60-step calisthenics mastery, Pomodoro audio, and {THEMES.length} live themes.
+              <p className={`text-xs leading-snug ${mutedCls}`}>
+                Offline mode, live Google cloud sync, 60-step calisthenics mastery, Pomodoro audio, and {THEMES.length} live themes.
               </p>
             </div>
 
             {/* Mobile Module Switcher Pills */}
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               {SHOWCASE_MODULES.map((m) => {
                 const Icon = m.icon;
                 const active = m.id === activeModId;
@@ -281,7 +284,7 @@ export default function AuthExperience({
                     key={m.id}
                     type="button"
                     onClick={() => setActiveModId(m.id)}
-                    className={`px-3 py-2 rounded-2xl border text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition ${
+                    className={`px-2.5 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition ${
                       active
                         ? `bg-gradient-to-r ${m.color} text-white border-transparent shadow-md`
                         : surfaceCls
@@ -295,11 +298,11 @@ export default function AuthExperience({
             </div>
 
             {/* Mobile Interactive Preview Card */}
-            <div className={`rounded-3xl border p-4 space-y-3 ${surfaceCls}`}>
+            <div className={`rounded-2xl border p-3.5 space-y-2.5 ${surfaceCls}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className={`w-10 h-10 rounded-2xl bg-gradient-to-br ${activeMod.color} text-white flex items-center justify-center shadow`}>
-                    <ActiveIcon className="w-5 h-5" />
+                  <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${activeMod.color} text-white flex items-center justify-center shadow`}>
+                    <ActiveIcon className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="text-[10px] font-extrabold uppercase tracking-wider opacity-60">{activeMod.tag}</div>
@@ -307,12 +310,12 @@ export default function AuthExperience({
                   </div>
                 </div>
               </div>
-              <p className={`text-xs leading-relaxed ${mutedCls}`}>{activeMod.desc}</p>
-              <div className="space-y-2">
+              <p className={`text-xs leading-snug ${mutedCls}`}>{activeMod.desc}</p>
+              <div className="space-y-1.5">
                 {activeMod.rows.map((r) => (
                   <div
                     key={r.label}
-                    className={`px-3 py-2.5 rounded-2xl border flex items-center justify-between gap-2 text-xs font-semibold ${
+                    className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs font-semibold ${
                       isLight ? "bg-slate-50 border-slate-200" : "bg-black/25 border-white/10"
                     }`}
                   >
@@ -333,7 +336,7 @@ export default function AuthExperience({
             </div>
 
             {/* Quick Theme Strip on Mobile Welcome */}
-            <div className={`rounded-3xl border p-4 space-y-2.5 ${surfaceCls}`}>
+            <div className={`rounded-2xl border p-3 space-y-2 ${surfaceCls}`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black">Live Theme: {theme.name}</span>
                 <button
@@ -344,14 +347,14 @@ export default function AuthExperience({
                   Browse all {THEMES.length} →
                 </button>
               </div>
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                 {THEMES.slice(0, 12).map((t) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => setThemeId(t.id)}
                     title={t.name}
-                    className={`w-8 h-8 rounded-full bg-gradient-to-br ${t.swatch} shrink-0 border-2 transition ${
+                    className={`w-7 h-7 rounded-full bg-gradient-to-br ${t.swatch} shrink-0 border-2 transition ${
                       t.id === theme.id ? "border-emerald-400 scale-110 ring-2 ring-emerald-400/35" : "border-white/25 opacity-80"
                     }`}
                   />
@@ -362,21 +365,21 @@ export default function AuthExperience({
 
           {/* PINNED BOTTOM MOBILE ACTION BAR */}
           <footer
-            className={`fixed bottom-0 left-0 right-0 z-30 safe-bottom px-4 pt-3 border-t backdrop-blur-2xl flex items-center gap-2 ${
+            className={`fixed bottom-0 left-0 right-0 z-30 safe-bottom px-3.5 pt-2.5 border-t backdrop-blur-2xl flex items-center gap-2 ${
               isLight ? "bg-white/95 border-slate-200" : "bg-slate-950/90 border-white/10"
             }`}
           >
             <button
               type="button"
               onClick={onGuest}
-              className={`px-4 py-3 rounded-2xl border text-xs font-extrabold shrink-0 ${subtleBtn}`}
+              className={`px-4 py-2.5 rounded-2xl border text-xs font-extrabold shrink-0 ${subtleBtn}`}
             >
               Guest Mode
             </button>
             <button
               type="button"
               onClick={() => setStage("login")}
-              className={`flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r ${theme.btn} text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg`}
+              className={`flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r ${theme.btn} text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg`}
             >
               Get Started <ArrowRight className="w-4 h-4" />
             </button>

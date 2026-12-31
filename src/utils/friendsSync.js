@@ -75,7 +75,9 @@ export function buildMyProgressSummary({ uid, tasks = [], fitStats = null }) {
   const waterToday = Number(habits.waterLog?.[todayKey]) || 0;
   const waterGoal = Number(habits.waterGoal) || 8;
   const habitList = Array.isArray(habits.habits) ? habits.habits : [];
-  const habitsDoneToday = habitList.filter((h) => h?.logs?.[todayKey]).length;
+  const habitsDoneToday = habitList.filter((h) =>
+    Array.isArray(h?.dates) ? h.dates.includes(todayKey) : Boolean(h?.logs?.[todayKey])
+  ).length;
 
   return {
     xp,

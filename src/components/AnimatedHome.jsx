@@ -23,6 +23,8 @@ import {
   Award,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Copy,
   Droplets,
@@ -44,10 +46,10 @@ import {
 } from "lucide-react";
 
 const DEFAULT_HABITS = [
-  { id: "h1", name: "Drink 8 glasses water", emoji: "💧", logs: {} },
-  { id: "h2", name: "15m Exercise / Stretch", emoji: "💪", logs: {} },
-  { id: "h3", name: "Study / Deep Work 1h", emoji: "📚", logs: {} },
-  { id: "h4", name: "No Junk / Clean Meal", emoji: "🥗", logs: {} },
+  { id: "h1", name: "Read 20 minutes", emoji: "📖", dates: [] },
+  { id: "h2", name: "No Junk Food", emoji: "🥗", dates: [] },
+  { id: "h3", name: "Sleep 8 Hours", emoji: "😴", dates: [] },
+  { id: "h4", name: "Revise Class Notes", emoji: "📝", dates: [] },
 ];
 
 export default function AnimatedHome({
@@ -69,6 +71,8 @@ export default function AnimatedHome({
   const [focus, setFocus] = useState(() => readJsonStorage(focusKey, {}));
   const [habitsState, setHabitsState] = useState(() => readJsonStorage(habitsKey, {}));
   const [filled, setFilled] = useState(false);
+  const [showUnlocksMobile, setShowUnlocksMobile] = useState(false);
+  const [showFriendsMobile, setShowFriendsMobile] = useState(false);
 
   // Private Mutual Friends state
   const [shareWithFriends, setShareWithFriends] = useState(
@@ -482,8 +486,18 @@ export default function AnimatedHome({
     </div>
   );
 
+  const unlockMilestones = [
+    { lv: 1, name: "Full Body & Mobility" },
+    { lv: 2, name: "Upper & Lower Body" },
+    { lv: 3, name: "Core, Back & Medium" },
+    { lv: 4, name: "Cardio & HIIT" },
+    { lv: 5, name: "Hard & Advanced" },
+    { lv: 7, name: "Calisthenics Master" },
+  ];
+  const unlockedMilestoneCount = unlockMilestones.filter((m) => unlockedAll || lvl.level >= m.lv).length;
+
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-7 py-3 sm:py-4 pb-24">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-7 py-2.5 md:py-4 pb-6 md:pb-24">
       <style>{`
         @keyframes homeWave {
           0% { transform: translateX(0); }
@@ -513,19 +527,19 @@ export default function AnimatedHome({
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3.5 md:gap-5 items-start">
         {/* LEFT / MAIN WORKSPACE COLUMN */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-8 space-y-3 md:space-y-5">
           {/* ANIMATED HERO COMMAND COCKPIT */}
-          <div className="home-card-in relative overflow-hidden rounded-[28px] p-5 sm:p-7 bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-500 text-white shadow-2xl">
+          <div className="home-card-in relative overflow-hidden rounded-2xl md:rounded-[28px] p-3.5 md:p-7 bg-gradient-to-br from-indigo-600 via-sky-600 to-teal-500 text-white shadow-2xl">
             <div className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-white/15 blur-3xl home-glow" />
             <div className="pointer-events-none absolute -bottom-24 -left-12 w-56 h-56 rounded-full bg-emerald-300/20 blur-3xl home-glow" />
 
-            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="flex items-center gap-4 min-w-0">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-5">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
                 {/* Animated SVG Orbital Level Ring */}
-                <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                  <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
+                <div className="relative w-16 h-16 md:w-24 md:h-24 shrink-0 flex items-center justify-center">
+                  <svg className="w-16 h-16 md:w-24 md:h-24 -rotate-90" viewBox="0 0 96 96">
                     <circle cx="48" cy="48" r={ringRadius} stroke="rgba(255,255,255,0.22)" strokeWidth="7" fill="none" />
                     <circle
                       cx="48"
@@ -541,88 +555,91 @@ export default function AnimatedHome({
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-[10px] font-extrabold uppercase opacity-80">Level</span>
-                    <span className="text-2xl font-black leading-none">{lvl.level}</span>
+                    <span className="text-[8px] md:text-[10px] font-extrabold uppercase opacity-80">Level</span>
+                    <span className="text-lg md:text-2xl font-black leading-none">{lvl.level}</span>
                   </div>
                 </div>
 
-                <div className="min-w-0 space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/20 text-[10px] font-extrabold uppercase tracking-wider">
-                    <Sparkles className="w-3 h-3 text-amber-300" />
+                <div className="min-w-0 space-y-0.5 md:space-y-1">
+                  <div className="inline-flex items-center gap-1.5 px-2 md:px-2.5 py-0.5 rounded-full bg-black/20 text-[9px] md:text-[10px] font-extrabold uppercase tracking-wider">
+                    <Sparkles className="w-2.5 h-2.5 md:w-3 md:h-3 text-amber-300" />
                     {lvl.rank} • {streak}🔥 Streak
                   </div>
-                  <h2 className="text-xl sm:text-3xl font-black tracking-tight leading-tight">
+                  <h2 className="text-lg md:text-3xl font-black tracking-tight leading-tight truncate">
                     {greeting}, {user?.displayName?.split(" ")[0] || "Champ"}!
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/90">
+                  <p className="text-[11px] md:text-sm text-white/90">
                     {lvl.currentXp}/{lvl.nextLevelXp} XP ({xpPct}%) • {activeTasksCount} {activeTasksCount === 1 ? "task" : "tasks"} waiting
                   </p>
-                  <div className="text-[11px] font-bold text-white/90 flex items-center gap-1.5 pt-0.5">
+                  <div className="text-[10px] md:text-[11px] font-bold text-white/90 flex items-center gap-1 pt-0.5">
                     {unlockedAll ? (
                       <>
-                        <Unlock className="w-3.5 h-3.5 text-emerald-200" /> All Exercises & Calisthenics Levels Unlocked!
+                        <Unlock className="w-3 h-3 md:w-3.5 md:h-3.5 text-emerald-200 shrink-0" />
+                        <span className="truncate">All Exercises &amp; Calisthenics Levels Unlocked!</span>
                       </>
                     ) : nextMilestone ? (
                       <>
-                        <Lock className="w-3.5 h-3.5 text-amber-200" /> Next Unlock at Lv. {nextMilestone.level}: {nextMilestone.title}
+                        <Lock className="w-3 h-3 md:w-3.5 md:h-3.5 text-amber-200 shrink-0" />
+                        <span className="truncate">Next Unlock Lv.{nextMilestone.level}: {nextMilestone.title}</span>
                       </>
                     ) : (
                       <>
-                        <Unlock className="w-3.5 h-3.5 text-emerald-200" /> All Master Levels Unlocked!
+                        <Unlock className="w-3 h-3 md:w-3.5 md:h-3.5 text-emerald-200 shrink-0" />
+                        <span className="truncate">All Master Levels Unlocked!</span>
                       </>
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className={`flex ${isMobile ? "grid grid-cols-2 w-full" : "flex-col"} gap-2 shrink-0`}>
+              <div className={`grid grid-cols-2 md:flex md:flex-col gap-2 shrink-0 w-full md:w-auto`}>
                 <button
                   onClick={() => onNavigate("exercise")}
-                  className="px-4 py-2.5 rounded-2xl bg-white text-slate-900 text-xs font-black flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition"
+                  className="px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl md:rounded-2xl bg-white text-slate-900 text-[11px] md:text-xs font-black flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition whitespace-nowrap"
                 >
-                  <Dumbbell className="w-4 h-4" /> Workouts ({masteredCount}/60)
+                  <Dumbbell className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" /> Workouts ({masteredCount}/60)
                 </button>
                 <button
                   onClick={() => onNavigate("focus")}
-                  className="px-4 py-2.5 rounded-2xl bg-black/25 hover:bg-black/35 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition"
+                  className="px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl md:rounded-2xl bg-black/25 hover:bg-black/35 text-white text-[11px] md:text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap"
                 >
-                  <Target className="w-4 h-4" /> Focus Timer
+                  <Target className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" /> Focus Timer
                 </button>
               </div>
             </div>
           </div>
 
           {/* 4 ANIMATED TELEMETRY BENTO CARDS */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4">
             <div
               role="button"
               tabIndex={0}
               onClick={() => onNavigate("myDay")}
               onKeyDown={(e) => e.key === "Enter" && onNavigate("myDay")}
               style={{ animationDelay: "70ms" }}
-              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-3xl border p-4 sm:p-5 min-h-[138px] flex flex-col justify-between active:scale-[0.97] sm:hover:scale-[1.015] transition-transform ${cardBg}`}
+              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl md:rounded-3xl border p-3 md:p-5 min-h-[106px] md:min-h-[138px] flex flex-col justify-between active:scale-[0.97] md:hover:scale-[1.015] transition-transform ${cardBg}`}
             >
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-sky-500/25 via-sky-400/10 to-transparent transition-all duration-1000 ease-out"
                 style={{ height: filled ? `${Math.max(12, tasksPct)}%` : "0%" }}
               />
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className={`text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Tasks</span>
-                <div className="w-8 h-8 rounded-xl bg-sky-500/20 flex items-center justify-center">
-                  <Sun className="w-4 h-4 text-sky-500" />
+                <span className={`text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Tasks</span>
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-sky-500/20 flex items-center justify-center">
+                  <Sun className="w-3.5 h-3.5 md:w-4 md:h-4 text-sky-500" />
                 </div>
               </div>
-              <div className="relative z-10 mt-2">
+              <div className="relative z-10 mt-1.5 md:mt-2">
                 <div className="flex items-baseline justify-between gap-1">
-                  <div className={`text-3xl font-black leading-none ${isLight ? "text-sky-700" : "text-sky-400"}`}>
+                  <div className={`text-2xl md:text-3xl font-black leading-none ${isLight ? "text-sky-700" : "text-sky-400"}`}>
                     {activeTasksCount}
                   </div>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isLight ? "bg-sky-100 text-sky-800" : "bg-sky-500/20 text-sky-300"}`}>
                     {tasksPct}%
                   </span>
                 </div>
-                <div className={`text-xs mt-1 ${subText}`}>{completedTasksCount} completed</div>
-                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>{completedTasksCount} completed</div>
+                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, tasksPct)}%` : "0%" }} />
                 </div>
               </div>
@@ -634,31 +651,31 @@ export default function AnimatedHome({
               onClick={() => onNavigate("exercise")}
               onKeyDown={(e) => e.key === "Enter" && onNavigate("exercise")}
               style={{ animationDelay: "140ms" }}
-              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-3xl border p-4 sm:p-5 min-h-[138px] flex flex-col justify-between active:scale-[0.97] sm:hover:scale-[1.015] transition-transform ${cardBg}`}
+              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl md:rounded-3xl border p-3 md:p-5 min-h-[106px] md:min-h-[138px] flex flex-col justify-between active:scale-[0.97] md:hover:scale-[1.015] transition-transform ${cardBg}`}
             >
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-500/25 via-emerald-400/10 to-transparent transition-all duration-1000 ease-out"
                 style={{ height: filled ? `${Math.max(12, xpPct)}%` : "0%" }}
               />
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className={`text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Fitness & Unlocks</span>
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center">
-                  <Award className="w-4 h-4 text-emerald-500" />
+                <span className={`text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider truncate ${subText}`}>Fitness</span>
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Award className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-500" />
                 </div>
               </div>
-              <div className="relative z-10 mt-2">
+              <div className="relative z-10 mt-1.5 md:mt-2">
                 <div className="flex items-baseline justify-between gap-1">
-                  <div className={`text-3xl font-black leading-none ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
+                  <div className={`text-2xl md:text-3xl font-black leading-none ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
                     Lv. {lvl.level}
                   </div>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isLight ? "bg-emerald-100 text-emerald-800" : "bg-emerald-500/20 text-emerald-300"}`}>
                     {xpPct}% XP
                   </span>
                 </div>
-                <div className={`text-xs mt-1 ${subText}`}>
+                <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>
                   {mySummary.workouts} workouts • {lvl.currentXp}/{lvl.nextLevelXp}
                 </div>
-                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, xpPct)}%` : "0%" }} />
                 </div>
               </div>
@@ -670,29 +687,29 @@ export default function AnimatedHome({
               onClick={() => onNavigate("focus")}
               onKeyDown={(e) => e.key === "Enter" && onNavigate("focus")}
               style={{ animationDelay: "210ms" }}
-              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-3xl border p-4 sm:p-5 min-h-[138px] flex flex-col justify-between active:scale-[0.97] sm:hover:scale-[1.015] transition-transform ${cardBg}`}
+              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl md:rounded-3xl border p-3 md:p-5 min-h-[106px] md:min-h-[138px] flex flex-col justify-between active:scale-[0.97] md:hover:scale-[1.015] transition-transform ${cardBg}`}
             >
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-cyan-500/25 via-cyan-400/10 to-transparent transition-all duration-1000 ease-out"
                 style={{ height: filled ? `${Math.max(12, focusPct)}%` : "0%" }}
               />
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className={`text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Focus</span>
-                <div className="w-8 h-8 rounded-xl bg-cyan-500/20 flex items-center justify-center">
-                  <Clock className="w-4 h-4 text-cyan-500" />
+                <span className={`text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Focus</span>
+                <div className="w-7 h-7 md:w-8 md:h-8 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                  <Clock className="w-3.5 h-3.5 md:w-4 md:h-4 text-cyan-500" />
                 </div>
               </div>
-              <div className="relative z-10 mt-2">
+              <div className="relative z-10 mt-1.5 md:mt-2">
                 <div className="flex items-baseline justify-between gap-1">
-                  <div className={`text-3xl font-black leading-none ${isLight ? "text-cyan-700" : "text-cyan-400"}`}>
+                  <div className={`text-2xl md:text-3xl font-black leading-none ${isLight ? "text-cyan-700" : "text-cyan-400"}`}>
                     {focusToday}m
                   </div>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isLight ? "bg-cyan-100 text-cyan-800" : "bg-cyan-500/20 text-cyan-300"}`}>
                     {focusPct}%
                   </span>
                 </div>
-                <div className={`text-xs mt-1 ${subText}`}>Goal {focusGoal}m • Pomodoro</div>
-                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>Goal {focusGoal}m • Pomodoro</div>
+                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, focusPct)}%` : "0%" }} />
                 </div>
               </div>
@@ -701,77 +718,82 @@ export default function AnimatedHome({
             <div
               onClick={() => onNavigate("habits")}
               style={{ animationDelay: "280ms" }}
-              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-3xl border p-4 sm:p-5 min-h-[138px] flex flex-col justify-between active:scale-[0.97] sm:hover:scale-[1.015] transition-transform ${cardBg}`}
+              className={`home-card-in relative overflow-hidden cursor-pointer text-left rounded-2xl md:rounded-3xl border p-3 md:p-5 min-h-[106px] md:min-h-[138px] flex flex-col justify-between active:scale-[0.97] md:hover:scale-[1.015] transition-transform ${cardBg}`}
             >
               <div
                 className="pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-1000 ease-out"
-                style={{ height: filled ? `${Math.max(16, waterPct)}%` : "0%" }}
+                style={{ height: filled ? `${Math.max(waterToday > 0 ? 16 : 6, waterPct)}%` : "0%" }}
               >
-                <svg viewBox="0 0 240 24" preserveAspectRatio="none" className="home-wave w-[200%] h-3 -mt-2.5 text-blue-500/35 fill-current">
+                <svg viewBox="0 0 240 24" preserveAspectRatio="none" className="home-wave w-[200%] h-3 -mt-2.5 text-blue-500/30 fill-current">
                   <path d="M0,12 C30,24 60,0 90,12 C120,24 150,0 180,12 C210,24 240,0 240,12 L240,24 L0,24 Z" />
                 </svg>
-                <div className="w-full h-full bg-gradient-to-t from-blue-600/35 via-blue-500/25 to-blue-400/20" />
+                <div className="w-full h-full bg-gradient-to-t from-blue-600/30 via-blue-500/20 to-blue-400/15" />
               </div>
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className={`text-[11px] font-extrabold uppercase tracking-wider ${subText}`}>Water & Habits</span>
+                <span className={`text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider truncate ${subText}`}>Water &amp; Habits</span>
                 <button
                   type="button"
                   onClick={quickAddWater}
-                  className={`px-2 py-1 rounded-xl text-[10px] font-black flex items-center gap-0.5 border ${
+                  className={`px-2 py-1 rounded-xl text-[10px] font-black flex items-center gap-0.5 border shrink-0 ${
                     isLight ? "bg-blue-600 text-white border-blue-600" : "bg-blue-500/30 text-blue-200 border-blue-400/30"
                   }`}
                 >
                   <Droplets className="w-3 h-3" /> +1
                 </button>
               </div>
-              <div className="relative z-10 mt-2">
+              <div className="relative z-10 mt-1.5 md:mt-2">
                 <div className="flex items-baseline justify-between gap-1">
-                  <div className={`text-3xl font-black leading-none ${isLight ? "text-blue-700" : "text-blue-400"}`}>
+                  <div className={`text-2xl md:text-3xl font-black leading-none ${isLight ? "text-blue-700" : "text-blue-400"}`}>
                     {waterToday}/{waterGoal}
                   </div>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isLight ? "bg-blue-100 text-blue-800" : "bg-blue-500/20 text-blue-300"}`}>
                     {waterPct}%
                   </span>
                 </div>
-                <div className={`text-xs mt-1 ${subText}`}>
-                  {mySummary.habitsDoneToday}/{mySummary.habitsTotal || 4} daily habits done
+                <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>
+                  {mySummary.habitsDoneToday}/{mySummary.habitsTotal || 4} habits done
                 </div>
-                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, waterPct)}%` : "0%" }} />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* LEVEL UNLOCK ROADMAP STRIP */}
-          <div className={`home-card-in rounded-3xl border p-5 space-y-3 ${cardBg}`} style={{ animationDelay: "340ms" }}>
+          {/* LEVEL UNLOCK ROADMAP STRIP (collapsible on mobile, always expanded on md:) */}
+          <div className={`home-card-in rounded-2xl md:rounded-3xl border p-3.5 md:p-5 space-y-2.5 md:space-y-3 ${cardBg}`} style={{ animationDelay: "340ms" }}>
             <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-black flex items-center gap-2">
-                <Flame className="w-4 h-4 text-orange-500" />
-                {unlockedAll ? "All Levels Unlocked" : "Exercise Level Unlocks"}
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowUnlocksMobile((v) => !v)}
+                className="flex items-center gap-2 min-w-0 text-left md:pointer-events-none"
+              >
+                <Flame className="w-4 h-4 text-orange-500 shrink-0" />
+                <span className="text-xs md:text-sm font-black truncate">
+                  {unlockedAll ? "All Levels Unlocked" : "Exercise Level Unlocks"}
+                </span>
+                <span className="md:hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 shrink-0">
+                  {unlockedMilestoneCount}/6
+                </span>
+                <span className="md:hidden opacity-60 shrink-0">
+                  {showUnlocksMobile ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </span>
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate("exercise")}
-                className="text-xs font-extrabold text-emerald-500 hover:underline"
+                className="text-[11px] md:text-xs font-extrabold text-emerald-500 hover:underline whitespace-nowrap shrink-0"
               >
-                Open Exercise Hub →
+                Open Hub →
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              {[
-                { lv: 1, name: "Full Body & Mobility" },
-                { lv: 2, name: "Upper & Lower Body" },
-                { lv: 3, name: "Core, Back & Medium" },
-                { lv: 4, name: "Cardio & HIIT" },
-                { lv: 5, name: "Hard & Advanced" },
-                { lv: 7, name: "Calisthenics Master" },
-              ].map((m) => {
+            <div className={`${showUnlocksMobile ? "grid" : "hidden md:grid"} grid-cols-2 sm:grid-cols-3 gap-2 text-xs`}>
+              {unlockMilestones.map((m) => {
                 const open = unlockedAll || lvl.level >= m.lv;
                 return (
                   <div
                     key={m.lv}
-                    className={`p-2.5 rounded-2xl border flex items-center gap-2 ${
+                    className={`p-2 md:p-2.5 rounded-xl md:rounded-2xl border flex items-center gap-2 ${
                       open
                         ? isLight
                           ? "bg-emerald-50 border-emerald-200 text-emerald-900"
@@ -782,9 +804,9 @@ export default function AnimatedHome({
                     }`}
                   >
                     {open ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 md:w-4 md:h-4 text-emerald-500 shrink-0" />
                     ) : (
-                      <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+                      <Lock className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-500 shrink-0" />
                     )}
                     <div className="min-w-0">
                       <div className="font-extrabold text-[11px] truncate">{m.name}</div>
@@ -796,8 +818,26 @@ export default function AnimatedHome({
             </div>
           </div>
 
-          {/* Mobile places Friends panel inline below */}
-          {isMobile && friendsPanel}
+          {/* Mobile places Friends panel as collapsible accordion */}
+          {isMobile && (
+            <div className={`rounded-2xl border p-3.5 ${cardBg}`}>
+              <button
+                type="button"
+                onClick={() => setShowFriendsMobile((v) => !v)}
+                className="w-full flex items-center justify-between gap-2 text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span className="text-xs font-black truncate">Private Friends Progress</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-500 shrink-0">
+                    {friendsState.friends?.length || 0} • {myCode}
+                  </span>
+                </div>
+                {showFriendsMobile ? <ChevronUp className="w-4 h-4 opacity-60 shrink-0" /> : <ChevronDown className="w-4 h-4 opacity-60 shrink-0" />}
+              </button>
+              {showFriendsMobile && <div className="mt-3">{friendsPanel}</div>}
+            </div>
+          )}
         </div>
 
         {/* RIGHT STICKY COLUMN ON LAPTOP: PRIVATE FRIENDS PROGRESS */}

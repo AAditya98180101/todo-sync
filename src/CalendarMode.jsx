@@ -426,6 +426,7 @@ export default function CalendarMode({
     }
   });
   const [showThemePicker, setShowThemePicker] = useState(false);
+  const [showAddEventMobile, setShowAddEventMobile] = useState(false);
   const [monthAnimKey, setMonthAnimKey] = useState(0);
   const [slideDir, setSlideDir] = useState("pop");
 
@@ -704,7 +705,7 @@ export default function CalendarMode({
       : "cal-pop-in";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3 sm:px-6 py-3 sm:py-4 pb-24">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
       <style>{`
         @keyframes calFadeIn {
           from { opacity: 0; transform: translateY(8px); }
@@ -755,28 +756,28 @@ export default function CalendarMode({
         }
       `}</style>
 
-      <div className="max-w-6xl mx-auto space-y-3.5 sm:space-y-5">
+      <div className="max-w-6xl mx-auto space-y-3 md:space-y-5">
         {/* Top Hero Bar */}
-        <div className={`relative overflow-hidden rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 bg-gradient-to-r ${theme.grad} text-white shadow-xl`}>
+        <div className={`relative overflow-hidden rounded-2xl md:rounded-3xl p-3 md:p-6 bg-gradient-to-r ${theme.grad} text-white shadow-xl`}>
           <div className="cal-hero-shimmer" />
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 md:gap-4">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-black/20 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full w-fit mb-1.5 sm:mb-2">
-                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 cal-float" />
+              <div className="flex items-center gap-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wider bg-black/20 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full w-fit mb-1 md:mb-2">
+                <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5 cal-float" />
                 {calSystem === "BS" ? "नेपाली पात्रो • 2080–2090 BS" : "Smart Calendar • 2023–2035"}
               </div>
-              <h2 className="text-xl sm:text-3xl font-black leading-tight truncate">
+              <h2 className="text-lg md:text-3xl font-black leading-tight truncate">
                 {calSystem === "BS"
                   ? `${BS_MONTHS_NP[bsMonth]} ${toNpDigits(bsYear)}`
                   : `${MONTHS_EN[viewMonth]} ${viewYear}`}
               </h2>
-              <p className="text-[11px] sm:text-xs text-white/85 font-semibold mt-0.5 truncate">
+              <p className="text-[11px] md:text-xs text-white/85 font-semibold mt-0.5 truncate">
                 {headerSubtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-              <div className="flex items-center bg-black/30 p-0.5 sm:p-1 rounded-xl text-[11px] sm:text-xs font-extrabold">
+            <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full md:w-auto">
+              <div className="flex items-center bg-black/30 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-extrabold">
                 <button
                   onClick={() => {
                     const selBs = adKeyToBs(selectedDate);
@@ -792,7 +793,7 @@ export default function CalendarMode({
                     setCalSystem("AD");
                     triggerAnim("pop");
                   }}
-                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg transition active:scale-95 ${
+                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
                     calSystem === "AD" ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                   }`}
                 >
@@ -813,7 +814,7 @@ export default function CalendarMode({
                     setCalSystem("BS");
                     triggerAnim("pop");
                   }}
-                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg transition active:scale-95 ${
+                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
                     calSystem === "BS" ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                   }`}
                 >
@@ -821,7 +822,7 @@ export default function CalendarMode({
                 </button>
               </div>
 
-              <div className="flex items-center gap-1 bg-black/25 p-0.5 sm:p-1 rounded-xl text-[11px] sm:text-xs font-bold">
+              <div className="flex items-center gap-1 bg-black/25 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-bold">
                 <select
                   aria-label="Select month"
                   value={calSystem === "BS" ? bsMonth : viewMonth}
@@ -858,7 +859,7 @@ export default function CalendarMode({
                 </select>
               </div>
 
-              <div className="flex items-center bg-black/25 p-0.5 sm:p-1 rounded-xl text-[11px] sm:text-xs font-bold">
+              <div className="flex items-center bg-black/25 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-bold">
                 {[
                   { id: "BOTH", label: "🇮🇳🇳🇵" },
                   { id: "IN", label: "🇮🇳" },
@@ -867,7 +868,7 @@ export default function CalendarMode({
                   <button
                     key={r.id}
                     onClick={() => setRegionFilter(r.id)}
-                    className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg transition active:scale-95 ${
+                    className={`px-2 md:px-2.5 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
                       regionFilter === r.id ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                     }`}
                   >
@@ -878,30 +879,31 @@ export default function CalendarMode({
 
               <button
                 onClick={() => setShowThemePicker((v) => !v)}
-                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-black/25 hover:bg-black/35 text-[11px] sm:text-xs font-bold flex items-center gap-1 transition active:scale-95"
+                className="px-2 md:px-3 py-1.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/35 text-[11px] md:text-xs font-bold flex items-center gap-1 transition active:scale-95"
+                aria-label="Calendar theme"
               >
-                <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="hidden sm:inline">Theme</span>
+                <Palette className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                <span className="hidden md:inline">Theme</span>
               </button>
 
               <button
                 onClick={jumpToToday}
-                className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white text-slate-900 text-[11px] sm:text-xs font-extrabold hover:opacity-90 transition active:scale-95"
+                className="px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl bg-white text-slate-900 text-[11px] md:text-xs font-extrabold hover:opacity-90 transition active:scale-95"
               >
                 {calSystem === "BS" ? "आज" : "Today"}
               </button>
 
-              <div className="flex items-center gap-1 ml-auto sm:ml-0">
+              <div className="flex items-center gap-1 ml-auto md:ml-0">
                 <button
                   onClick={() => changeMonth(-1)}
-                  className="p-1.5 sm:p-2 rounded-xl bg-black/25 hover:bg-black/40 transition active:scale-90"
+                  className="p-1.5 md:p-2 rounded-xl bg-black/25 hover:bg-black/40 transition active:scale-90"
                   aria-label="Previous month"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => changeMonth(1)}
-                  className="p-1.5 sm:p-2 rounded-xl bg-black/25 hover:bg-black/40 transition active:scale-90"
+                  className="p-1.5 md:p-2 rounded-xl bg-black/25 hover:bg-black/40 transition active:scale-90"
                   aria-label="Next month"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -911,13 +913,13 @@ export default function CalendarMode({
           </div>
 
           {showThemePicker && (
-            <div className="relative z-10 flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-white/20 cal-anim">
-              <span className="text-[11px] sm:text-xs font-bold opacity-90">Theme:</span>
+            <div className="relative z-10 flex flex-wrap items-center gap-1.5 md:gap-2 mt-2.5 md:mt-4 pt-2.5 md:pt-3 border-t border-white/20 cal-anim">
+              <span className="text-[11px] md:text-xs font-bold opacity-90">Theme:</span>
               {Object.entries(CAL_THEMES).map(([k, t]) => (
                 <button
                   key={k}
                   onClick={() => setCalThemeKey(k)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-gradient-to-r ${t.grad} border ${
+                  className={`px-2.5 md:px-3 py-1 rounded-full text-[11px] md:text-xs font-bold bg-gradient-to-r ${t.grad} border ${
                     calThemeKey === k ? "border-white scale-105 shadow" : "border-white/25 opacity-80"
                   } transition active:scale-95`}
                 >
@@ -929,14 +931,14 @@ export default function CalendarMode({
         </div>
 
         {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-5">
           {/* LEFT: Month Grid */}
-          <div className={`lg:col-span-7 rounded-2xl sm:rounded-3xl border p-3 sm:p-5 ${cardBg}`}>
-            <div className="grid grid-cols-7 text-center mb-1.5 sm:mb-2">
+          <div className={`lg:col-span-7 rounded-2xl md:rounded-3xl border p-2.5 md:p-5 ${cardBg}`}>
+            <div className="grid grid-cols-7 text-center mb-1 md:mb-2">
               {(calSystem === "BS" ? WEEKDAYS_NP : WEEKDAYS_EN).map((w, i) => (
                 <div
                   key={w}
-                  className={`text-[10px] sm:text-xs font-extrabold uppercase py-0.5 sm:py-1 ${
+                  className={`text-[10px] md:text-xs font-extrabold uppercase py-0.5 md:py-1 ${
                     calSystem === "BS" && i === 6 ? "text-rose-500" : subText
                   }`}
                 >
@@ -945,9 +947,9 @@ export default function CalendarMode({
               ))}
             </div>
 
-            <div key={`${calSystem}-${monthAnimKey}`} className={`grid grid-cols-7 gap-1 sm:gap-2 ${gridAnimClass}`}>
+            <div key={`${calSystem}-${monthAnimKey}`} className={`grid grid-cols-7 gap-1 md:gap-2 ${gridAnimClass}`}>
               {cells.map((cell, idx) => {
-                if (!cell) return <div key={`empty-${idx}`} className="h-11 sm:h-16" />;
+                if (!cell) return <div key={`empty-${idx}`} className="h-10 md:h-16" />;
                 const key = cell.adKey;
                 const isToday = key === todayKey;
                 const isSelected = key === selectedDate;
@@ -961,7 +963,7 @@ export default function CalendarMode({
                     key={key}
                     onClick={() => setSelectedDate(key)}
                     style={{ animationDelay: `${Math.min(idx * 9, 260)}ms` }}
-                    className={`cal-cell-pop h-11 sm:h-16 rounded-xl sm:rounded-2xl border p-1 sm:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-95 ${
+                    className={`cal-cell-pop h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-95 ${
                       isSelected
                         ? `ring-2 ${theme.ring}`
                         : isToday
@@ -975,7 +977,7 @@ export default function CalendarMode({
                   >
                     <div className="w-full flex items-start justify-between px-0.5">
                       <span
-                        className={`text-[11px] sm:text-sm font-black leading-none ${
+                        className={`text-[11px] md:text-sm font-black leading-none ${
                           isToday
                             ? isLight
                               ? "text-cyan-700"
@@ -988,25 +990,25 @@ export default function CalendarMode({
                         {cell.primaryLabel}
                       </span>
                       {dayFests.length > 0 ? (
-                        <span className="text-[10px] sm:text-[11px] leading-none" title={dayFests[0].name}>
+                        <span className="text-[10px] md:text-[11px] leading-none" title={dayFests[0].name}>
                           {dayFests[0].emoji}
                         </span>
                       ) : (
-                        <span className="text-[9px] sm:text-[10px] opacity-55 leading-none font-semibold">
+                        <span className="text-[8px] md:text-[10px] opacity-55 leading-none font-semibold">
                           {cell.secondaryLabel}
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between w-full px-0.5">
-                      <div className="flex items-center gap-0.5 sm:gap-1">
+                      <div className="flex items-center gap-0.5 md:gap-1">
                         {dayFests.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
                         {dayEvs.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-violet-500" />}
                         {dayTasks.length > 0 && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
                         {didWorkout && <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />}
                       </div>
                       {dayFests.length > 0 && (
-                        <span className="text-[8px] sm:text-[9px] opacity-55 leading-none">
+                        <span className="hidden md:inline text-[9px] opacity-55 leading-none">
                           {cell.secondaryLabel}
                         </span>
                       )}
@@ -1016,8 +1018,8 @@ export default function CalendarMode({
               })}
             </div>
 
-            <div className={`flex flex-wrap items-center justify-between gap-2 mt-2.5 sm:mt-4 pt-2.5 sm:pt-3 border-t ${dividerCls} text-[10px] sm:text-[11px] font-semibold ${subText}`}>
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <div className={`flex flex-wrap items-center justify-between gap-2 mt-2 md:mt-4 pt-2 md:pt-3 border-t ${dividerCls} text-[10px] md:text-[11px] font-semibold ${subText}`}>
+              <div className="flex flex-wrap items-center gap-2.5 md:gap-4">
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" /> Festival</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-violet-500" /> Event</span>
                 <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Task</span>
@@ -1025,18 +1027,18 @@ export default function CalendarMode({
               </div>
               {isProvisionalBs && (
                 <span className="flex items-center gap-1 text-[10px] opacity-80">
-                  <Info className="w-3 h-3" /> 2086–2090 BS & lunar dates tentative (±1d)
+                  <Info className="w-3 h-3" /> 2086–2090 BS &amp; lunar dates tentative (±1d)
                 </span>
               )}
             </div>
           </div>
 
           {/* RIGHT: Selected Day Details + Add Event */}
-          <div className={`lg:col-span-5 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4 ${cardBg}`}>
+          <div className={`lg:col-span-5 rounded-2xl md:rounded-3xl border p-3.5 md:p-5 flex flex-col gap-3 md:gap-4 ${cardBg}`}>
             <div key={`sel-${selectedDate}`} className="flex items-start justify-between gap-2 cal-anim">
-              <div>
-                <div className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider ${subText}`}>Selected Date</div>
-                <h3 className="text-base sm:text-xl font-black">
+              <div className="min-w-0">
+                <div className={`text-[10px] md:text-xs font-bold uppercase tracking-wider ${subText}`}>Selected Date</div>
+                <h3 className="text-base md:text-xl font-black truncate">
                   {new Date(`${selectedDate}T00:00:00`).toLocaleDateString(undefined, {
                     weekday: "short",
                     day: "numeric",
@@ -1045,14 +1047,14 @@ export default function CalendarMode({
                   })}
                 </h3>
                 {selectedBs && (
-                  <div className={`text-[11px] sm:text-xs font-bold mt-0.5 ${isLight ? "text-amber-700" : "text-amber-400"}`}>
+                  <div className={`text-[11px] md:text-xs font-bold mt-0.5 truncate ${isLight ? "text-amber-700" : "text-amber-400"}`}>
                     🇳🇵 {toNpDigits(selectedBs.day)} {selectedBs.monthNp} {toNpDigits(selectedBs.year)} ({selectedBs.day} {selectedBs.monthEn} {selectedBs.year} BS)
                   </div>
                 )}
               </div>
               {selectedHadWorkout && (
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1 shrink-0 ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] md:text-xs font-bold flex items-center gap-1 shrink-0 ${
                     isLight ? "bg-orange-100 text-orange-800" : "bg-orange-500/20 text-orange-300"
                   }`}
                 >
@@ -1061,17 +1063,17 @@ export default function CalendarMode({
               )}
             </div>
 
-            <div key={`list-${selectedDate}`} className="space-y-2 sm:space-y-2.5 max-h-56 sm:max-h-64 overflow-y-auto pr-1 cal-anim">
+            <div key={`list-${selectedDate}`} className="space-y-2 md:space-y-2.5 max-h-44 md:max-h-64 overflow-y-auto pr-1 cal-anim">
               {selectedFestivals.map((f, i) => (
                 <div
                   key={`f-${i}`}
-                  className={`p-2.5 sm:p-3 rounded-2xl border flex items-center justify-between gap-2 ${
+                  className={`p-2.5 md:p-3 rounded-2xl border flex items-center justify-between gap-2 ${
                     isLight
                       ? "bg-amber-50 border-amber-300 text-amber-950"
                       : "bg-amber-500/15 border-amber-500/30 text-amber-200"
                   }`}
                 >
-                  <div className="font-bold text-xs sm:text-sm">
+                  <div className="font-bold text-xs md:text-sm">
                     <span className="cal-float mr-1">{f.emoji}</span>
                     {f.name}
                   </div>
@@ -1090,12 +1092,12 @@ export default function CalendarMode({
                 return (
                   <div
                     key={ev.id}
-                    className={`p-2.5 sm:p-3 rounded-2xl border flex items-start justify-between gap-2 ${
+                    className={`p-2.5 md:p-3 rounded-2xl border flex items-start justify-between gap-2 ${
                       isLight ? c.clsLight : c.clsDark
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-xs sm:text-sm truncate">{ev.title}</div>
+                      <div className="font-bold text-xs md:text-sm truncate">{ev.title}</div>
                       <div className="text-[11px] opacity-80 flex items-center gap-2 mt-0.5">
                         <span>{c.label}</span>
                         {ev.time && (
@@ -1122,80 +1124,95 @@ export default function CalendarMode({
               {selectedTasks.map((t) => (
                 <div
                   key={t.id}
-                  className={`p-2.5 sm:p-3 rounded-2xl border flex items-center gap-2.5 ${
+                  className={`p-2.5 md:p-3 rounded-2xl border flex items-center gap-2.5 ${
                     isLight
                       ? "bg-emerald-50 border-emerald-300 text-emerald-950"
                       : "bg-emerald-500/15 border-emerald-500/30"
                   }`}
                 >
                   <CheckCircle2 className={`w-4 h-4 shrink-0 ${t.completed ? "text-emerald-500" : "opacity-60"}`} />
-                  <span className={`text-xs sm:text-sm font-semibold truncate ${t.completed ? "line-through opacity-60" : ""}`}>
+                  <span className={`text-xs md:text-sm font-semibold truncate ${t.completed ? "line-through opacity-60" : ""}`}>
                     {t.title || t.text}
                   </span>
                 </div>
               ))}
 
               {selectedFestivals.length === 0 && selectedEvents.length === 0 && selectedTasks.length === 0 && (
-                <div className={`text-xs text-center py-4 sm:py-6 opacity-70 ${subText}`}>
-                  Nothing scheduled on this day yet. Add an event below!
+                <div className={`text-xs text-center py-3 md:py-6 opacity-70 ${subText}`}>
+                  Nothing scheduled on this day yet.
                 </div>
               )}
             </div>
 
-            <form onSubmit={handleAddEvent} className={`pt-2.5 sm:pt-3 border-t ${dividerCls} space-y-2 sm:space-y-2.5`}>
-              <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider opacity-80">
-                + Add Event on {selectedDate}
-              </div>
-              <input
-                value={evTitle}
-                onChange={(e) => setEvTitle(e.target.value)}
-                placeholder="Event name (e.g., Exam, Birthday, Dashain Trip)"
-                className={`w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm outline-none ${inputCls}`}
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="time"
-                  value={evTime}
-                  onChange={(e) => setEvTime(e.target.value)}
-                  className={`px-2.5 sm:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
-                />
-                <select
-                  value={evColor}
-                  onChange={(e) => setEvColor(e.target.value)}
-                  className={`px-2.5 sm:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
-                >
-                  {EVENT_COLORS.map((c) => (
-                    <option key={c.id} value={c.id} className="text-slate-900">
-                      Tag: {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <input
-                value={evNote}
-                onChange={(e) => setEvNote(e.target.value)}
-                placeholder="Note (optional)"
-                className={`w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl border text-xs outline-none ${inputCls}`}
-              />
+            <div className={`pt-2.5 md:pt-3 border-t ${dividerCls}`}>
               <button
-                type="submit"
-                className={`w-full py-2.5 rounded-xl bg-gradient-to-r ${theme.grad} text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow hover:opacity-95 active:scale-[0.98] transition`}
+                type="button"
+                onClick={() => setShowAddEventMobile((v) => !v)}
+                className={`md:hidden w-full py-2 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between ${
+                  isLight ? "bg-slate-100 border-slate-300 text-slate-800" : "bg-white/10 border-white/15 text-white"
+                }`}
               >
-                <Plus className="w-4 h-4" /> Save Event
+                <span className="flex items-center gap-1.5">
+                  <Plus className="w-3.5 h-3.5" /> Add Event on {selectedDate}
+                </span>
+                <span className="text-[10px] opacity-70">{showAddEventMobile ? "Hide" : "Open"}</span>
               </button>
-            </form>
+
+              <form onSubmit={handleAddEvent} className={`${showAddEventMobile ? "block mt-2.5" : "hidden md:block"} space-y-2 md:space-y-2.5`}>
+                <div className="hidden md:block text-xs font-extrabold uppercase tracking-wider opacity-80">
+                  + Add Event on {selectedDate}
+                </div>
+                <input
+                  value={evTitle}
+                  onChange={(e) => setEvTitle(e.target.value)}
+                  placeholder="Event name (e.g., Exam, Birthday)"
+                  className={`w-full px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl border text-xs md:text-sm outline-none ${inputCls}`}
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="time"
+                    value={evTime}
+                    onChange={(e) => setEvTime(e.target.value)}
+                    className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
+                  />
+                  <select
+                    value={evColor}
+                    onChange={(e) => setEvColor(e.target.value)}
+                    className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
+                  >
+                    {EVENT_COLORS.map((c) => (
+                      <option key={c.id} value={c.id} className="text-slate-900">
+                        Tag: {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  value={evNote}
+                  onChange={(e) => setEvNote(e.target.value)}
+                  placeholder="Note (optional)"
+                  className={`w-full px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl border text-xs outline-none ${inputCls}`}
+                />
+                <button
+                  type="submit"
+                  className={`w-full py-2.5 rounded-xl bg-gradient-to-r ${theme.grad} text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow hover:opacity-95 active:scale-[0.98] transition`}
+                >
+                  <Plus className="w-4 h-4" /> Save Event
+                </button>
+              </form>
+            </div>
           </div>
         </div>
 
-        {/* Upcoming Countdown Strip */}
-        <div className={`rounded-2xl sm:rounded-3xl border p-3.5 sm:p-5 ${cardBg}`}>
-          <div className="flex items-center justify-between mb-2.5 sm:mb-3">
-            <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5 sm:gap-2">
-              <PartyPopper className="w-4 h-4 text-amber-500 cal-float" /> Upcoming Festivals & Events
+        {/* Upcoming Countdown Strip (horizontal scrollable strip on mobile to avoid card truncation & vertical bloat) */}
+        <div className={`rounded-2xl md:rounded-3xl border p-3.5 md:p-5 ${cardBg}`}>
+          <div className="flex items-center justify-between mb-2.5 md:mb-3">
+            <h3 className="text-xs md:text-sm font-extrabold uppercase tracking-wider flex items-center gap-1.5 md:gap-2">
+              <PartyPopper className="w-4 h-4 text-amber-500 cal-float" /> Upcoming Festivals &amp; Events
             </h3>
-            <span className={`text-[10px] sm:text-xs ${subText}`}>Tap to jump</span>
+            <span className={`text-[10px] md:text-xs ${subText}`}>Tap to jump</span>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+          <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-1 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-3 md:overflow-visible">
             {upcomingItems.map((item) => {
               const diff = daysBetween(todayKey, item.date);
               const bs = adKeyToBs(item.date);
@@ -1204,7 +1221,7 @@ export default function CalendarMode({
                 <button
                   key={item.id}
                   onClick={() => jumpToDateKey(item.date)}
-                  className={`text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border hover:scale-[1.015] active:scale-95 transition ${
+                  className={`min-w-[215px] shrink-0 md:min-w-0 text-left p-2.5 md:p-3.5 rounded-xl md:rounded-2xl border hover:scale-[1.015] active:scale-95 transition ${
                     isLight
                       ? "bg-slate-50 border-slate-200 hover:border-slate-300"
                       : "bg-white/5 border-white/10 hover:border-white/25"
@@ -1212,18 +1229,18 @@ export default function CalendarMode({
                 >
                   <div className="flex items-center justify-between gap-1.5 mb-1">
                     <span
-                      className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full truncate ${
+                      className={`text-[9px] md:text-[10px] font-bold px-1.5 md:px-2 py-0.5 rounded-full truncate ${
                         isLight ? "bg-slate-200 text-slate-700" : "bg-white/10 text-white"
                       }`}
                     >
                       {item.badge}
                     </span>
-                    <span className={`text-[10px] sm:text-[11px] font-extrabold shrink-0 ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
+                    <span className={`text-[10px] md:text-[11px] font-extrabold shrink-0 ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
                       {countdown}
                     </span>
                   </div>
-                  <div className="font-bold text-xs sm:text-sm truncate">{item.title}</div>
-                  <div className={`text-[10px] sm:text-[11px] mt-0.5 truncate ${subText}`}>
+                  <div className="font-bold text-xs md:text-sm truncate">{item.title}</div>
+                  <div className={`text-[10px] md:text-[11px] mt-0.5 truncate ${subText}`}>
                     {item.date} {bs ? `• ${bs.day} ${bs.monthEn} ${bs.year}` : ""}
                   </div>
                 </button>

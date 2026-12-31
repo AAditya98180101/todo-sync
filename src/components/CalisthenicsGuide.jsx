@@ -375,23 +375,23 @@ export default function CalisthenicsGuide({
   };
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 pb-28">
-      <div className="max-w-7xl mx-auto space-y-5">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-4 pb-6 md:pb-28">
+      <div className="max-w-7xl mx-auto space-y-3.5 md:space-y-5">
         {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
           <button
             type="button"
             onClick={onBack}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${subtleBtn}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl text-xs font-extrabold transition ${subtleBtn}`}
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Exercise Hub
+            <ArrowLeft className="w-4 h-4" /> <span className="hidden md:inline">Back to Exercise Hub</span><span className="md:hidden">Back</span>
           </button>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border bg-black/10 border-white/10">
+          <div className="flex items-center gap-1 md:gap-1.5 p-1 rounded-xl border bg-black/10 border-white/10">
             {[
-              { id: "roadmap", label: "Step-by-Step Guide", icon: Target },
-              { id: "programs", label: "Weekly Splits", icon: CalendarDays },
-              { id: "principles", label: "Master Rules", icon: BookOpen },
+              { id: "roadmap", label: "Step-by-Step Guide", shortLabel: "Guide", icon: Target },
+              { id: "programs", label: "Weekly Splits", shortLabel: "Splits", icon: CalendarDays },
+              { id: "principles", label: "Master Rules", shortLabel: "Rules", icon: BookOpen },
             ].map((t) => {
               const Icon = t.icon;
               return (
@@ -399,7 +399,7 @@ export default function CalisthenicsGuide({
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition ${
+                  className={`px-2.5 md:px-3 py-1.5 rounded-lg text-xs font-extrabold flex items-center gap-1.5 transition ${
                     tab === t.id
                       ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow"
                       : isLight
@@ -408,8 +408,8 @@ export default function CalisthenicsGuide({
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t.label}</span>
-                  <span className="sm:hidden">{t.label.split(" ")[0]}</span>
+                  <span className="hidden md:inline">{t.label}</span>
+                  <span className="md:hidden">{t.shortLabel}</span>
                 </button>
               );
             })}
@@ -417,36 +417,38 @@ export default function CalisthenicsGuide({
         </div>
 
         {/* Hero Banner */}
-        <div className="rounded-3xl p-5 sm:p-7 bg-gradient-to-r from-orange-500 via-rose-500 to-fuchsia-600 text-white shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/25 text-[11px] font-extrabold uppercase tracking-wider mb-2">
-                <Trophy className="w-3.5 h-3.5 text-amber-300" /> Master Calisthenics • Beginner → Master
+        <div className="rounded-2xl md:rounded-3xl p-3.5 md:p-7 bg-gradient-to-r from-orange-500 via-rose-500 to-fuchsia-600 text-white shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
+            <div className="max-w-2xl min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full bg-black/25 text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider mb-1.5 md:mb-2 whitespace-nowrap">
+                <Trophy className="w-3 h-3 md:w-3.5 md:h-3.5 text-amber-300 shrink-0" /> Calisthenics • Beginner → Master
               </div>
-              <h2 className="text-2xl sm:text-4xl font-black leading-tight">
+              <h2 className="text-xl md:text-4xl font-black leading-tight">
                 Step-by-Step Calisthenics Mastery
               </h2>
-              <p className="text-xs sm:text-sm text-white/90 mt-1">
-                {effectiveSkills.length} progressive skills across 6 tracks — from Wall Push-Ups & Dead Hangs up to 90° HSPU, Hefesto, One-Arm Pull-Up, Manna, Front Lever & Full Planche. Edit any skill target anytime.
+              <p className="hidden md:block text-xs sm:text-sm text-white/90 mt-1">
+                {effectiveSkills.length} progressive skills across 6 tracks — from Wall Push-Ups &amp; Dead Hangs up to 90° HSPU, Hefesto, One-Arm Pull-Up, Manna, Front Lever &amp; Full Planche. Edit any skill target anytime.
               </p>
             </div>
-            <div className="rounded-2xl bg-black/25 backdrop-blur-sm p-4 min-w-[175px] text-center">
-              <div className="text-3xl font-black">
+            <div className="rounded-xl md:rounded-2xl bg-black/25 backdrop-blur-sm px-3.5 py-2.5 md:p-4 w-full md:w-auto md:min-w-[175px] flex md:block items-center justify-between gap-3 text-center">
+              <div className="text-xl md:text-3xl font-black shrink-0">
                 {totalMastered} / {effectiveSkills.length}
               </div>
-              <div className="text-[11px] font-bold opacity-85">Skills Mastered ({overallPct}%)</div>
-              <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden mt-2">
-                <div className="h-full bg-white transition-all duration-500" style={{ width: `${overallPct}%` }} />
+              <div className="flex-1 md:flex-none min-w-0 text-right md:text-center">
+                <div className="text-[11px] font-bold opacity-85">Skills Mastered ({overallPct}%)</div>
+                <div className="w-full h-1.5 md:h-2 rounded-full bg-white/20 overflow-hidden mt-1 md:mt-2">
+                  <div className="h-full bg-white transition-all duration-500" style={{ width: `${overallPct}%` }} />
+                </div>
               </div>
             </div>
           </div>
 
           {recommendedSkill && !masteredSet.has(recommendedSkill.id) && (
-            <div className="mt-4 pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs">
-                <span className="uppercase tracking-wider font-extrabold opacity-80">Next Step Ready: </span>
-                <strong className="text-sm">{recommendedSkill.name}</strong>
-                <span className="opacity-85"> • {recommendedSkill.goal}</span>
+            <div className="mt-2.5 pt-2.5 md:mt-4 md:pt-4 border-t border-white/20 flex items-center justify-between gap-2 md:gap-3">
+              <div className="text-xs min-w-0 truncate">
+                <span className="uppercase tracking-wider font-extrabold opacity-80">Next: </span>
+                <strong className="text-xs md:text-sm">{recommendedSkill.name}</strong>
+                <span className="hidden md:inline opacity-85"> • {recommendedSkill.goal}</span>
               </div>
               <button
                 type="button"
@@ -456,9 +458,9 @@ export default function CalisthenicsGuide({
                   setTierId("all");
                   setSelectedId(recommendedSkill.id);
                 }}
-                className="px-3.5 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1 shadow active:scale-95 transition"
+                className="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-extrabold flex items-center gap-1 shadow active:scale-95 transition shrink-0 whitespace-nowrap"
               >
-                <Sparkles className="w-3.5 h-3.5" /> Open Step #{recommendedSkill.order}
+                <Sparkles className="w-3.5 h-3.5" /> Step #{recommendedSkill.order}
               </button>
             </div>
           )}
@@ -518,7 +520,7 @@ export default function CalisthenicsGuide({
         {tab === "programs" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {CALI_PROGRAMS.map((prog) => (
-              <div key={prog.id} className={`rounded-3xl border p-5 flex flex-col gap-3 ${cardBg}`}>
+              <div key={prog.id} className={`rounded-3xl border p-4 md:p-5 flex flex-col gap-3 ${cardBg}`}>
                 <div>
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
@@ -529,13 +531,13 @@ export default function CalisthenicsGuide({
                   >
                     {prog.level}
                   </span>
-                  <h3 className="text-lg font-black mt-2">{prog.title}</h3>
+                  <h3 className="text-base md:text-lg font-black mt-2">{prog.title}</h3>
                   <p className={`text-xs mt-1 ${subText}`}>
                     <strong>{prog.days}</strong> — {prog.goal}
                   </p>
                 </div>
 
-                <div className="space-y-3 flex-1">
+                <div className="space-y-2.5 md:space-y-3 flex-1">
                   {prog.schedule.map((blk) => (
                     <div
                       key={blk.day}
@@ -566,23 +568,23 @@ export default function CalisthenicsGuide({
 
         {tab === "principles" && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
               {CALI_PRINCIPLES.map((p) => (
-                <div key={p.title} className={`rounded-3xl border p-5 space-y-2 ${cardBg}`}>
-                  <div className="flex items-center gap-2 font-black text-base">
-                    <ShieldCheck className="w-5 h-5 text-emerald-500" />
+                <div key={p.title} className={`rounded-2xl md:rounded-3xl border p-4 md:p-5 space-y-1.5 md:space-y-2 ${cardBg}`}>
+                  <div className="flex items-center gap-2 font-black text-sm md:text-base">
+                    <ShieldCheck className="w-4 h-4 md:w-5 md:h-5 text-emerald-500 shrink-0" />
                     {p.title}
                   </div>
-                  <p className={`text-sm leading-relaxed ${subText}`}>{p.body}</p>
+                  <p className={`text-xs md:text-sm leading-relaxed ${subText}`}>{p.body}</p>
                 </div>
               ))}
             </div>
 
-            <div className={`rounded-3xl border p-5 space-y-3 ${cardBg}`}>
-              <h3 className="text-base font-black flex items-center gap-2">
-                <Flame className="w-5 h-5 text-orange-500" /> Golden Rules for Reaching Master Level
+            <div className={`rounded-2xl md:rounded-3xl border p-4 md:p-5 space-y-3 ${cardBg}`}>
+              <h3 className="text-sm md:text-base font-black flex items-center gap-2">
+                <Flame className="w-4 h-4 md:w-5 md:h-5 text-orange-500" /> Golden Rules for Reaching Master Level
               </h3>
-              <ul className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm ${subText}`}>
+              <ul className={`grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-2.5 text-xs sm:text-sm ${subText}`}>
                 {[
                   "Always start workouts with 5–8 min of wrist, shoulder, scapular & hip warm-ups.",
                   "Train explosive/skill holds (Handstand, Planche, Front Lever) first while fresh.",
@@ -608,8 +610,8 @@ export default function CalisthenicsGuide({
 
         {tab === "roadmap" && (
           <>
-            {/* Track Selector */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {/* Track Selector: horizontal scroll strip on mobile, 6-col grid on md+ */}
+            <div className="flex overflow-x-auto no-scrollbar gap-2 pb-0.5 md:grid md:grid-cols-3 lg:grid-cols-6 md:gap-2.5 md:overflow-visible">
               {CALI_TRACKS.map((tr) => {
                 const trSkills = effectiveSkills.filter((s) => s.track === tr.id);
                 const done = trSkills.filter((s) => masteredSet.has(s.id)).length;
@@ -625,7 +627,7 @@ export default function CalisthenicsGuide({
                       const firstInTrack = effectiveSkills.find((s) => nextTrack === "all" || s.track === nextTrack);
                       if (firstInTrack) setSelectedId(firstInTrack.id);
                     }}
-                    className={`p-3 rounded-2xl border text-left transition active:scale-95 ${
+                    className={`min-w-[118px] shrink-0 md:min-w-0 p-2.5 md:p-3 rounded-2xl border text-left transition active:scale-95 ${
                       active
                         ? `bg-gradient-to-br ${tr.gradient} text-white border-transparent shadow-lg`
                         : cardBg
@@ -633,9 +635,9 @@ export default function CalisthenicsGuide({
                   >
                     <div className="text-xs font-black truncate">{tr.label}</div>
                     <div className={`text-[10px] font-bold mt-0.5 ${active ? "text-white/90" : subText}`}>
-                      {done}/{trSkills.length} steps • {pct}%
+                      {done}/{trSkills.length} • {pct}%
                     </div>
-                    <div className={`w-full h-1.5 rounded-full overflow-hidden mt-2 ${active ? "bg-black/25" : isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                    <div className={`w-full h-1.5 rounded-full overflow-hidden mt-1.5 md:mt-2 ${active ? "bg-black/25" : isLight ? "bg-slate-200" : "bg-white/10"}`}>
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${active ? "bg-white" : `bg-gradient-to-r ${tr.gradient}`}`}
                         style={{ width: `${pct}%` }}
@@ -647,25 +649,25 @@ export default function CalisthenicsGuide({
             </div>
 
             {/* Search & Tier Filters */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="relative flex-1 min-w-[200px]">
+            <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-2 md:gap-2.5">
+              <div className="relative flex-1 min-w-0 md:min-w-[200px]">
                 <Search className="w-4 h-4 absolute left-3.5 top-2.5 opacity-50" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search calisthenics skills (pull-up, planche, hefestos, manna, pistol...)"
-                  className={`w-full pl-10 pr-4 py-2 rounded-xl border text-xs sm:text-sm outline-none ${inputCls}`}
+                  placeholder="Search calisthenics skills..."
+                  className={`w-full pl-10 pr-4 py-2 rounded-xl border text-xs md:text-sm outline-none ${inputCls}`}
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 md:flex-wrap md:overflow-visible">
                 <button
                   type="button"
                   onClick={() => {
                     setTrackId("all");
                     setTierId("all");
                   }}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 transition ${
                     trackId === "all" && tierId === "all" ? "bg-emerald-600 text-white" : subtleBtn
                   }`}
                 >
@@ -676,7 +678,7 @@ export default function CalisthenicsGuide({
                     key={tier.id}
                     type="button"
                     onClick={() => setTierId(tierId === tier.id ? "all" : tier.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition ${
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold whitespace-nowrap shrink-0 transition ${
                       tierId === tier.id
                         ? `bg-gradient-to-r ${tier.color} text-white shadow`
                         : subtleBtn
