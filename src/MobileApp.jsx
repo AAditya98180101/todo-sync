@@ -44,9 +44,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import UserAvatar from "./components/UserAvatar";
-import SoundSettingsPanel from "./components/SoundSettingsPanel";
 import { getTodayKey, getDateKeyOffset, normalizeRepeat, repeatLabel } from "./utils/date";
 
+const SoundSettingsPanel = lazy(() => import("./components/SoundSettingsPanel"));
 const ExerciseMode = lazy(() => import("./ExerciseMode"));
 const CalendarMode = lazy(() => import("./CalendarMode"));
 const FocusMode = lazy(() => import("./ProductivityHub").then((m) => ({ default: m.FocusMode })));
@@ -608,11 +608,13 @@ export default function MobileApp({
 
               {accountTab === "sounds" && (
                 <div className={`rounded-2xl border p-4 space-y-3 ${glassCard}`}>
-                  <SoundSettingsPanel
-                    isLight={isLight}
-                    notifPerm={notifPerm}
-                    onRequestAlerts={requestAlerts}
-                  />
+                  <Suspense fallback={<ViewFallback />}>
+                    <SoundSettingsPanel
+                      isLight={isLight}
+                      notifPerm={notifPerm}
+                      onRequestAlerts={requestAlerts}
+                    />
+                  </Suspense>
                   <div className={`flex items-center justify-between pt-3 border-t ${dividerCls}`}>
                     <div>
                       <div className="text-xs font-extrabold">Preview Ringing Alarm</div>

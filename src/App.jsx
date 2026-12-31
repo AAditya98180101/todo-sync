@@ -16,7 +16,6 @@ import {
   getDocs,
 } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firebase";
-import MobileApp from "./MobileApp";
 import UserAvatar from "./components/UserAvatar";
 import { playAlarmChime, loadSoundSettings } from "./utils/audio";
 import {
@@ -108,9 +107,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 import AuthExperience from "./components/AuthExperience";
-import SoundSettingsPanel from "./components/SoundSettingsPanel";
 import { THEMES, THEME_CATEGORIES, getPatternStyle } from "./data/themes";
 
+const MobileApp = lazy(() => import("./MobileApp"));
+const SoundSettingsPanel = lazy(() => import("./components/SoundSettingsPanel"));
 const ExerciseMode = lazy(() => import("./ExerciseMode"));
 const CalendarMode = lazy(() => import("./CalendarMode"));
 const FocusMode = lazy(() => import("./ProductivityHub").then((m) => ({ default: m.FocusMode })));
@@ -1228,7 +1228,8 @@ export default function App() {
       )}
 
       {isMobile ? (
-        <MobileApp
+        <Suspense fallback={<ViewFallback />}>
+          <MobileApp
           user={user}
           isGuest={isGuest}
           theme={theme}
@@ -1295,7 +1296,8 @@ export default function App() {
           guestMigrationCount={guestMigrationCount}
           onMigrateGuestData={handleMigrateGuestData}
           onDismissGuestMigration={dismissGuestMigration}
-        />
+          />
+        </Suspense>
       ) : (
         <>
           {/* LEFT SIDEBAR */}
@@ -1644,11 +1646,13 @@ export default function App() {
                   </div>
 
                   <div className={`rounded-3xl border p-5 ${glassCard}`}>
-                    <SoundSettingsPanel
-                      isLight={isLight}
-                      notifPerm={notifPerm}
-                      onRequestAlerts={requestAlerts}
-                    />
+                    <Suspense fallback={<ViewFallback />}>
+                      <SoundSettingsPanel
+                        isLight={isLight}
+                        notifPerm={notifPerm}
+                        onRequestAlerts={requestAlerts}
+                      />
+                    </Suspense>
                   </div>
 
                   <div className={`rounded-3xl border p-5 space-y-4 ${glassCard}`}>
