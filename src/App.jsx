@@ -32,6 +32,7 @@ import {
   exportTasksTxt,
   exportTasksCsv,
   parseBackupJson,
+  summarizeBackupData,
 } from "./utils/backup";
 import {
   chunkArray,
@@ -226,6 +227,9 @@ export default function App() {
   // Guest -> Google migration banner
   const [guestMigrationCount, setGuestMigrationCount] = useState(0);
   const fileInputRef = useRef(null);
+  const [pendingImport, setPendingImport] = useState(null); // { fileName, data, summary }
+  const [importError, setImportError] = useState("");
+  const [isImporting, setIsImporting] = useState(false);
 
   const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
   const isLight = theme.mode === "light";
@@ -382,8 +386,10 @@ export default function App() {
         habits: readJsonStorage(`todo_sync_habits_v1_${uid}`, null),
         focus: readJsonStorage(`todo_sync_focus_v1_${uid}`, null),
         fitness: readJsonStorage(getFitnessStorageKey(user?.uid), null),
+        themePreferences: { themeId, uiPrefs },
       });
-      showToast("JSON Backup downloaded!");
+      setImportError("");
+      showToast("Backup downloaded!");
     } catch {
       showToast("Could not export backup");
     }
@@ -411,75 +417,217 @@ export default function App() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setImportError("");
+
+    if (!file.name.toLowerCase().endsWith(".json") && file.type && file.type !== "application/json") {
+      const msg = "Invalid file type. Please select a .json backup file.";
+      setImportError(msg);
+      showToast(msg);
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      const msg = "Backup file is too large (max 20 MB).";
+      setImportError(msg);
+      showToast(msg);
+      return;
+    }
+
     try {
       const text = await file.text();
       const data = parseBackupJson(text);
-      const uid = user?.uid || "guest";
-      const existingTitles = new Set(tasks.map((t) => `${t.title}|${t.dueDate || ""}`));
+      setPendingImport({
+        fileName: file.name,
+        data,
+        summary: summarizeBackupData(data),
+      });
+    } catch (err) {
+      const msg = err?.message || "Invalid backup JSON file.";
+      setImportError(msg);
+      showToast(msg);
+    }
+  };
+
+  const cancelImportBackup = () => {
+    if (isImporting) return;
+    setPendingImport(null);
+  };
+
+  const confirmImportBackup = async () => {
+    if (!pendingImport || isImporting) return;
+    const { data, summary } = pendingImport;
+    const uid = user?.uid || "guest";
+    setIsImporting(true);
+    setImportError("");
+
+    try {
+      // Apply theme preferences when present
+      if (data.themePreferences) {
+        if (data.themePreferences.themeId && THEMES.some((t) => t.id === data.themePreferences.themeId)) {
+          setThemeId(data.themePreferences.themeId);
+        }
+        if (data.themePreferences.uiPrefs) {
+          setUiPrefs({ ...DEFAULT_UI_PREFS, ...data.themePreferences.uiPrefs });
+        }
+      }
+
+      // Apply calisthenics / fitness progress when present
+      if (data.fitness) {
+        const fitKey = getFitnessStorageKey(uid);
+        writeJsonStorage(fitKey, data.fitness);
+        try {
+          window.dispatchEvent(new CustomEvent("todo-sync-fitness-updated", { detail: { uid } }));
+        } catch {}
+        if (user && !isGuest) {
+          try {
+            await setDoc(doc(db, "fitnessProfiles", user.uid), data.fitness);
+          } catch {}
+        }
+      }
+
+      // Apply local-backed sections when present
+      if (data.hasNotes) writeJsonStorage(`todo_sync_notes_v1_${uid}`, data.notes);
+      if (data.hasEvents) writeJsonStorage(`todo_sync_cal_events_v1_${uid}`, data.events);
+      if (data.habits) writeJsonStorage(`todo_sync_habits_v1_${uid}`, data.habits);
+      if (data.focus) writeJsonStorage(`todo_sync_focus_v1_${uid}`, data.focus);
 
       if (isGuest) {
-        const importedTasks = data.tasks
-          .filter((t) => t?.title && !existingTitles.has(`${t.title}|${t.dueDate || ""}`))
-          .map((t, i) => ({ ...t, id: `g-imp-${Date.now()}-${i}`, userId: "guest" }));
-        const nextTasks = [...importedTasks, ...tasks];
-        saveGuestTasks(nextTasks);
-        if (data.lists.length) {
-          const nextLists = [...customLists, ...data.lists.map((l, i) => ({ ...l, id: `gl-imp-${Date.now()}-${i}`, ownerId: "guest", members: ["guest"] }))];
+        const listIdMap = new Map();
+        if (data.hasLists) {
+          const nextLists = data.lists.map((l, i) => {
+            const nextId = `gl-imp-${Date.now()}-${i}`;
+            if (l.id) listIdMap.set(l.id, nextId);
+            return {
+              ...l,
+              id: nextId,
+              name: l.name.trim() || "Untitled List",
+              ownerId: "guest",
+              members: ["guest"],
+            };
+          });
           setCustomLists(nextLists);
           writeJsonStorage("todo_sync_guest_lists", nextLists);
         }
-        if (data.notes.length) writeJsonStorage(`todo_sync_notes_v1_${uid}`, data.notes);
-        if (data.events.length) writeJsonStorage(`todo_sync_cal_events_v1_${uid}`, data.events);
-        if (data.habits) writeJsonStorage(`todo_sync_habits_v1_${uid}`, data.habits);
-        if (data.focus) writeJsonStorage(`todo_sync_focus_v1_${uid}`, data.focus);
-        if (data.fitness) writeJsonStorage(getFitnessStorageKey(uid), data.fitness);
-        showToast(`Restored ${importedTasks.length} task(s) from backup!`);
+        if (data.hasTasks) {
+          const nextTasks = data.tasks
+            .filter((t) => t.title.trim())
+            .map((t, i) => ({
+              ...t,
+              id: `g-imp-${Date.now()}-${i}`,
+              title: t.title.trim(),
+              completed: Boolean(t.completed),
+              important: Boolean(t.important),
+              myDay: Boolean(t.myDay),
+              dueDate: typeof t.dueDate === "string" ? t.dueDate : "",
+              alarmAt: typeof t.alarmAt === "string" ? t.alarmAt : "",
+              repeat: normalizeRepeat(t.repeat),
+              note: typeof t.note === "string" ? t.note : "",
+              listId: t.listId ? listIdMap.get(t.listId) || "" : "",
+              userId: "guest",
+              createdAt: typeof t.createdAt === "number" ? t.createdAt : Date.now(),
+            }));
+          saveGuestTasks(nextTasks);
+        }
       } else if (user) {
-        let count = 0;
-        for (const t of data.tasks) {
-          if (!t?.title || existingTitles.has(`${t.title}|${t.dueDate || ""}`)) continue;
-          await addDoc(collection(db, "tasks"), {
-            title: t.title,
-            completed: Boolean(t.completed),
-            important: Boolean(t.important),
-            myDay: Boolean(t.myDay),
-            dueDate: t.dueDate || "",
-            alarmAt: t.alarmAt || "",
-            repeat: normalizeRepeat(t.repeat),
-            note: t.note || "",
-            listId: "",
-            userId: user.uid,
-            createdAt: t.createdAt || Date.now(),
-          });
-          count += 1;
+        const listIdMap = new Map();
+        if (data.hasLists) {
+          const existingListsSnap = await getDocs(
+            query(collection(db, "lists"), where("ownerId", "==", user.uid))
+          );
+          for (const d of existingListsSnap.docs) {
+            await deleteDoc(d.ref);
+          }
+          for (const l of data.lists) {
+            const ref = await addDoc(collection(db, "lists"), {
+              name: l.name.trim() || "Untitled List",
+              ownerId: user.uid,
+              members: [user.uid],
+              shareCode: typeof l.shareCode === "string" && l.shareCode ? l.shareCode : makeShareCode(),
+              createdAt: typeof l.createdAt === "number" ? l.createdAt : Date.now(),
+            });
+            if (l.id) listIdMap.set(l.id, ref.id);
+          }
         }
-        for (const n of data.notes) {
-          if (!n?.title && !n?.body) continue;
-          await addDoc(collection(db, "notes"), {
-            title: n.title || "Note",
-            body: n.body || "",
-            color: n.color || "amber",
-            pinned: Boolean(n.pinned),
-            userId: user.uid,
-            createdAt: n.createdAt || Date.now(),
-          });
+        if (data.hasTasks) {
+          const existingTasksSnap = await getDocs(
+            query(collection(db, "tasks"), where("userId", "==", user.uid))
+          );
+          for (const d of existingTasksSnap.docs) {
+            await deleteDoc(d.ref);
+          }
+          for (const t of data.tasks) {
+            const cleanTitle = t.title.trim();
+            if (!cleanTitle) continue;
+            await addDoc(collection(db, "tasks"), {
+              title: cleanTitle,
+              completed: Boolean(t.completed),
+              important: Boolean(t.important),
+              myDay: Boolean(t.myDay),
+              dueDate: typeof t.dueDate === "string" ? t.dueDate : "",
+              alarmAt: typeof t.alarmAt === "string" ? t.alarmAt : "",
+              repeat: normalizeRepeat(t.repeat),
+              note: typeof t.note === "string" ? t.note : "",
+              listId: t.listId ? listIdMap.get(t.listId) || "" : "",
+              userId: user.uid,
+              createdAt: typeof t.createdAt === "number" ? t.createdAt : Date.now(),
+            });
+          }
         }
-        for (const ev of data.events) {
-          if (!ev?.title || !ev?.date) continue;
-          await addDoc(collection(db, "events"), {
-            title: ev.title,
-            date: ev.date,
-            time: ev.time || "",
-            color: ev.color || "violet",
-            note: ev.note || "",
-            userId: user.uid,
-            createdAt: ev.createdAt || Date.now(),
-          });
+        if (data.hasNotes) {
+          const existingNotesSnap = await getDocs(
+            query(collection(db, "notes"), where("userId", "==", user.uid))
+          );
+          for (const d of existingNotesSnap.docs) {
+            await deleteDoc(d.ref);
+          }
+          for (const n of data.notes) {
+            if (!n?.title && !n?.body) continue;
+            await addDoc(collection(db, "notes"), {
+              title: typeof n.title === "string" ? n.title : "Note",
+              body: typeof n.body === "string" ? n.body : "",
+              color: typeof n.color === "string" ? n.color : "amber",
+              pinned: Boolean(n.pinned),
+              userId: user.uid,
+              createdAt: typeof n.createdAt === "number" ? n.createdAt : Date.now(),
+            });
+          }
         }
-        showToast(`Imported ${count} task(s) into your cloud account!`);
+        if (data.hasEvents) {
+          const existingEventsSnap = await getDocs(
+            query(collection(db, "events"), where("userId", "==", user.uid))
+          );
+          for (const d of existingEventsSnap.docs) {
+            await deleteDoc(d.ref);
+          }
+          for (const ev of data.events) {
+            if (!ev?.title || !ev?.date) continue;
+            await addDoc(collection(db, "events"), {
+              title: String(ev.title),
+              date: String(ev.date),
+              time: typeof ev.time === "string" ? ev.time : "",
+              color: typeof ev.color === "string" ? ev.color : "violet",
+              note: typeof ev.note === "string" ? ev.note : "",
+              userId: user.uid,
+              createdAt: typeof ev.createdAt === "number" ? ev.createdAt : Date.now(),
+            });
+          }
+        }
       }
+
+      setPendingImport(null);
+      const parts = [];
+      if (data.hasTasks) parts.push(`${summary.taskCount} task(s)`);
+      if (data.hasLists) parts.push(`${summary.listCount} list(s)`);
+      if (summary.hasFitness) parts.push("calisthenics progress");
+      if (summary.hasTheme) parts.push("theme preferences");
+      showToast(`Backup restored${parts.length ? `: ${parts.join(", ")}` : "!"}`);
     } catch (err) {
-      showToast(err?.message || "Invalid backup JSON file");
+      const msg = err?.message || "Failed to restore backup. Existing data was not cleared.";
+      setImportError(msg);
+      setPendingImport(null);
+      showToast(msg);
+    } finally {
+      setIsImporting(false);
     }
   };
 
@@ -495,11 +643,12 @@ export default function App() {
         setSharingListId(null);
         setEditingTask(null);
         setRingingTask(null);
+        if (!isImporting) setPendingImport(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isImporting]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -1685,37 +1834,91 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className={`rounded-3xl border p-5 flex flex-wrap items-center justify-between gap-3 ${glassCard}`}>
-                    <div>
-                      <div className="text-sm font-bold">Unified Backup & Restore</div>
-                      <div className="text-xs opacity-65">Export (.json, .txt, .csv) or restore from a JSON backup</div>
+                  <div className={`rounded-3xl border p-5 space-y-4 ${glassCard}`}>
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold uppercase tracking-wider opacity-70 flex items-center gap-2">
+                          <Download className="w-4 h-4 text-cyan-400" /> Export / Import Data
+                        </div>
+                        <p className="text-xs opacity-65 mt-1">
+                          Save all tasks, custom lists, calisthenics progress, and theme preferences as a timestamped .json file, or restore from a previous backup.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleExportBackup}
+                          className={`px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition ${
+                            isLight
+                              ? "bg-cyan-50 hover:bg-cyan-100 border-cyan-300 text-cyan-800"
+                              : "bg-cyan-500/20 hover:bg-cyan-500/30 border-cyan-400/35 text-cyan-200"
+                          }`}
+                        >
+                          <Download className="w-3.5 h-3.5" /> Export Backup
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImportError("");
+                            fileInputRef.current?.click();
+                          }}
+                          className={`px-3.5 py-2 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 transition ${
+                            isLight
+                              ? "bg-indigo-100 hover:bg-indigo-200 border-indigo-300 text-indigo-800"
+                              : "bg-indigo-500/20 hover:bg-indigo-500/30 border-indigo-400/35 text-indigo-200"
+                          }`}
+                        >
+                          <Upload className="w-3.5 h-3.5" /> Import Backup
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExportTxt}
+                          className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}
+                          title="Export tasks checklist as .txt"
+                        >
+                          <Download className="w-3.5 h-3.5" /> TXT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExportCsv}
+                          className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}
+                          title="Export tasks spreadsheet as .csv"
+                        >
+                          <Download className="w-3.5 h-3.5" /> CSV
+                        </button>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="application/json,.json"
+                          onChange={handleImportBackupFile}
+                          className="hidden"
+                        />
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button onClick={handleExportBackup} className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}>
-                        <Download className="w-3.5 h-3.5" /> JSON
-                      </button>
-                      <button onClick={handleExportTxt} className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}>
-                        <Download className="w-3.5 h-3.5" /> TXT
-                      </button>
-                      <button onClick={handleExportCsv} className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}>
-                        <Download className="w-3.5 h-3.5" /> CSV
-                      </button>
-                      <button
-                        onClick={() => fileInputRef.current?.click()}
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 ${
-                          isLight ? "bg-indigo-100 border-indigo-300 text-indigo-800" : "bg-indigo-500/20 border-indigo-400/35 text-indigo-300"
+
+                    {importError && (
+                      <div
+                        role="alert"
+                        className={`rounded-2xl border px-3.5 py-2.5 flex items-start justify-between gap-3 text-xs ${
+                          isLight
+                            ? "bg-rose-50 border-rose-200 text-rose-800"
+                            : "bg-rose-500/15 border-rose-400/35 text-rose-200"
                         }`}
                       >
-                        <Upload className="w-3.5 h-3.5" /> Import JSON
-                      </button>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="application/json,.json"
-                        onChange={handleImportBackupFile}
-                        className="hidden"
-                      />
-                    </div>
+                        <div className="flex items-start gap-2 min-w-0">
+                          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                          <span className="font-semibold leading-snug break-words">{importError}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setImportError("")}
+                          className="opacity-70 hover:opacity-100 shrink-0"
+                          aria-label="Dismiss import error"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : activeView === "dashboard" && !searchQuery ? (
@@ -2563,6 +2766,143 @@ export default function App() {
               )}
               <button onClick={() => setRingingTask(null)} className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm">
                 Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* IMPORT BACKUP CONFIRMATION MODAL */}
+      {pendingImport && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={cancelImportBackup}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="import-confirm-title"
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-6 shadow-2xl animate-page-in ${
+              isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-900 border-white/15 text-white"
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 id="import-confirm-title" className="text-lg font-black leading-tight">
+                    Overwrite Existing Data?
+                  </h3>
+                  <p className="text-xs opacity-65 truncate max-w-[240px]" title={pendingImport.fileName}>
+                    {pendingImport.fileName}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isImporting}
+                onClick={cancelImportBackup}
+                className="p-1.5 rounded-xl opacity-60 hover:opacity-100 disabled:opacity-30"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div
+              className={`rounded-2xl border p-3.5 text-xs mb-4 ${
+                isLight
+                  ? "bg-amber-50 border-amber-200 text-amber-900"
+                  : "bg-amber-500/10 border-amber-400/30 text-amber-200"
+              }`}
+            >
+              Restoring this backup will overwrite your current data for every section included in the file. This action cannot be undone.
+            </div>
+
+            <div className="space-y-1.5 text-xs mb-5">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider opacity-60 mb-2">
+                Backup Contents
+              </div>
+              {pendingImport.data.hasTasks && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Tasks</span>
+                  <span className="font-extrabold">{pendingImport.summary.taskCount}</span>
+                </div>
+              )}
+              {pendingImport.data.hasLists && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Custom Lists</span>
+                  <span className="font-extrabold">{pendingImport.summary.listCount}</span>
+                </div>
+              )}
+              {pendingImport.summary.hasFitness && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Calisthenics Progress</span>
+                  <span className="font-extrabold text-emerald-500">Included</span>
+                </div>
+              )}
+              {pendingImport.summary.hasTheme && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Theme Preferences</span>
+                  <span className="font-extrabold text-emerald-500">Included</span>
+                </div>
+              )}
+              {pendingImport.data.hasNotes && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Notes</span>
+                  <span className="font-extrabold">{pendingImport.summary.noteCount}</span>
+                </div>
+              )}
+              {pendingImport.data.hasEvents && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Calendar Events</span>
+                  <span className="font-extrabold">{pendingImport.summary.eventCount}</span>
+                </div>
+              )}
+              {pendingImport.summary.hasHabits && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Habits</span>
+                  <span className="font-extrabold text-emerald-500">Included</span>
+                </div>
+              )}
+              {pendingImport.summary.hasFocus && (
+                <div className="flex items-center justify-between py-1 border-b border-current/10">
+                  <span className="opacity-75">Focus History</span>
+                  <span className="font-extrabold text-emerald-500">Included</span>
+                </div>
+              )}
+              {pendingImport.data.meta?.exportedAt && (
+                <div className="flex items-center justify-between pt-1.5 opacity-60">
+                  <span>Exported</span>
+                  <span className="font-semibold">
+                    {Number.isNaN(Date.parse(pendingImport.data.meta.exportedAt))
+                      ? pendingImport.data.meta.exportedAt
+                      : new Date(pendingImport.data.meta.exportedAt).toLocaleString()}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={isImporting}
+                onClick={cancelImportBackup}
+                className={`px-4 py-2.5 rounded-xl border text-xs font-extrabold disabled:opacity-40 ${subtleBtn}`}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isImporting}
+                onClick={confirmImportBackup}
+                className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg disabled:opacity-50"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                {isImporting ? "Restoring..." : "Overwrite & Restore"}
               </button>
             </div>
           </div>
