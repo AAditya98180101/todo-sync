@@ -180,7 +180,13 @@ export default function App() {
   const [firebaseReady, setFirebaseReady] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
 
-  const [themeId, setThemeId] = useState(() => localStorage.getItem("todo_sync_theme_v2") || "midnight");
+  const [themeId, setThemeId] = useState(() => {
+    try {
+      return localStorage.getItem("todo_sync_theme_v2") || "midnight";
+    } catch {
+      return "midnight";
+    }
+  });
   const [uiPrefs, setUiPrefs] = useState(() => ({
     ...DEFAULT_UI_PREFS,
     ...readJsonStorage("todo_sync_ui_prefs_v1", {}),
@@ -192,9 +198,13 @@ export default function App() {
   const [toast, setToast] = useState(null); // { msg, undoFn? }
   const toastTimerRef = useRef(null);
 
-  const [hideLeaderboard, setHideLeaderboard] = useState(
-    () => localStorage.getItem("todo_sync_hide_leaderboard") === "true"
-  );
+  const [hideLeaderboard, setHideLeaderboard] = useState(() => {
+    try {
+      return localStorage.getItem("todo_sync_hide_leaderboard") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [privacyReady, setPrivacyReady] = useState(false);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
   const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
@@ -334,21 +344,28 @@ export default function App() {
       return;
     }
     let active = true;
+    const timer = setTimeout(() => {
+      if (active) setPrivacyReady(true);
+    }, 1500);
     getDoc(doc(db, "fitnessProfiles", user.uid))
       .then((snap) => {
         if (!active) return;
         if (snap.exists() && typeof snap.data().hideFromLeaderboard === "boolean") {
           const hidden = snap.data().hideFromLeaderboard;
           setHideLeaderboard(hidden);
-          localStorage.setItem("todo_sync_hide_leaderboard", String(hidden));
+          try {
+            localStorage.setItem("todo_sync_hide_leaderboard", String(hidden));
+          } catch {}
         }
       })
       .catch(() => {})
       .finally(() => {
+        clearTimeout(timer);
         if (active) setPrivacyReady(true);
       });
     return () => {
       active = false;
+      clearTimeout(timer);
     };
   }, [user, isGuest, firebaseReady]);
 
@@ -760,26 +777,55 @@ export default function App() {
   }, [isImporting, isMobile, activeView, showCmdPalette, showThemeMenu, editingTask, sharingListId, pendingImport]);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      if (u) {
-        saveCachedAuthUser(u);
-        migrateAllLegacyProgress(u.uid);
-        setUser(u);
-        setIsGuest(false);
-      } else {
-        const cached = !navigator.onLine ? loadCachedAuthUser() : null;
-        if (cached) {
-          migrateAllLegacyProgress(cached.uid);
-          setUser(cached);
-          setIsGuest(false);
-        } else {
-          clearCachedAuthUser();
-          setUser(null);
-        }
+    let settled = false;
+    const markReady = () => {
+      if (!settled) {
+        settled = true;
+        setFirebaseReady(true);
       }
-      setFirebaseReady(true);
-    });
-    return () => unsub();
+    };
+    const safetyTimer = setTimeout(() => {
+      markReady();
+    }, 1500);
+
+    let unsub = () => {};
+    try {
+      unsub = onAuthStateChanged(
+        auth,
+        (u) => {
+          clearTimeout(safetyTimer);
+          if (u) {
+            saveCachedAuthUser(u);
+            migrateAllLegacyProgress(u.uid);
+            setUser(u);
+            setIsGuest(false);
+          } else {
+            const cached = !navigator.onLine ? loadCachedAuthUser() : null;
+            if (cached) {
+              migrateAllLegacyProgress(cached.uid);
+              setUser(cached);
+              setIsGuest(false);
+            } else {
+              clearCachedAuthUser();
+              setUser(null);
+            }
+          }
+          markReady();
+        },
+        () => {
+          clearTimeout(safetyTimer);
+          markReady();
+        }
+      );
+    } catch {
+      clearTimeout(safetyTimer);
+      markReady();
+    }
+
+    return () => {
+      clearTimeout(safetyTimer);
+      unsub();
+    };
   }, []);
 
   useEffect(() => {
@@ -1524,8 +1570,14 @@ export default function App() {
       )}
 
       {isMobile ? (
-        <Suspense fallback={<ViewFallback />}>
-          <MobileApp
+        <ErrorBoundary
+          name="Mobile View"
+          isLight={isLight}
+          reloadLabel="Reload"
+          onGoHome={() => window.location.reload()}
+        >
+          <Suspense fallback={<ViewFallback />}>
+            <MobileApp
           user={user}
           isGuest={isGuest}
           theme={theme}
@@ -1602,7 +1654,8 @@ export default function App() {
           onMigrateGuestData={handleMigrateGuestData}
           onDismissGuestMigration={dismissGuestMigration}
           />
-        </Suspense>
+          </Suspense>
+        </ErrorBoundary>
       ) : (
         <>
           {/* LEFT SIDEBAR */}
