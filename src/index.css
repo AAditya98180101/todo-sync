@@ -742,6 +742,144 @@ button:focus-visible {
   50% { transform: rotate(14deg); }
 }
 
+/* --- HANGING / BAR: PULL-UP & CHIN-UP --- */
+@keyframes rigPullBody {
+  0%, 100% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1); }
+  42%, 58% { transform: translate3d(0, -18px, 0); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes rigPullArmL {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(-38deg); }
+}
+@keyframes rigPullArmR {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(38deg); }
+}
+@keyframes rigHangBreath {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2.5px, 0); }
+}
+@keyframes rigHangLegRaise {
+  0%, 100% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1); }
+  42%, 58% { transform: rotate(-88deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes rigLeverHold {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+@keyframes rigMuscleUpBody {
+  0%, 100% { transform: translate3d(0, 4px, 0); }
+  40%, 60% { transform: translate3d(0, -26px, 0); }
+}
+@keyframes rigRowBody {
+  0%, 100% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.34, 0, 0.24, 1); }
+  42%, 58% { transform: rotate(-16deg); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes rigFlagHold {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+/* --- WALL EXERCISES --- */
+@keyframes rigWallPushBody {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(11deg); }
+}
+@keyframes rigWallSitBreath {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -1.5px, 0); }
+}
+@keyframes rigHandstandPress {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  42%, 58% { transform: translate3d(0, 10px, 0); }
+}
+@keyframes rigWallAngelArmL {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(112deg); }
+}
+@keyframes rigWallAngelArmR {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(-112deg); }
+}
+
+/* --- FLOOR PRESS VARIANTS --- */
+@keyframes rigPikePress {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  42%, 58% { transform: translate3d(4px, 10px, 0); }
+}
+
+/* --- LOWER BODY --- */
+@keyframes rigCalfRaise {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  42%, 58% { transform: translate3d(0, -6px, 0); }
+}
+@keyframes rigBridgeLift {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(-22deg); }
+}
+
+/* --- CORE / FLOOR --- */
+@keyframes rigDeadBugArm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-58deg); }
+}
+@keyframes rigDeadBugLeg {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(52deg); }
+}
+@keyframes rigLegRaise {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(-72deg); }
+}
+@keyframes rigTwistTorso {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* --- DIPS / ELEVATED SUPPORT --- */
+@keyframes rigDipBody {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  42%, 58% { transform: translate3d(0, 14px, 0); }
+}
+@keyframes rigBenchDipBody {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  42%, 58% { transform: translate3d(0, 11px, 0); }
+}
+@keyframes rigLSitHold {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2px, 0); }
+}
+@keyframes rigPlancheLean {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* --- CARDIO / MOBILITY / YOGA --- */
+@keyframes rigHighKneeL {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-62deg); }
+}
+@keyframes rigHighKneeR {
+  0%, 100% { transform: rotate(-62deg); }
+  50% { transform: rotate(12deg); }
+}
+@keyframes rigHighKneeArmL {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes rigHighKneeArmR {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-28deg); }
+}
+@keyframes rigCobraLift {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-12deg); }
+}
+@keyframes rigDownDogBreath {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -2px, 0); }
+}
+
 /* Accessibility: honor user motion preferences everywhere */
 @media (prefers-reduced-motion: reduce) {
   *,

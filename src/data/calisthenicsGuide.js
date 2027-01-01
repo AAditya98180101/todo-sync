@@ -1,4 +1,5 @@
 // Complete Beginner-to-Master Calisthenics Progression Guide
+import { inferPose } from "../utils/poseMatcher.js";
 
 export const CALI_TIERS = [
   { id: "beginner", label: "Beginner", badge: "Lv 1–2", color: "from-emerald-500 to-teal-500", pillDark: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", pillLight: "bg-emerald-100 text-emerald-800 border-emerald-300" },
@@ -10,11 +11,11 @@ export const CALI_TIERS = [
 
 export const CALI_TRACKS = [
   { id: "push", label: "Push", desc: "Push-ups → Archer → One-Arm & Planche Push-up", gradient: "from-orange-500 to-rose-600", pose: "pushups" },
-  { id: "pull", label: "Pull", desc: "Dead Hang → Pull-up → Muscle-Up → One-Arm", gradient: "from-cyan-500 to-blue-600", pose: "back_superman" },
+  { id: "pull", label: "Pull", desc: "Dead Hang → Pull-up → Muscle-Up → One-Arm", gradient: "from-cyan-500 to-blue-600", pose: "pullup" },
   { id: "legs", label: "Legs", desc: "Squat → Split Squat → Pistol & Nordic Curl", gradient: "from-emerald-500 to-teal-600", pose: "squats" },
-  { id: "core", label: "Core", desc: "Dead Bug → Hollow → L-Sit → Dragon Flag", gradient: "from-violet-500 to-purple-600", pose: "plank" },
-  { id: "skills", label: "Skills", desc: "Crow → Handstand → Front Lever → Full Planche", gradient: "from-fuchsia-500 to-pink-600", pose: "burpees" },
-  { id: "dips", label: "Dips & Mobility", desc: "Bench Dip → Bar/Ring Dip → Straight Bar & Prep", gradient: "from-amber-500 to-yellow-600", pose: "stretch" },
+  { id: "core", label: "Core", desc: "Dead Bug → Hollow → L-Sit → Dragon Flag", gradient: "from-violet-500 to-purple-600", pose: "l_sit" },
+  { id: "skills", label: "Skills", desc: "Crow → Handstand → Front Lever → Full Planche", gradient: "from-fuchsia-500 to-pink-600", pose: "handstand" },
+  { id: "dips", label: "Dips & Mobility", desc: "Bench Dip → Bar/Ring Dip → Straight Bar & Prep", gradient: "from-amber-500 to-yellow-600", pose: "parallel_dip" },
 ];
 
 const RAW_CALI_SKILLS = [
@@ -591,6 +592,7 @@ export const CALI_SKILLS = RAW_CALI_SKILLS.map((skill) => {
   ];
   return {
     ...skill,
+    pose: inferPose(skill.name, skill.track),
     tempo,
     warmup: skill.warmup || TRACK_WARMUPS[skill.track] || TRACK_WARMUPS.push,
     steps,

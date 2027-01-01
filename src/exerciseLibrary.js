@@ -47,18 +47,8 @@ export const COVER_THEMES = [
   { id: "teal", label: "Zen Teal", cls: "from-teal-500 via-emerald-600 to-green-600" },
 ];
 
-export const POSE_OPTIONS = [
-  { id: "jumping_jacks", label: "Jumping / Cardio" },
-  { id: "pushups", label: "Push-up / Chest" },
-  { id: "squats", label: "Squat / Legs" },
-  { id: "lunges", label: "Lunge / Lower" },
-  { id: "plank", label: "Plank / Core" },
-  { id: "crunches", label: "Crunches / Abs" },
-  { id: "back_superman", label: "Superman / Back" },
-  { id: "mountain_climbers", label: "Mountain Climbers" },
-  { id: "burpees", label: "Burpees / HIIT" },
-  { id: "stretch", label: "Stretch / Mobility" },
-];
+import { inferPose, POSE_OPTIONS } from "./utils/poseMatcher.js";
+export { POSE_OPTIONS };
 
 export const STUDIO_CATEGORIES = [
   "All",
@@ -71,63 +61,6 @@ export const STUDIO_CATEGORIES = [
   "Warm-Up",
   "Cool-Down",
 ];
-
-function inferPose(name) {
-  const n = name.toLowerCase();
-  if (n.includes("burpee") || n.includes("frogger")) return "burpees";
-  if (n.includes("climber")) return "mountain_climbers";
-  if (n.includes("step jack") || n.includes("side step")) return "jumping_jacks";
-  if (n.includes("push-up") || n.includes("dip") || n.includes("tricep")) return "pushups";
-  if (n.includes("squat") || n.includes("wall sit") || n.includes("deadlift")) return "squats";
-  if (n.includes("lunge") || n.includes("skater") || n.includes("step-up") || n.includes("step up")) return "lunges";
-  if (n.includes("plank") || n.includes("bear crawl") || n.includes("bird-dog") || n.includes("crab")) return "plank";
-  if (
-    n.includes("stretch") ||
-    n.includes("pose") ||
-    n.includes("roll") ||
-    n.includes("circle") ||
-    n.includes("swing") ||
-    n.includes("opener") ||
-    n.includes("thread") ||
-    n.includes("cat-cow") ||
-    n.includes("chin tuck") ||
-    n.includes("hug") ||
-    n.includes("angel") ||
-    n.includes("twist") && n.includes("spinal")
-  )
-    return "stretch";
-  if (
-    n.includes("superman") ||
-    n.includes("back extension") ||
-    n.includes("prone") ||
-    n.includes("cobra") ||
-    n.includes("scapular") ||
-    n.includes("thoracic")
-  )
-    return "back_superman";
-  if (
-    n.includes("crunch") ||
-    n.includes("bug") ||
-    n.includes("v-up") ||
-    n.includes("hollow") ||
-    n.includes("boat") ||
-    n.includes("wiper") ||
-    n.includes("kick") ||
-    n.includes("bridge") ||
-    n.includes("leg raise") ||
-    n.includes("leg drop") ||
-    n.includes("toe touch") ||
-    n.includes("clamshell") ||
-    n.includes("hydrant") ||
-    n.includes("pump") ||
-    n.includes("l-sit") ||
-    n.includes("candlestick") ||
-    n.includes("heel touch") ||
-    n.includes("knee tuck")
-  )
-    return "crunches";
-  return "jumping_jacks";
-}
 
 function inferIsTimed(name, category) {
   if (category === "Warm-Up" || category === "Cool-Down") return true;
@@ -191,7 +124,7 @@ function makeExercise(name, category, difficulty = "medium", idx = 0) {
   const cfg = DIFFICULTIES[difficulty] || DIFFICULTIES.medium;
   const isTimed = inferIsTimed(name, category);
   const lowImpact = inferLowImpact(name);
-  const pose = inferPose(name);
+  const pose = inferPose(name, category);
   const isMobility = category === "Warm-Up" || category === "Cool-Down";
 
   return {

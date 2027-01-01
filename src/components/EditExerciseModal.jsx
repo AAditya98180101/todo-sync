@@ -106,7 +106,7 @@ export default function EditExerciseModal({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <ExerciseVisual pose={pose} imageUrl={imageUrl} size="sm" isLight={isLight} />
+            <ExerciseVisual pose={pose} name={name} category={category} imageUrl={imageUrl} size="sm" isLight={isLight} />
             <div className="min-w-0">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">
                 Edit Exercise

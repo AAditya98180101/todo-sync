@@ -1122,7 +1122,7 @@ export default function ExerciseMode({
                         : "bg-white/5 border-white/10"
                     }`}
                   >
-                    <ExerciseVisual pose={ex.pose} imageUrl={ex.imageUrl} size="sm" isLight={isLight} />
+                    <ExerciseVisual pose={ex.pose} name={ex.name} category={ex.category || ex.muscle} imageUrl={ex.imageUrl} size="sm" isLight={isLight} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-bold text-sm truncate">{ex.name}</span>
@@ -1331,7 +1331,7 @@ export default function ExerciseMode({
                 </div>
 
                 <div className="flex items-center gap-3 mt-3 md:mt-5 mb-4 md:mb-6 px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl bg-white/10 border border-white/10">
-                  <ExerciseVisual pose={currentEx.pose} imageUrl={currentEx.imageUrl} size="sm" floatIdle isLight={false} />
+                  <ExerciseVisual pose={currentEx.pose} name={currentEx.name} category={currentEx.category || currentEx.muscle} imageUrl={currentEx.imageUrl} size="sm" floatIdle isLight={false} />
                   <div className="text-left">
                     <div className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Next Exercise</div>
                     <div className="text-sm font-black">{currentEx.name}</div>
@@ -1391,7 +1391,7 @@ export default function ExerciseMode({
                       />
                     </svg>
                   )}
-                  <ExerciseVisual pose={currentEx.pose} imageUrl={currentEx.imageUrl} size="lg" active={!isPaused} frameless isLight={false} />
+                  <ExerciseVisual pose={currentEx.pose} name={currentEx.name} category={currentEx.category || currentEx.muscle} imageUrl={currentEx.imageUrl} size="lg" active={!isPaused} frameless isLight={false} />
                 </div>
 
                 <h2 className="text-xl md:text-4xl font-black tracking-tight mt-3 md:mt-6">{currentEx.name}</h2>
@@ -1609,7 +1609,7 @@ export default function ExerciseMode({
                 key={ex.id || idx}
                 className={`rounded-2xl border p-3 md:p-4 flex items-center gap-3 md:gap-3.5 hover:border-emerald-400/50 transition ${cardBg}`}
               >
-                <ExerciseVisual pose={ex.pose} imageUrl={ex.imageUrl} size="sm" active isLight={isLight} />
+                <ExerciseVisual pose={ex.pose} name={ex.name} category={ex.category || ex.muscle} imageUrl={ex.imageUrl} size="sm" active isLight={isLight} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-sm md:text-base truncate">
@@ -1861,7 +1861,7 @@ export default function ExerciseMode({
                               : "bg-white/5 border-white/10 hover:border-emerald-400/50"
                           }`}
                         >
-                          <ExerciseVisual pose={item.pose} imageUrl={item.imageUrl} size="sm" isLight={isLight} />
+                          <ExerciseVisual pose={item.pose} name={item.name} category={item.category || item.muscle} imageUrl={item.imageUrl} size="sm" isLight={isLight} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className="font-bold text-sm truncate">{item.name}</span>
@@ -2047,7 +2047,7 @@ export default function ExerciseMode({
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <ExerciseVisual pose={ex.pose} imageUrl={ex.imageUrl} size="sm" isLight={isLight} />
+                        <ExerciseVisual pose={ex.pose} name={ex.name} category={ex.category || ex.muscle} imageUrl={ex.imageUrl} size="sm" isLight={isLight} />
                         <div className="flex-1 min-w-0">
                           <div className="font-bold text-sm truncate">
                             {idx + 1}. {ex.name}

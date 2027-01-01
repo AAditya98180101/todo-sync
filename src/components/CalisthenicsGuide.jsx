@@ -160,7 +160,7 @@ export default function CalisthenicsGuide({
         {/* Header Summary */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
-            <ExerciseVisual pose={skill.pose} imageUrl={skill.imageUrl} size="md" active isLight={isLight} />
+            <ExerciseVisual pose={skill.pose} name={skill.name} category={skill.track} imageUrl={skill.imageUrl} size="md" active isLight={isLight} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isLight ? tier.pillLight : tier.pillDark}`}>
