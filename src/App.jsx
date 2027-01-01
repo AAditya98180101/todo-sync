@@ -17,6 +17,7 @@ import {
 } from "firebase/firestore";
 import { auth, db, googleProvider } from "./firebase";
 import UserAvatar from "./components/UserAvatar";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { playAlarmChime, loadSoundSettings, startAlarmLoop, stopAlarmLoop } from "./utils/audio";
 import {
   getTodayKey,
@@ -109,6 +110,11 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useInstallPrompt } from "./utils/useInstallPrompt";
+import {
+  initHistoryNavigation,
+  pushHistoryView,
+  useHistoryOverlay,
+} from "./utils/backNavigation";
 import AuthExperience from "./components/AuthExperience";
 import { THEMES, THEME_CATEGORIES, getPatternStyle } from "./data/themes";
 
@@ -167,8 +173,8 @@ const CUSTOM_VIEWS = ["dashboard", "exercise", "calendar", "focus", "habits", "n
 export default function App() {
   const isMobile = useIsMobile();
 
-  const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState(() => loadCachedAuthUser());
+  const [firebaseReady, setFirebaseReady] = useState(false);
   const [isGuest, setIsGuest] = useState(false);
 
   const [themeId, setThemeId] = useState(() => localStorage.getItem("todo_sync_theme_v2") || "midnight");
@@ -199,8 +205,14 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("active");
 
-  const [tasks, setTasks] = useState([]);
-  const [customLists, setCustomLists] = useState([]);
+  const [tasks, setTasks] = useState(() => {
+    const cached = loadCachedAuthUser();
+    return cached?.uid ? loadCachedUserTasks(cached.uid) : [];
+  });
+  const [customLists, setCustomLists] = useState(() => {
+    const cached = loadCachedAuthUser();
+    return cached?.uid ? loadCachedUserLists(cached.uid) : [];
+  });
   const [newListName, setNewListName] = useState("");
   const [showNewListInput, setShowNewListInput] = useState(false);
   const [joinListCode, setJoinListCode] = useState("");
@@ -247,6 +259,42 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => setToast(null), options.duration || (options.undoFn ? 6000 : 2800));
   };
 
+  // Sync views and modals with browser/PWA history so hardware Back works cleanly
+  const isPoppingViewRef = useRef(false);
+  const viewHistoryReadyRef = useRef(false);
+
+  useEffect(() => {
+    return initHistoryNavigation("dashboard", (targetView) => {
+      isPoppingViewRef.current = true;
+      setSearchQuery("");
+      setActiveView(targetView);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!viewHistoryReadyRef.current) {
+      viewHistoryReadyRef.current = true;
+      return;
+    }
+    if (isPoppingViewRef.current) {
+      isPoppingViewRef.current = false;
+      return;
+    }
+    pushHistoryView(activeView);
+  }, [activeView]);
+
+  useHistoryOverlay(Boolean(editingTask), () => setEditingTask(null), "edit-task");
+  useHistoryOverlay(showThemeMenu, () => setShowThemeMenu(false), "theme-menu");
+  useHistoryOverlay(showCmdPalette, () => setShowCmdPalette(false), "cmd-palette");
+  useHistoryOverlay(Boolean(sharingListId), () => setSharingListId(null), "sharing-list");
+  useHistoryOverlay(Boolean(pendingImport), () => {
+    if (!isImporting) setPendingImport(null);
+  }, "pending-import");
+  useHistoryOverlay(Boolean(ringingTask), () => {
+    stopAlarmLoop();
+    setRingingTask(null);
+  }, "ringing-alarm");
+
   useEffect(() => {
     const onUp = () => setIsOnline(true);
     const onDown = () => setIsOnline(false);
@@ -268,7 +316,7 @@ export default function App() {
 
   // Check remote privacy preference BEFORE allowing leaderboard writes
   useEffect(() => {
-    if (!user || isGuest) {
+    if (!user || isGuest || !firebaseReady) {
       setPrivacyReady(false);
       return;
     }
@@ -289,7 +337,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [user, isGuest]);
+  }, [user, isGuest, firebaseReady]);
 
   // Check if there are local guest items available to migrate after signing in
   useEffect(() => {
@@ -712,10 +760,11 @@ export default function App() {
           setUser(cached);
           setIsGuest(false);
         } else {
+          clearCachedAuthUser();
           setUser(null);
         }
       }
-      setAuthReady(true);
+      setFirebaseReady(true);
     });
     return () => unsub();
   }, []);
@@ -728,6 +777,7 @@ export default function App() {
     }
     const cachedLists = loadCachedUserLists(user.uid);
     if (cachedLists.length > 0) setCustomLists(cachedLists);
+    if (!firebaseReady || !auth.currentUser) return;
 
     const q = query(collection(db, "lists"), where("members", "array-contains", user.uid));
     return onSnapshot(
@@ -744,7 +794,7 @@ export default function App() {
         if (navigator.onLine) showToast("Could not sync shared lists right now.");
       }
     );
-  }, [user, isGuest]);
+  }, [user, isGuest, firebaseReady]);
 
   // Separate own-tasks listener from shared-lists listeners (no unnecessary teardown & supports >10 lists!)
   const ownTasksRef = useRef({});
@@ -769,6 +819,7 @@ export default function App() {
     }
     const cachedTasks = loadCachedUserTasks(user.uid);
     if (cachedTasks.length > 0) setTasks(cachedTasks);
+    if (!firebaseReady || !auth.currentUser) return;
 
     const qOwn = query(collection(db, "tasks"), where("userId", "==", user.uid));
     const unsubOwn = onSnapshot(
@@ -790,11 +841,11 @@ export default function App() {
       unsubOwn();
       ownTasksRef.current = {};
     };
-  }, [user, isGuest]);
+  }, [user, isGuest, firebaseReady]);
 
   const listIdsKey = customLists.map((l) => l.id).sort().join(",");
   useEffect(() => {
-    if (!user || isGuest) return;
+    if (!user || isGuest || !firebaseReady || !auth.currentUser) return;
     sharedTasksByChunkRef.current = {};
     const ids = listIdsKey ? listIdsKey.split(",") : [];
     if (!ids.length) {
@@ -821,7 +872,7 @@ export default function App() {
       unsubs.forEach((u) => u());
       sharedTasksByChunkRef.current = {};
     };
-  }, [user, isGuest, listIdsKey]);
+  }, [user, isGuest, firebaseReady, listIdsKey]);
 
   const saveGuestTasks = (next) => {
     setTasks(next);
@@ -1290,14 +1341,6 @@ export default function App() {
       showToast(`Theme: ${pick.name}`);
     }
   };
-
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center font-bold gap-2">
-        <Sparkles className="w-5 h-5 text-cyan-400 animate-spin" /> Loading To-Do Sync...
-      </div>
-    );
-  }
 
   if (!user && !isGuest) {
     return (
@@ -2048,9 +2091,11 @@ export default function App() {
                   />
                 </Suspense>
               ) : activeView === "calendar" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
-                  <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} tasks={tasks} />
-                </Suspense>
+                <ErrorBoundary name="Calendar & Patro" isLight={isLight}>
+                  <Suspense fallback={<ViewFallback />}>
+                    <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} tasks={tasks} />
+                  </Suspense>
+                </ErrorBoundary>
               ) : activeView === "exercise" && !searchQuery ? (
                 <Suspense fallback={<ViewFallback />}>
                   <ExerciseMode

@@ -45,7 +45,9 @@ import {
   RefreshCw,
 } from "lucide-react";
 import UserAvatar from "./components/UserAvatar";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { getTodayKey, getDateKeyOffset, normalizeRepeat, repeatLabel } from "./utils/date";
+import { useHistoryOverlay } from "./utils/backNavigation";
 
 const SoundSettingsPanel = lazy(() => import("./components/SoundSettingsPanel"));
 const ExerciseMode = lazy(() => import("./ExerciseMode"));
@@ -151,6 +153,17 @@ export default function MobileApp({
   const [showListSheet, setShowListSheet] = useState(false);
   const [accountTab, setAccountTab] = useState("overview"); // "overview" | "sounds" | "backup"
   const fileInputRef = useRef(null);
+
+  useHistoryOverlay(showAddSheet, () => setShowAddSheet(false), "mobile-add-sheet");
+  useHistoryOverlay(showListSheet, () => setShowListSheet(false), "mobile-list-sheet");
+  useHistoryOverlay(
+    showSearch,
+    () => {
+      setShowSearch(false);
+      setSearchQuery("");
+    },
+    "mobile-search"
+  );
 
   useEffect(() => {
     const onKey = (e) => {
@@ -427,9 +440,11 @@ export default function MobileApp({
             />
           </Suspense>
         ) : activeView === "calendar" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
-            <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} tasks={tasks} />
-          </Suspense>
+          <ErrorBoundary name="Patro" isLight={isLight}>
+            <Suspense fallback={<ViewFallback />}>
+              <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} tasks={tasks} />
+            </Suspense>
+          </ErrorBoundary>
         ) : activeView === "focus" && !searchQuery ? (
           <Suspense fallback={<ViewFallback />}>
             <FocusMode

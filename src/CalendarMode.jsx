@@ -29,6 +29,7 @@ import {
   BS_MONTHS_EN,
   BS_MONTHS_NP,
   toNpDigits,
+  adKeyToUtc,
   adKeyToBs,
   bsToAdKey,
 } from "./utils/date";
@@ -321,7 +322,10 @@ function toDateKey(year, month, day) {
 }
 
 function daysBetween(fromKey, toKey) {
-  return Math.round((adKeyToUtc(toKey) - adKeyToUtc(fromKey)) / 86400000);
+  const fromUtc = adKeyToUtc(fromKey);
+  const toUtc = adKeyToUtc(toKey);
+  if (!Number.isFinite(fromUtc) || !Number.isFinite(toUtc)) return 0;
+  return Math.round((toUtc - fromUtc) / 86400000);
 }
 
 export default function CalendarMode({
@@ -526,12 +530,15 @@ export default function CalendarMode({
     const daysInBsMonth = BS_MONTH_DAYS[bsYear]?.[bsMonth] || 30;
     const firstAdKey = bsToAdKey(bsYear, bsMonth, 1);
     if (firstAdKey) {
-      const firstWeekday = new Date(adKeyToUtc(firstAdKey)).getUTCDay();
+      const firstUtc = adKeyToUtc(firstAdKey);
+      const firstWeekday = Number.isFinite(firstUtc) ? new Date(firstUtc).getUTCDay() : 0;
       for (let i = 0; i < firstWeekday; i++) cells.push(null);
       for (let d = 1; d <= daysInBsMonth; d++) {
         const adKey = bsToAdKey(bsYear, bsMonth, d);
+        if (!adKey) continue;
+        const adUtc = adKeyToUtc(adKey);
         const adDayNum = Number(adKey.split("-")[2]);
-        const weekday = new Date(adKeyToUtc(adKey)).getUTCDay();
+        const weekday = Number.isFinite(adUtc) ? new Date(adUtc).getUTCDay() : 0;
         cells.push({
           adKey,
           primaryLabel: toNpDigits(d),

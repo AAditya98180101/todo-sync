@@ -189,12 +189,16 @@ export function toNpDigits(num) {
 
 const BS_EPOCH_UTC = Date.UTC(2023, 3, 14); // 2023-04-14 = 2080-01-01 BS
 
-function adKeyToUtc(key) {
-  const [y, m, d] = key.split("-").map(Number);
+export function adKeyToUtc(key) {
+  if (!key || typeof key !== "string") return NaN;
+  const parts = key.slice(0, 10).split("-").map(Number);
+  const [y, m, d] = parts;
+  if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return NaN;
   return Date.UTC(y, m - 1, d);
 }
 
 function utcToAdKey(ms) {
+  if (!Number.isFinite(ms)) return null;
   const d = new Date(ms);
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(
     d.getUTCDate()
@@ -202,8 +206,10 @@ function utcToAdKey(ms) {
 }
 
 export function adKeyToBs(adKey) {
-  let diff = Math.round((adKeyToUtc(adKey) - BS_EPOCH_UTC) / 86400000);
-  if (diff < 0) return null;
+  const utc = adKeyToUtc(adKey);
+  if (!Number.isFinite(utc)) return null;
+  let diff = Math.round((utc - BS_EPOCH_UTC) / 86400000);
+  if (!Number.isFinite(diff) || diff < 0) return null;
   for (const yr of BS_YEARS) {
     const months = BS_MONTH_DAYS[yr];
     for (let m = 0; m < 12; m++) {
@@ -223,7 +229,8 @@ export function adKeyToBs(adKey) {
 }
 
 export function bsToAdKey(bsYear, bsMonth, bsDay) {
-  if (!BS_MONTH_DAYS[bsYear]) return null;
+  const yearMonths = BS_MONTH_DAYS[bsYear];
+  if (!yearMonths || bsMonth < 0 || bsMonth > 11 || bsDay < 1) return null;
   let days = 0;
   for (const yr of BS_YEARS) {
     const months = BS_MONTH_DAYS[yr];
