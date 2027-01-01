@@ -188,7 +188,7 @@ export default function FitnessHubView({
               </h2>
 
               <p className="text-[11px] md:text-sm text-slate-300 max-w-xl leading-snug">
-                {levelInfo.currentXp}/{levelInfo.nextLevelXp} XP ({xpPct}%) • {stats.totalWorkouts || 0} sessions • {masteredCount}/60 skills
+                {levelInfo.currentXp}/{levelInfo.nextLevelXp} XP ({xpPct}%) • {stats.totalWorkouts || 0} {(stats.totalWorkouts || 0) === 1 ? "session" : "sessions"} • {masteredCount}/60 skills
               </p>
 
               <div className="flex flex-wrap items-center gap-1.5 md:gap-2 pt-0.5 md:pt-1">
@@ -421,21 +421,28 @@ export default function FitnessHubView({
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 max-w-full">
-            {DISCIPLINE_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveCat(cat.id)}
-                className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-full text-[11px] md:text-xs font-extrabold whitespace-nowrap border transition ${
-                  activeCat === cat.id
-                    ? "bg-gradient-to-r from-cyan-500 to-indigo-500 text-white border-transparent shadow"
-                    : subtleBtn
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+          <div className="relative max-w-full">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6 max-w-full">
+              {DISCIPLINE_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCat(cat.id)}
+                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-full text-[11px] md:text-xs font-extrabold whitespace-nowrap shrink-0 border transition ${
+                    activeCat === cat.id
+                      ? "bg-gradient-to-r from-cyan-500 to-indigo-500 text-white border-transparent shadow"
+                      : subtleBtn
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+            <div
+              className={`pointer-events-none absolute inset-y-0 right-0 w-8 md:hidden bg-gradient-to-l ${
+                isLight ? "from-slate-50 to-transparent" : "from-slate-950/90 to-transparent"
+              }`}
+            />
           </div>
         </div>
 

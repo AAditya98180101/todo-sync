@@ -317,9 +317,9 @@ export function FocusMode({
     : "bg-white/10 hover:bg-white/20 text-white border border-transparent";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
-      <div className="max-w-4xl mx-auto space-y-3 md:space-y-5">
-        <div className="rounded-2xl md:rounded-3xl p-3.5 md:p-5 bg-gradient-to-r from-indigo-600 via-cyan-600 to-teal-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-2.5 md:gap-3 relative overflow-hidden">
+    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-2.5 md:py-3.5 pb-6 md:pb-12">
+      <div className="max-w-4xl mx-auto space-y-2.5 md:space-y-3.5">
+        <div className="rounded-2xl md:rounded-3xl p-3.5 md:p-4 bg-gradient-to-r from-indigo-600 via-cyan-600 to-teal-500 text-white shadow-xl flex flex-wrap items-center justify-between gap-2.5 md:gap-3 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl" />
           <div className="relative z-10">
             <div className="text-[10px] font-black uppercase tracking-widest text-white/85">Deep Work Cockpit</div>
@@ -333,33 +333,33 @@ export function FocusMode({
             </div>
             <div className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl md:rounded-2xl bg-black/25 backdrop-blur">
               <div className="text-base md:text-lg font-black leading-none">{focusLog.sessions || 0}</div>
-              <div className="text-[9px] font-bold uppercase text-white/80 mt-0.5">Sessions</div>
+              <div className="text-[9px] font-bold uppercase text-white/80 mt-0.5">{(focusLog.sessions || 0) === 1 ? "Session" : "Sessions"}</div>
             </div>
           </div>
         </div>
-        <div className="hidden md:grid grid-cols-3 gap-2.5 sm:gap-4">
-          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
+        <div className="hidden md:grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className={`rounded-2xl border p-2.5 sm:p-3 ${cardBg}`}>
             <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Focused</div>
-            <div className={`text-xl sm:text-3xl font-black mt-1 ${isLight ? "text-cyan-700" : "text-cyan-400"}`}>
+            <div className={`text-xl sm:text-2xl font-black mt-0.5 ${isLight ? "text-cyan-700" : "text-cyan-400"}`}>
               {todayDisplayMins}m
             </div>
           </div>
-          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
-            <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Sessions</div>
-            <div className={`text-xl sm:text-3xl font-black mt-1 ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
+          <div className={`rounded-2xl border p-2.5 sm:p-3 ${cardBg}`}>
+            <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>{(focusLog.sessions || 0) === 1 ? "Session" : "Sessions"}</div>
+            <div className={`text-xl sm:text-2xl font-black mt-0.5 ${isLight ? "text-emerald-700" : "text-emerald-400"}`}>
               {focusLog.sessions || 0}
             </div>
           </div>
-          <div className={`rounded-2xl border p-3 sm:p-4 ${cardBg}`}>
+          <div className={`rounded-2xl border p-2.5 sm:p-3 ${cardBg}`}>
             <div className={`text-[10px] sm:text-xs font-bold uppercase ${subText}`}>Reward</div>
-            <div className={`text-xl sm:text-3xl font-black mt-1 ${isLight ? "text-violet-700" : "text-violet-400"}`}>
+            <div className={`text-xl sm:text-2xl font-black mt-0.5 ${isLight ? "text-violet-700" : "text-violet-400"}`}>
               +25 XP
             </div>
           </div>
         </div>
 
-        <div className={`rounded-2xl md:rounded-3xl border p-4 md:p-8 flex flex-col items-center text-center ${cardBg}`}>
-          <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2 mb-3 md:mb-6">
+        <div className={`rounded-2xl md:rounded-3xl border p-4 md:p-5 flex flex-col items-center text-center ${cardBg}`}>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 md:gap-2 mb-2.5 md:mb-3.5">
             {FOCUS_PRESETS.map((p) => (
               <button
                 key={p.id}
@@ -392,7 +392,7 @@ export function FocusMode({
           </div>
 
           <span
-            className={`px-3 py-0.5 md:py-1 rounded-full text-[11px] md:text-xs font-extrabold uppercase tracking-wider mb-2 md:mb-4 ${
+            className={`px-3 py-0.5 rounded-full text-[11px] md:text-xs font-extrabold uppercase tracking-wider mb-1.5 md:mb-2.5 ${
               mode === "work"
                 ? isLight
                   ? "bg-emerald-100 text-emerald-800"
@@ -405,7 +405,7 @@ export function FocusMode({
             {mode === "work" ? "Deep Focus Mode" : "Recharge Break"}
           </span>
 
-          <div className="relative w-40 h-40 md:w-56 md:h-56 flex items-center justify-center my-1 md:my-2">
+          <div className="relative w-40 h-40 md:w-44 md:h-44 flex items-center justify-center my-0.5 md:my-1">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" stroke="currentColor" strokeOpacity="0.12" strokeWidth="6" fill="none" />
               <circle
@@ -422,7 +422,7 @@ export function FocusMode({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-4xl md:text-5xl font-black tabular-nums tracking-tight">
+              <div className="text-4xl md:text-[42px] font-black tabular-nums tracking-tight">
                 {minsStr}:{secsStr}
               </div>
               <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>{running ? "Stay focused..." : "Paused"}</div>
@@ -432,7 +432,7 @@ export function FocusMode({
           <select
             value={linkedTaskId}
             onChange={(e) => setLinkedTaskId(e.target.value)}
-            className={`mt-3 md:mt-4 w-full max-w-sm px-3.5 md:px-4 py-2 md:py-2.5 rounded-xl border text-xs font-semibold outline-none ${
+            className={`mt-2.5 md:mt-3 w-full max-w-sm px-3.5 md:px-4 py-2 rounded-xl border text-xs font-semibold outline-none ${
               isLight ? "bg-slate-100 border-slate-300 text-slate-900" : "bg-white/10 border-white/15 text-white"
             }`}
           >
@@ -446,10 +446,10 @@ export function FocusMode({
               ))}
           </select>
 
-          <div className="flex items-center gap-2.5 md:gap-3 mt-4 md:mt-6 w-full max-w-sm">
+          <div className="flex items-center gap-2.5 md:gap-3 mt-3 md:mt-3.5 w-full max-w-sm">
             <button
               onClick={() => setRunning((r) => !r)}
-              className="flex-1 py-3 md:py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition"
+              className="flex-1 py-2.5 md:py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition"
             >
               {running ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
               {running ? "Pause" : "Start Focus"}
@@ -1382,7 +1382,7 @@ export function DashboardMode({
                 </span>
               </div>
               <div className={`text-[11px] sm:text-xs mt-1 ${subText}`}>
-                {getLeaderboardWorkouts(fit)} workouts • {lvl.currentXp}/{lvl.nextLevelXp}
+                {getLeaderboardWorkouts(fit)} {getLeaderboardWorkouts(fit) === 1 ? "workout" : "workouts"} • {lvl.currentXp}/{lvl.nextLevelXp}
               </div>
               <div className={`relative w-full h-1.5 rounded-full overflow-hidden mt-2 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                 <div
@@ -1519,7 +1519,7 @@ export function DashboardMode({
                   <div>
                     <div className="font-bold text-sm">{p.name}</div>
                     <div className={`text-[11px] ${subText}`}>
-                      Level {p.level || 1} • {getLeaderboardWorkouts(p)} workouts
+                      Level {p.level || 1} • {getLeaderboardWorkouts(p)} {getLeaderboardWorkouts(p) === 1 ? "workout" : "workouts"}
                     </div>
                   </div>
                 </div>

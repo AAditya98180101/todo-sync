@@ -126,7 +126,12 @@ function sendBrowserAlert(title, body, notifyExternal) {
     return;
   }
   try {
-    if ("Notification" in window && Notification.permission === "granted") {
+    if (
+      typeof window !== "undefined" &&
+      typeof Notification !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
       new Notification(title, { body });
     }
   } catch {}

@@ -325,6 +325,7 @@ export default function MobileApp({
             onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
             className={`p-2 rounded-xl border ${subtleBtn}`}
             aria-label="Toggle Light/Dark theme"
+            title="Toggle Light/Dark theme"
           >
             {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-300" />}
           </button>
@@ -340,6 +341,7 @@ export default function MobileApp({
                 : subtleBtn
             }`}
             aria-label="Search tasks"
+            title="Search tasks"
           >
             {showSearch ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
           </button>
@@ -348,6 +350,7 @@ export default function MobileApp({
             onClick={() => setShowThemeMenu(true)}
             className={`p-2 rounded-xl border ${subtleBtn}`}
             aria-label="Theme Studio"
+            title="Theme Studio"
           >
             <Palette className="w-4 h-4 text-cyan-500" />
           </button>
@@ -365,7 +368,8 @@ export default function MobileApp({
                 ? "border-slate-300"
                 : "border-white/25"
             }`}
-            aria-label="Account"
+            aria-label="Account & Settings"
+            title="Account & Settings"
           >
             <UserAvatar user={user} gradientClass={theme.btn} className="w-full h-full" textClass="text-xs" />
           </button>
@@ -440,7 +444,12 @@ export default function MobileApp({
             />
           </Suspense>
         ) : activeView === "calendar" && !searchQuery ? (
-          <ErrorBoundary name="Patro" isLight={isLight}>
+          <ErrorBoundary
+            name="Patro"
+            isLight={isLight}
+            reloadLabel="Reload Patro"
+            onGoHome={() => setActiveView("dashboard")}
+          >
             <Suspense fallback={<ViewFallback />}>
               <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} tasks={tasks} />
             </Suspense>
@@ -834,32 +843,34 @@ export default function MobileApp({
               </div>
             )}
 
-            <div className="px-3.5 pb-2 shrink-0 flex items-center gap-2">
-              <div
-                className={`flex-1 flex items-center p-0.5 rounded-xl border text-[11px] font-bold ${
-                  isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/20 border-white/10"
-                }`}
-              >
-                {["all", "active", "completed"].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setFilterStatus(s)}
-                    className={`flex-1 py-1 rounded-lg capitalize transition ${
-                      filterStatus === s
-                        ? isLight
-                          ? "bg-white text-slate-900 shadow-sm"
-                          : "bg-white/20 shadow-sm"
-                        : "opacity-65"
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+            {(filteredTasks.length > 0 || filterStatus !== "all") && (
+              <div className="px-3.5 pb-2 shrink-0 flex items-center gap-2">
+                <div
+                  className={`flex-1 flex items-center p-0.5 rounded-xl border text-[11px] font-bold ${
+                    isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/20 border-white/10"
+                  }`}
+                >
+                  {["all", "active", "completed"].map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setFilterStatus(s)}
+                      className={`flex-1 py-1 rounded-lg capitalize transition ${
+                        filterStatus === s
+                          ? isLight
+                            ? "bg-white text-slate-900 shadow-sm"
+                            : "bg-white/20 shadow-sm"
+                          : "opacity-65"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px] font-extrabold opacity-60 shrink-0 tabular-nums">
+                  {filteredTasks.length} {filteredTasks.length === 1 ? "item" : "items"}
+                </span>
               </div>
-              <span className="text-[11px] font-extrabold opacity-60 shrink-0 tabular-nums">
-                {filteredTasks.length} {filteredTasks.length === 1 ? "item" : "items"}
-              </span>
-            </div>
+            )}
 
             <div className="flex-1 overflow-y-auto px-3.5 pb-20 space-y-2">
               {filteredTasks.length === 0 ? (

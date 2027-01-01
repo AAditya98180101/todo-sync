@@ -138,13 +138,16 @@ const FIRED_ALARMS_KEY = "todo_sync_fired_alarms_v1";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 767px)").matches
+      : false
   );
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(max-width: 767px)");
     const onChange = (e) => setIsMobile(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    mq?.addEventListener?.("change", onChange);
+    return () => mq?.removeEventListener?.("change", onChange);
   }, []);
   return isMobile;
 }
@@ -1609,19 +1612,24 @@ export default function App() {
                     setSearchQuery("");
                     setActiveView("account");
                   }}
-                  className="flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition"
-                  title="Open Account & Settings"
+                  className="flex-1 flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition"
+                  title={`Open Account & Settings (${user?.email || "Offline ready"})`}
                 >
                   <div className="relative shrink-0">
                     <UserAvatar user={user} gradientClass={theme.btn} className="w-8 h-8 rounded-full border border-white/25 shadow-sm" />
                     <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-slate-950 ${isOnline ? "bg-emerald-400" : "bg-amber-400"}`} />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-black truncate">{user?.displayName || "Guest User"}</div>
-                    <div className="text-[10px] opacity-60 truncate">{user?.email || "Offline ready"}</div>
+                    <div className="text-[10px] leading-tight opacity-60 truncate">{user?.email || "Offline ready"}</div>
                   </div>
                 </button>
-                <button onClick={handleSignOut} title="Sign out" className={`p-1.5 rounded-lg opacity-65 hover:opacity-100 transition ${hoverItem}`}>
+                <button
+                  onClick={handleSignOut}
+                  title="Sign out"
+                  aria-label="Sign out"
+                  className={`p-1.5 rounded-lg opacity-65 hover:opacity-100 transition shrink-0 ${hoverItem}`}
+                >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1839,19 +1847,20 @@ export default function App() {
 
                 <button
                   onClick={requestAlerts}
-                  className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
+                  className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 transition ${
                     notifPerm === "granted"
                       ? isLight
-                        ? "bg-emerald-100 border-emerald-300 text-emerald-800"
-                        : "bg-emerald-500/20 border-emerald-500/30 text-emerald-400"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                        : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300/90"
                       : subtleBtn
                   }`}
+                  title={notifPerm === "granted" ? "Browser notifications enabled" : "Enable browser notifications"}
                 >
                   <Bell className="w-3.5 h-3.5" />
                   <span>{notifPerm === "granted" ? "Alerts On" : "Enable Alerts"}</span>
                 </button>
 
-                {!isSpecialView && (
+                {!isSpecialView && (filteredTasks.length > 0 || filterStatus !== "all") && (
                   <div
                     className={`flex items-center p-1 rounded-xl border text-xs font-bold ${
                       isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/20 border-white/10"
@@ -1879,17 +1888,18 @@ export default function App() {
                   onClick={() => setThemeId(isLight ? "midnight" : "cloud")}
                   className={`p-2 rounded-xl border transition ${subtleBtn}`}
                   title="Switch Dark / Light"
+                  aria-label="Switch Dark / Light"
                 >
                   {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-300" />}
                 </button>
 
                 <button
                   onClick={() => setShowThemeMenu(true)}
-                  className={`px-3 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg hover:opacity-95 transition`}
+                  className={`p-2 rounded-xl border transition ${subtleBtn}`}
                   title={`Open Theme Studio (${THEMES.length} Themes)`}
+                  aria-label={`Open Theme Studio (${THEMES.length} Themes)`}
                 >
-                  <Palette className="w-4 h-4" />
-                  <span>{THEMES.length} Themes</span>
+                  <Palette className="w-4 h-4 text-cyan-400" />
                 </button>
               </div>
             </header>
@@ -1953,6 +1963,24 @@ export default function App() {
                         onRequestAlerts={requestAlerts}
                       />
                     </Suspense>
+                  </div>
+
+                  <div className={`rounded-3xl border p-5 flex flex-wrap items-center justify-between gap-4 ${glassCard}`}>
+                    <div>
+                      <div className="text-xs font-extrabold uppercase tracking-wider opacity-70 flex items-center gap-2">
+                        <Palette className="w-4 h-4 text-cyan-400" /> Appearance &amp; Themes
+                      </div>
+                      <p className="text-xs opacity-65 mt-1">
+                        Browse {THEMES.length} handcrafted themes, dark/light modes, and glass FX. Current: <strong>{theme.name}</strong>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowThemeMenu(true)}
+                      className={`px-4 py-2 rounded-xl bg-gradient-to-r ${theme.btn} text-white text-xs font-extrabold flex items-center gap-1.5 shadow hover:opacity-95 transition`}
+                    >
+                      <Palette className="w-3.5 h-3.5" /> Open {THEMES.length} Themes
+                    </button>
                   </div>
 
                   <div className={`rounded-3xl border p-5 space-y-4 ${glassCard}`}>
@@ -2091,7 +2119,12 @@ export default function App() {
                   />
                 </Suspense>
               ) : activeView === "calendar" && !searchQuery ? (
-                <ErrorBoundary name="Calendar & Patro" isLight={isLight}>
+                <ErrorBoundary
+                  name="Calendar & Patro"
+                  isLight={isLight}
+                  reloadLabel="Reload Patro"
+                  onGoHome={() => setActiveView("dashboard")}
+                >
                   <Suspense fallback={<ViewFallback />}>
                     <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} tasks={tasks} />
                   </Suspense>
@@ -2267,53 +2300,54 @@ export default function App() {
                               Add
                             </button>
                           </div>
-                          <div className={`flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2.5 border-t ${dividerCls} text-xs`}>
-                            <div className="flex flex-wrap items-center gap-2">
+                          <div className={`flex flex-wrap items-center gap-2.5 mt-2.5 pt-2.5 border-t ${dividerCls} text-xs`}>
+                            <label className="flex items-center gap-1.5" title="Due Date">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-65">
+                                <Calendar className="w-3.5 h-3.5 text-cyan-400" /> Due
+                              </span>
                               <input
                                 type="date"
                                 value={dueInput}
                                 onChange={(e) => setDueInput(e.target.value)}
+                                aria-label="Due Date"
                                 className={`px-2.5 py-1 rounded-lg border text-xs outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
                               />
+                            </label>
+                            <label className="flex items-center gap-1.5" title="Alarm / Reminder Date & Time">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-65">
+                                <Clock className="w-3.5 h-3.5 text-amber-400" /> Alarm
+                              </span>
                               <input
                                 type="datetime-local"
                                 value={alarmInput}
                                 onChange={(e) => setAlarmInput(e.target.value)}
+                                aria-label="Alarm / Reminder"
                                 className={`px-2.5 py-1 rounded-lg border text-xs outline-none ${
                                   isLight ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-amber-500/10 border-amber-500/30 text-amber-300"
                                 }`}
                               />
-                              <div className="flex items-center gap-1">
-                                <Repeat className="w-3.5 h-3.5 opacity-70" />
-                                <select
-                                  value={normalizeRepeat(repeatInput)}
-                                  onChange={(e) => setRepeatInput(e.target.value)}
-                                  className={`px-2 py-1 rounded-lg border text-xs font-semibold outline-none ${
-                                    normalizeRepeat(repeatInput)
-                                      ? "bg-violet-600 text-white border-violet-600"
-                                      : isLight
-                                      ? "bg-slate-100 border-slate-300 text-slate-800"
-                                      : "bg-white/5 border-white/15 text-white"
-                                  }`}
-                                  aria-label="Repeat frequency"
-                                >
-                                  <option value="" className="text-slate-900">No Repeat</option>
-                                  <option value="daily" className="text-slate-900">Daily</option>
-                                  <option value="weekdays" className="text-slate-900">Weekdays</option>
-                                  <option value="weekly" className="text-slate-900">Weekly</option>
-                                  <option value="monthly" className="text-slate-900">Monthly</option>
-                                </select>
-                              </div>
+                            </label>
+                            <div className="flex items-center gap-1">
+                              <Repeat className="w-3.5 h-3.5 opacity-70" />
+                              <select
+                                value={normalizeRepeat(repeatInput)}
+                                onChange={(e) => setRepeatInput(e.target.value)}
+                                className={`px-2 py-1 rounded-lg border text-xs font-semibold outline-none ${
+                                  normalizeRepeat(repeatInput)
+                                    ? "bg-violet-600 text-white border-violet-600"
+                                    : isLight
+                                    ? "bg-slate-100 border-slate-300 text-slate-800"
+                                    : "bg-white/5 border-white/15 text-white"
+                                }`}
+                                aria-label="Repeat frequency"
+                              >
+                                <option value="" className="text-slate-900">No Repeat</option>
+                                <option value="daily" className="text-slate-900">Daily</option>
+                                <option value="weekdays" className="text-slate-900">Weekdays</option>
+                                <option value="weekly" className="text-slate-900">Weekly</option>
+                                <option value="monthly" className="text-slate-900">Monthly</option>
+                              </select>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setRingingTask({ id: "test", title: "Test Alarm Ringing!" });
-                              }}
-                              className="flex items-center gap-1 opacity-70 hover:opacity-100 font-semibold"
-                            >
-                              <Volume2 className="w-3.5 h-3.5" /> Test alarm
-                            </button>
                           </div>
                         </div>
                       </form>
@@ -2327,8 +2361,8 @@ export default function App() {
                         <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-65 flex items-center gap-1.5">
                           <Laptop className="w-3.5 h-3.5 text-cyan-500" /> Laptop Overview
                         </span>
-                        <span className="text-xs font-black text-emerald-500">
-                          {tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0}% done
+                        <span className={`text-xs font-black ${tasks.length ? "text-emerald-500" : "opacity-60"}`}>
+                          {tasks.length ? `${Math.round((completedCount / tasks.length) * 100)}% done` : "No tasks"}
                         </span>
                       </div>
 

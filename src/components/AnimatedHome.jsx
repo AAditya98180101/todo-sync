@@ -737,7 +737,9 @@ export default function AnimatedHome({
                     {tasksPct}%
                   </span>
                 </div>
-                <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>{completedTasksCount} completed</div>
+                <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>
+                  {activeTasksCount} left · {completedTasksCount} done
+                </div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, tasksPct)}%` : "0%" }} />
                 </div>
@@ -772,7 +774,7 @@ export default function AnimatedHome({
                   </span>
                 </div>
                 <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>
-                  {mySummary.workouts} workouts • {lvl.currentXp}/{lvl.nextLevelXp}
+                  {mySummary.workouts} {mySummary.workouts === 1 ? "workout" : "workouts"} • {lvl.currentXp}/{lvl.nextLevelXp}
                 </div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
                   <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, xpPct)}%` : "0%" }} />

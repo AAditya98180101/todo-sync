@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -27,30 +27,50 @@ export default class ErrorBoundary extends React.Component {
       return this.props.children;
     }
 
-    const { isLight = false, name = "This section" } = this.props;
+    const { isLight = false, name = "This section", reloadLabel = "Try Again", onGoHome } = this.props;
     return (
       <div className="flex-1 flex items-center justify-center p-6">
         <div
-          className={`max-w-sm w-full rounded-3xl border p-6 text-center space-y-3 shadow-xl ${
+          className={`max-w-sm w-full rounded-3xl border p-6 text-center space-y-4 shadow-2xl backdrop-blur-xl ${
             isLight
-              ? "bg-white border-slate-200 text-slate-900"
+              ? "bg-white/95 border-slate-200 text-slate-900"
               : "bg-slate-900/90 border-white/15 text-white"
           }`}
         >
           <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-black">{name} couldn&apos;t load</h3>
-          <p className="text-xs opacity-70 break-words">
-            {this.state.errorMessage || "Something went wrong while rendering this view."}
-          </p>
-          <button
-            type="button"
-            onClick={this.handleRetry}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Try Again
-          </button>
+          <div className="space-y-1">
+            <h3 className="text-base font-black">{name} couldn&apos;t load</h3>
+            <p className="text-xs opacity-70 break-words">
+              {this.state.errorMessage || "Something went wrong while rendering this view."}
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={this.handleRetry}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> {reloadLabel}
+            </button>
+            {typeof onGoHome === "function" && (
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, errorMessage: "" });
+                  onGoHome();
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-extrabold transition ${
+                  isLight
+                    ? "bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800"
+                    : "bg-white/10 hover:bg-white/20 border-white/15 text-white"
+                }`}
+              >
+                <Home className="w-3.5 h-3.5" /> Go Home
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );

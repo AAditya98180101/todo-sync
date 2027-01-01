@@ -21,6 +21,7 @@ import {
   PartyPopper,
   Palette,
   Info,
+  Tag,
 } from "lucide-react";
 import {
   getTodayKey,
@@ -564,39 +565,39 @@ export default function CalendarMode({
     }
   }
 
-  const getFestivalsFor = (key) => visibleFestivals.filter((f) => f.date === key);
-  const getEventsFor = (key) => events.filter((e) => e.date === key);
+  const getFestivalsFor = (key) => (visibleFestivals || []).filter((f) => f?.date === key);
+  const getEventsFor = (key) => (events || []).filter((e) => e?.date === key);
   const getTasksFor = (key) =>
     (tasks || []).filter((t) => {
-      const due = t.dueDate || t.due || "";
+      const due = t?.dueDate || t?.due || "";
       return typeof due === "string" && due.slice(0, 10) === key;
     });
 
   const selectedFestivals = getFestivalsFor(selectedDate);
   const selectedEvents = getEventsFor(selectedDate);
   const selectedTasks = getTasksFor(selectedDate);
-  const selectedHadWorkout = workoutDates.includes(selectedDate);
+  const selectedHadWorkout = (workoutDates || []).includes(selectedDate);
   const selectedBs = adKeyToBs(selectedDate);
 
   const upcomingItems = [
-    ...visibleFestivals
-      .filter((f) => f.date >= todayKey)
+    ...(visibleFestivals || [])
+      .filter((f) => f?.date && f.date >= todayKey)
       .map((f) => ({
         id: `fest-${f.date}-${f.name}`,
         date: f.date,
-        title: `${f.emoji} ${f.name}`,
+        title: `${f.emoji || "🎉"} ${f.name || "Festival"}`,
         badge: f.country === "IN" ? "🇮🇳 India" : f.country === "NP" ? "🇳🇵 Nepal" : "🇮🇳🇳🇵 Both",
       })),
-    ...events
-      .filter((e) => e.date >= todayKey)
+    ...(events || [])
+      .filter((e) => e?.date && e.date >= todayKey)
       .map((e) => ({
         id: `ev-${e.id}`,
         date: e.date,
-        title: e.title,
+        title: e.title || "Event",
         badge: EVENT_COLORS.find((c) => c.id === e.color)?.label || "Event",
       })),
   ]
-    .sort((a, b) => a.date.localeCompare(b.date))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
     .slice(0, 6);
 
   const cardBg = isLight
@@ -1104,23 +1105,43 @@ export default function CalendarMode({
                   className={`w-full px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl border text-xs md:text-sm outline-none ${inputCls}`}
                 />
                 <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="time"
-                    value={evTime}
-                    onChange={(e) => setEvTime(e.target.value)}
-                    className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
-                  />
-                  <select
-                    value={evColor}
-                    onChange={(e) => setEvColor(e.target.value)}
-                    className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
-                  >
-                    {EVENT_COLORS.map((c) => (
-                      <option key={c.id} value={c.id} className="text-slate-900">
-                        Tag: {c.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="min-w-0 space-y-1">
+                    <label
+                      htmlFor="cal-ev-time"
+                      className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${subText}`}
+                    >
+                      <Clock className="w-3 h-3 text-cyan-500" /> Time
+                    </label>
+                    <input
+                      id="cal-ev-time"
+                      type="time"
+                      value={evTime}
+                      onChange={(e) => setEvTime(e.target.value)}
+                      aria-label="Event time"
+                      className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <label
+                      htmlFor="cal-ev-tag"
+                      className={`text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 ${subText}`}
+                    >
+                      <Tag className="w-3 h-3 text-violet-400" /> Tag
+                    </label>
+                    <select
+                      id="cal-ev-tag"
+                      value={evColor}
+                      onChange={(e) => setEvColor(e.target.value)}
+                      aria-label="Event tag"
+                      className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
+                    >
+                      {EVENT_COLORS.map((c) => (
+                        <option key={c.id} value={c.id} className="text-slate-900">
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
                 <input
                   value={evNote}
