@@ -1607,7 +1607,7 @@ export default function App() {
         <>
           {/* LEFT SIDEBAR */}
           <aside className={`flex w-64 shrink-0 border-r flex-col justify-between p-3.5 z-20 ${glassSidebar}`}>
-            <div className="space-y-3 overflow-y-auto pr-0.5">
+            <div className="flex-1 min-h-0 space-y-3 overflow-y-auto pb-4 pr-0.5">
               {/* Brand Mark */}
               <div className="flex items-center gap-2.5 px-1.5 pt-0.5 pb-1">
                 <div className={`w-8 h-8 rounded-xl bg-gradient-to-br ${theme.btn} flex items-center justify-center shadow-lg text-white shrink-0`}>
@@ -1635,7 +1635,9 @@ export default function App() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-black truncate">{user?.displayName || "Guest User"}</div>
-                    <div className="text-[10px] leading-tight opacity-60 truncate">{user?.email || "Offline ready"}</div>
+                    <div className="text-[10px] leading-tight opacity-60 truncate" title={user?.email || "Offline ready"}>
+                      {user?.email || "Offline ready"}
+                    </div>
                   </div>
                 </button>
                 <button
@@ -1759,7 +1761,7 @@ export default function App() {
               )}
             </div>
 
-            <div className={`space-y-2 pt-2 border-t ${dividerCls}`}>
+            <div className={`shrink-0 space-y-2 pt-2 border-t ${dividerCls}`}>
               {!isGuest && (
                 <form onSubmit={handleJoinList} className="flex items-center gap-1.5">
                   <input
@@ -1892,7 +1894,7 @@ export default function App() {
                   <span>{notifPerm === "granted" ? "Alerts On" : "Enable Alerts"}</span>
                 </button>
 
-                {!isSpecialView && (filteredTasks.length > 0 || filterStatus !== "all") && (
+                {!isSpecialView && viewTasks.length > 0 && (
                   <div
                     className={`flex items-center p-1 rounded-xl border text-xs font-bold ${
                       isLight ? "bg-slate-200/80 border-slate-300" : "bg-black/20 border-white/10"
@@ -2317,7 +2319,7 @@ export default function App() {
                               ref={taskInputRef}
                               value={taskInput}
                               onChange={(e) => setTaskInput(e.target.value)}
-                              placeholder='Add a task — try "Physics revision tomorrow at 6 pm, important"'
+                              placeholder='Add a task — e.g. "Physics revision at 6 pm"'
                               className="flex-1 bg-transparent text-sm outline-none"
                             />
                             <button
@@ -2395,21 +2397,30 @@ export default function App() {
                   {/* RIGHT COLUMN (LAPTOP ONLY): DAY INSPECTOR & QUICK LAUNCHER */}
                   <aside className="hidden lg:flex w-80 shrink-0 flex-col gap-3.5 pb-5 overflow-y-auto">
                     <div className={`rounded-3xl border p-5 space-y-3 ${glassCard}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-65 flex items-center gap-1.5">
-                          <Laptop className="w-3.5 h-3.5 text-cyan-500" /> Laptop Overview
-                        </span>
-                        <span className={`text-xs font-black ${tasks.length ? "text-emerald-500" : "opacity-60"}`}>
-                          {tasks.length ? `${Math.round((completedCount / tasks.length) * 100)}% done` : "No tasks"}
-                        </span>
-                      </div>
+                      {(() => {
+                        const viewTotal = viewTasks.length;
+                        const viewCompleted = viewTasks.filter((t) => t.completed).length;
+                        const viewPct = viewTotal ? Math.round((viewCompleted / viewTotal) * 100) : 0;
+                        return (
+                          <>
+                            <div className="flex items-center justify-between">
+                              <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-65 flex items-center gap-1.5">
+                                <Laptop className="w-3.5 h-3.5 text-cyan-500" /> Laptop Overview
+                              </span>
+                              <span className={`text-xs font-black ${viewTotal ? "text-emerald-500" : "opacity-60"}`}>
+                                {viewTotal ? `${viewPct}% done` : "No tasks"}
+                              </span>
+                            </div>
 
-                      <div className={`w-full h-2 rounded-full overflow-hidden ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
-                        <div
-                          className={`h-full rounded-full bg-gradient-to-r ${theme.btn} transition-all duration-500`}
-                          style={{ width: `${tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0}%` }}
-                        />
-                      </div>
+                            <div className={`w-full h-2 rounded-full overflow-hidden ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
+                              <div
+                                className={`h-full rounded-full bg-gradient-to-r ${theme.btn} transition-all duration-500`}
+                                style={{ width: `${viewPct}%` }}
+                              />
+                            </div>
+                          </>
+                        );
+                      })()}
 
                       <div className="grid grid-cols-3 gap-2 text-center pt-1">
                         <div className={`rounded-2xl border py-2 ${isLight ? "bg-slate-50 border-slate-200" : "bg-white/5 border-white/10"}`}>
