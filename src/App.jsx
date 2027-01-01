@@ -1696,19 +1696,21 @@ export default function App() {
                             }`}
                           >
                             <span className="flex items-center gap-2.5 truncate">
-                              {active && (
-                                <span className={`w-1 h-5 rounded-full bg-gradient-to-b ${theme.btn} absolute left-1 shadow-[0_0_8px_rgba(34,211,238,0.7)]`} />
-                              )}
                               <span
-                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition ${
+                                className={`w-1 rounded-full bg-gradient-to-b ${theme.btn} absolute left-1 shadow-[0_0_10px_rgba(34,211,238,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                  active ? "h-5 opacity-100 scale-y-100" : "h-0 opacity-0 scale-y-50"
+                                }`}
+                              />
+                              <span
+                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 ${
                                   active
                                     ? isLight
-                                      ? "bg-white shadow-sm"
-                                      : "bg-white/10"
-                                    : "bg-transparent group-hover:bg-white/5"
+                                      ? "bg-white shadow-sm scale-105"
+                                      : "bg-white/10 scale-105"
+                                    : "bg-transparent group-hover:bg-white/5 group-hover:scale-105"
                                 }`}
                               >
-                                <Icon className={`w-3.5 h-3.5 ${item.color}`} />
+                                <Icon className={`w-3.5 h-3.5 ${item.color} ${active ? "animate-nav-bounce" : ""}`} />
                               </span>
                               <span className="truncate">{item.label}</span>
                             </span>
@@ -2259,24 +2261,30 @@ export default function App() {
                           return (
                             <div
                               key={task.id}
-                              className={`rounded-2xl border px-4 ${isCompact ? "py-2.5" : "py-3.5"} flex items-center gap-3.5 transition hover:translate-x-0.5 ${glassCard}`}
+                              className={`rounded-2xl border px-4 ${isCompact ? "py-2.5" : "py-3.5"} flex items-center gap-3.5 card-interactive animate-card-in ${glassCard}`}
                             >
                               <button
                                 onClick={() => toggleTaskField(task, "completed")}
-                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                                  task.completed ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-400 hover:border-emerald-400"
+                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 active:scale-90 ${
+                                  task.completed
+                                    ? "bg-emerald-500 border-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.45)]"
+                                    : "border-slate-400 hover:border-emerald-400"
                                 }`}
                                 aria-label="Toggle completed"
                               >
-                                {task.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                                {task.completed && (
+                                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                                    <path d="M5 12.5l4.5 4.5L19 7.5" className="animate-check-draw" />
+                                  </svg>
+                                )}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openEditTask(task)}
                                 className="flex-1 min-w-0 text-left"
                               >
-                                <div className={`text-sm font-semibold truncate ${task.completed ? "line-through opacity-50" : ""}`}>
-                                  {task.title}
+                                <div className={`text-sm font-semibold truncate transition-opacity duration-200 ${task.completed ? "opacity-50" : ""}`}>
+                                  <span className={`strike-wipe ${task.completed ? "is-done" : ""}`}>{task.title}</span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 text-[11px] opacity-80 mt-0.5">
                                   {task.myDay && <span className="text-sky-500 font-semibold">My Day</span>}
@@ -2298,10 +2306,13 @@ export default function App() {
                               <button onClick={() => openEditTask(task)} className={`p-1.5 rounded-lg opacity-60 hover:opacity-100 ${hoverItem}`} title="Edit task">
                                 <Edit3 className="w-4 h-4" />
                               </button>
-                              <button onClick={() => toggleTaskField(task, "important")} className={`p-1.5 rounded-lg ${hoverItem}`} title="Toggle important">
-                                <Star className={`w-4 h-4 ${task.important ? "fill-amber-400 text-amber-400" : "opacity-45 hover:opacity-100"}`} />
+                              <button onClick={() => toggleTaskField(task, "important")} className={`p-1.5 rounded-lg active:scale-90 transition-transform ${hoverItem}`} title="Toggle important">
+                                <Star
+                                  key={task.important ? "imp-on" : "imp-off"}
+                                  className={`w-4 h-4 transition-colors ${task.important ? "fill-amber-400 text-amber-400 animate-star-pop" : "opacity-45 hover:opacity-100"}`}
+                                />
                               </button>
-                              <button onClick={() => deleteTask(task)} className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75 hover:opacity-100" title="Delete task">
+                              <button onClick={() => deleteTask(task)} className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75 hover:opacity-100 active:scale-90 transition-transform" title="Delete task">
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
@@ -2615,10 +2626,10 @@ export default function App() {
 
       {/* THEME STUDIO DRAWER */}
       {showThemeMenu && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs" onClick={() => setShowThemeMenu(false)}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs animate-modal-backdrop" onClick={() => setShowThemeMenu(false)}>
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-md h-full border-l p-5 overflow-y-auto shadow-2xl flex flex-col gap-5 animate-page-in ${
+            className={`w-full max-w-md h-full border-l p-5 overflow-y-auto shadow-2xl flex flex-col gap-5 animate-drawer-right ${
               isLight ? "bg-white/95 border-slate-200 text-slate-900" : "bg-slate-950/95 border-white/15 text-white"
             } backdrop-blur-2xl`}
           >
@@ -2789,12 +2800,12 @@ export default function App() {
       {/* COMMAND PALETTE */}
       {showCmdPalette && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-start justify-center pt-20 px-4 animate-modal-backdrop"
           onClick={() => setShowCmdPalette(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden animate-page-in ${
+            className={`w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden animate-modal-spring ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-900/95 border-white/15 text-white"
             } backdrop-blur-2xl`}
           >
@@ -3168,7 +3179,7 @@ export default function App() {
 
       {/* TOAST WITH UNDO */}
       {toast && (
-        <div className="fixed bottom-24 sm:bottom-auto sm:top-5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-2xl bg-slate-950/95 text-white border border-white/15 shadow-2xl flex items-center gap-2.5 text-xs font-bold backdrop-blur-xl animate-page-in">
+        <div className="fixed bottom-24 sm:bottom-auto sm:top-5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-2xl bg-slate-950/95 text-white border border-white/15 shadow-2xl flex items-center gap-2.5 text-xs font-bold backdrop-blur-xl animate-toast-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="leading-snug">{toast.msg}</span>
           {toast.undoFn && (

@@ -70,16 +70,186 @@ button:active:not(:disabled) {
     0 12px 32px -12px rgba(0, 0, 0, 0.45);
 }
 
-/* Smooth page & card entrance animations */
+/* Smooth page, card, modal, drawer & toast entrance animations */
 @keyframes pageFadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    transform: translate3d(0, 12px, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawerSlideRight {
+  from {
+    opacity: 0.6;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.65;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 18px, 0) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-50%, -2px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes cardStaggerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes navIconBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.84); }
+  70% { transform: scale(1.16) translateY(-2px); }
+  100% { transform: scale(1.08) translateY(-1px); }
+}
+
+@keyframes checkStrokeDraw {
+  from {
+    stroke-dashoffset: 24;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes starPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.78) rotate(-12deg); }
+  68% { transform: scale(1.28) rotate(8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes habitPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.88); }
+  72% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes strikeWipe {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes taskExitCollapse {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.96);
+  }
+}
+
+@keyframes focusPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes waterWaveDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes calendarSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes calendarSlideInRight {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dateSelectSpring {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
 }
 
 @keyframes auroraDrift {
@@ -103,8 +273,104 @@ button:active:not(:disabled) {
   }
 }
 
+@keyframes breathRingOrbit {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+    opacity: 0.85;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.45;
+  }
+}
+
+@keyframes breathParticleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scale(1.2);
+    opacity: 0.85;
+  }
+}
+
 .animate-page-in {
   animation: pageFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 0.22s ease-out both;
+}
+
+.animate-modal-spring {
+  animation: modalSpringIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-right {
+  animation: drawerSlideRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-in {
+  animation: cardStaggerIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-nav-bounce {
+  animation: navIconBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: checkStrokeDraw 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-star-pop {
+  animation: starPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-habit-pop {
+  animation: habitPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-pop {
+  animation: badgePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-task-exit {
+  animation: taskExitCollapse 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-focus-pulse {
+  animation: focusPulse 2.8s ease-in-out infinite;
+}
+
+.animate-water-wave {
+  animation: waterWaveDrift 3.6s linear infinite;
+}
+
+.animate-cal-next {
+  animation: calendarSlideInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cal-prev {
+  animation: calendarSlideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-date-spring {
+  animation: dateSelectSpring 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-aurora {
@@ -114,6 +380,50 @@ button:active:not(:disabled) {
 .animate-shimmer {
   background-size: 200% auto;
   animation: subtleShimmer 4s linear infinite;
+}
+
+/* Smooth hover elevation on desktop cards */
+.card-interactive {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.22s ease,
+              background-color 0.22s ease;
+}
+
+@media (hover: hover) {
+  .card-interactive:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+.card-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Clean strikethrough wipe for completed tasks */
+.strike-wipe {
+  position: relative;
+  display: inline-block;
+}
+
+.strike-wipe::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 1.6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.strike-wipe.is-done::after {
+  transform: scaleX(1);
 }
 
 /* Clean focus rings for keyboard accessibility */
@@ -143,90 +453,303 @@ button:focus-visible {
   scrollbar-width: none;
 }
 
-/* Articulated human athlete exercise animations (single global definition) */
+/* =====================================================================
+   BIOMECHANICAL ARTICULATED EXERCISE RIG ANIMATIONS
+   Tempo: controlled eccentric lowering -> brief isometric pause -> smooth concentric return
+   ===================================================================== */
+
 @keyframes exAuraPulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.95); }
-  50% { opacity: 0.85; transform: scale(1.06); }
+  0%, 100% { opacity: 0.28; transform: scale(0.94); }
+  50% { opacity: 0.72; transform: scale(1.06); }
+}
+
+@keyframes exMuscleGlow {
+  0%, 100% { opacity: 0.16; }
+  42%, 58% { opacity: 0.92; }
 }
 
 @keyframes humanFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3.5px, 0); }
 }
 
-@keyframes humanJackBody {
-  0%, 100% { transform: translateY(0px) scaleY(1); }
-  50% { transform: translateY(-6px) scaleY(1.02); }
+/* --- SQUAT (controlled 2.4s tempo: 42% eccentric, 16% isometric bottom, 42% concentric) --- */
+@keyframes rigSquatHip {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: translate3d(-4px, 19px, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
-@keyframes humanJackArmL {
-  0%, 100% { transform: rotate(20deg); }
-  50% { transform: rotate(138deg); }
+@keyframes rigSquatTorso {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(19deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
-@keyframes humanJackArmR {
-  0%, 100% { transform: rotate(-20deg); }
-  50% { transform: rotate(-138deg); }
+@keyframes rigSquatThigh {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(-56deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
-@keyframes humanJackLegL {
+@keyframes rigSquatShin {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(56deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigSquatArm {
+  0%, 100% {
+    transform: rotate(14deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(-72deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigSquatForearm {
+  0%, 100% {
+    transform: rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(-18deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigSquatShadow {
+  0%, 100% {
+    transform: scaleX(0.92) scaleY(0.95);
+    opacity: 0.42;
+  }
+  42%, 58% {
+    transform: scaleX(1.22) scaleY(1.12);
+    opacity: 0.78;
+  }
+}
+
+/* --- PUSH-UP (controlled 2.2s tempo: shoulders lower, elbows flex & flare naturally) --- */
+@keyframes rigPushBody {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.25, 1);
+  }
+  42%, 58% {
+    transform: rotate(14.5deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigPushUpperArm {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.25, 1);
+  }
+  42%, 58% {
+    transform: rotate(-44deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigPushForearm {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.25, 1);
+  }
+  42%, 58% {
+    transform: rotate(44deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigPushShadow {
+  0%, 100% {
+    transform: scaleX(0.94);
+    opacity: 0.42;
+  }
+  42%, 58% {
+    transform: scaleX(1.14);
+    opacity: 0.8;
+  }
+}
+
+/* --- LUNGE (controlled 2.3s split squat tempo) --- */
+@keyframes rigLungeHip {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    animation-timing-function: cubic-bezier(0.34, 0, 0.25, 1);
+  }
+  42%, 58% {
+    transform: translate3d(0, 14px, 0);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigLungeFrontThigh {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(-28deg); }
+}
+@keyframes rigLungeFrontShin {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(28deg); }
+}
+@keyframes rigLungeBackThigh {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(22deg); }
+}
+@keyframes rigLungeBackShin {
+  0%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(36deg); }
+}
+@keyframes rigLungeShadow {
+  0%, 100% { transform: scaleX(0.94); opacity: 0.44; }
+  42%, 58% { transform: scaleX(1.18); opacity: 0.78; }
+}
+
+/* --- JUMPING JACKS (crisp athletic rhythm) --- */
+@keyframes rigJackBody {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  20% { transform: translate3d(0, 2px, 0) scaleY(0.97); }
+  50% { transform: translate3d(0, -8px, 0) scaleY(1.02); }
+  80% { transform: translate3d(0, 1px, 0) scaleY(0.985); }
+}
+@keyframes rigJackArmL {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(148deg); }
+}
+@keyframes rigJackArmR {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(-148deg); }
+}
+@keyframes rigJackLegL {
   0%, 100% { transform: rotate(2deg); }
-  50% { transform: rotate(19deg); }
+  50% { transform: rotate(22deg); }
 }
-@keyframes humanJackLegR {
+@keyframes rigJackLegR {
   0%, 100% { transform: rotate(-2deg); }
-  50% { transform: rotate(-19deg); }
+  50% { transform: rotate(-22deg); }
+}
+@keyframes rigJackShadow {
+  0%, 100% { transform: scaleX(0.92); opacity: 0.56; }
+  50% { transform: scaleX(1.18); opacity: 0.28; }
 }
 
-@keyframes humanPushBody {
+/* --- BURPEES (explosive squat-thrust-jump cycle) --- */
+@keyframes rigBurpeeBody {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+  18% { transform: translate3d(0, 18px, 0) scaleY(0.82); }
+  42%, 56% { transform: translate3d(0, 26px, 0) rotate(12deg) scaleY(0.72); }
+  78% { transform: translate3d(0, -14px, 0) scaleY(1.04); }
+}
+@keyframes rigBurpeeArms {
+  0%, 100% { transform: rotate(14deg); }
+  18% { transform: rotate(-10deg); }
+  42%, 56% { transform: rotate(-68deg); }
+  78% { transform: rotate(-152deg); }
+}
+@keyframes rigBurpeeShadow {
+  0%, 100% { transform: scaleX(0.92); opacity: 0.5; }
+  42%, 56% { transform: scaleX(1.28); opacity: 0.78; }
+  78% { transform: scaleX(0.68); opacity: 0.24; }
+}
+
+/* --- MOUNTAIN CLIMBERS (alternating hip/knee drive) --- */
+@keyframes rigClimbHipL {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(10deg) translateY(3px); }
+  50% { transform: rotate(-56deg); }
 }
-@keyframes humanPushArm {
-  0%, 100% { transform: rotate(0deg) scaleY(1); }
-  50% { transform: rotate(-8deg) scaleY(0.84); }
+@keyframes rigClimbKneeL {
+  0%, 100% { transform: rotate(6deg); }
+  50% { transform: rotate(68deg); }
+}
+@keyframes rigClimbHipR {
+  0%, 100% { transform: rotate(-56deg); }
+  50% { transform: rotate(0deg); }
+}
+@keyframes rigClimbKneeR {
+  0%, 100% { transform: rotate(68deg); }
+  50% { transform: rotate(6deg); }
 }
 
-@keyframes humanSquatHip {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(15px); }
+/* --- PLANK (subtle breathing bracing tension) --- */
+@keyframes rigPlankBreath {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -1.8px, 0); }
 }
-@keyframes humanSquatArms {
-  0%, 100% { transform: rotate(25deg); }
-  50% { transform: rotate(-55deg); }
+@keyframes rigPlankShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.62; }
+  50% { transform: scaleX(0.97); opacity: 0.52; }
 }
-@keyframes humanSquatThigh {
+
+/* --- CRUNCHES (controlled thoracic curl + brief squeeze) --- */
+@keyframes rigCrunchTorso {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(29deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigCrunchArm {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-58deg); }
+  42%, 58% { transform: rotate(10deg); }
 }
 
-@keyframes humanLungeDip {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(10px); }
+/* --- BACK / SUPERMAN (spinal extension + squeeze hold) --- */
+@keyframes rigSupermanTorso {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.34, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(-13deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes rigSupermanLegs {
+  0%, 100% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.34, 0, 0.24, 1);
+  }
+  42%, 58% {
+    transform: rotate(13deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
-@keyframes humanClimbKneeL {
-  0%, 100% { transform: translateX(0px) rotate(0deg); }
-  50% { transform: translateX(18px) rotate(-28deg); }
-}
-@keyframes humanClimbKneeR {
-  0%, 100% { transform: translateX(18px) rotate(-28deg); }
-  50% { transform: translateX(0px) rotate(0deg); }
-}
-
-@keyframes humanCrunchTorso {
+/* --- STRETCH / YOGA (slow serene breathing reach) --- */
+@keyframes rigStretchTorso {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(26deg); }
+  50% { transform: rotate(14deg); }
+}
+@keyframes rigStretchArm {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(14deg); }
 }
 
-@keyframes humanSupermanArc {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-12deg) translateY(-3px); }
-}
-
-@keyframes humanPlankBreath {
-  0%, 100% { transform: translateY(0px) scaleY(1); }
-  50% { transform: translateY(-1.5px) scaleY(1.03); }
-}
-
-@keyframes humanStretchReach {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(8deg) translateY(-2px); }
+/* Accessibility: honor user motion preferences everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

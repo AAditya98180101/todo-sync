@@ -232,11 +232,11 @@ export default function BmiModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-modal-backdrop"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`ex-sheet-up w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl ${
+        className={`ex-sheet-up animate-modal-spring w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl ${
           isLight
             ? "bg-white border-slate-200 text-slate-900"
             : "bg-slate-950/95 border-white/15 text-white"

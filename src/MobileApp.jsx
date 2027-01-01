@@ -893,24 +893,30 @@ export default function MobileApp({
                   return (
                     <div
                       key={task.id}
-                      className={`rounded-2xl border px-3 py-2.5 flex items-center gap-2.5 ${glassCard}`}
+                      className={`rounded-2xl border px-3 py-2.5 flex items-center gap-2.5 card-interactive animate-card-in ${glassCard}`}
                     >
                       <button
                         onClick={() => toggleTaskField(task, "completed")}
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
-                          task.completed ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-400"
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 active:scale-90 ${
+                          task.completed
+                            ? "bg-emerald-500 border-emerald-500 text-white shadow-[0_0_10px_rgba(16,185,129,0.45)]"
+                            : "border-slate-400"
                         }`}
                         aria-label="Toggle completed"
                       >
-                        {task.completed && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        {task.completed && (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" className="animate-check-draw" />
+                          </svg>
+                        )}
                       </button>
                       <button
                         type="button"
                         onClick={() => onEditTask(task)}
                         className="flex-1 min-w-0 text-left"
                       >
-                        <div className={`text-sm font-semibold truncate ${task.completed ? "line-through opacity-50" : ""}`}>
-                          {task.title}
+                        <div className={`text-sm font-semibold truncate transition-opacity duration-200 ${task.completed ? "opacity-50" : ""}`}>
+                          <span className={`strike-wipe ${task.completed ? "is-done" : ""}`}>{task.title}</span>
                         </div>
                         {(task.myDay || overdue || task.dueDate || task.alarmAt || repText) && (
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] opacity-80 mt-0.5">
@@ -930,10 +936,17 @@ export default function MobileApp({
                           </div>
                         )}
                       </button>
-                      <button onClick={() => toggleTaskField(task, "important")} className="p-1.5 shrink-0" aria-label="Toggle important">
-                        <Star className={`w-4 h-4 ${task.important ? "fill-amber-400 text-amber-400" : "opacity-45"}`} />
+                      <button
+                        onClick={() => toggleTaskField(task, "important")}
+                        className="p-1.5 shrink-0 transition-transform active:scale-90"
+                        aria-label="Toggle important"
+                      >
+                        <Star
+                          key={task.important ? "imp-on" : "imp-off"}
+                          className={`w-4 h-4 transition-colors ${task.important ? "fill-amber-400 text-amber-400 animate-star-pop" : "opacity-45"}`}
+                        />
                       </button>
-                      <button onClick={() => deleteTask(task)} className="p-1.5 text-rose-500 opacity-75 shrink-0" aria-label="Delete task">
+                      <button onClick={() => deleteTask(task)} className="p-1.5 text-rose-500 opacity-75 shrink-0 active:scale-90 transition-transform" aria-label="Delete task">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -978,13 +991,13 @@ export default function MobileApp({
                 setShowSearch(false);
                 setActiveView(tab.target || tab.id);
               }}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-extrabold transition ${
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[10px] font-extrabold transition-all duration-200 active:scale-90 ${
                 active
                   ? `${theme.accent} ${isLight ? "bg-slate-900/10" : "bg-white/10"} scale-105`
-                  : "opacity-60"
+                  : "opacity-60 hover:opacity-85"
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className={`w-4 h-4 transition-transform duration-200 ${active ? "animate-nav-bounce" : ""}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -993,11 +1006,11 @@ export default function MobileApp({
 
       {/* ADD TASK SHEET */}
       {showAddSheet && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end" onClick={() => setShowAddSheet(false)}>
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end animate-modal-backdrop" onClick={() => setShowAddSheet(false)}>
           <form
             onSubmit={onSubmitMobileTask}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-h-[90dvh] overflow-y-auto safe-bottom rounded-t-3xl border-t p-4 pb-6 space-y-3.5 shadow-2xl animate-page-in ${
+            className={`w-full max-h-[90dvh] overflow-y-auto safe-bottom rounded-t-3xl border-t p-4 pb-6 space-y-3.5 shadow-2xl animate-sheet-up ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
             }`}
           >

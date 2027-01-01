@@ -50,12 +50,12 @@ export default function BreathworkModal({ open, onClose, isLight = false }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 animate-modal-backdrop"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl space-y-5 ${
+        className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl space-y-5 animate-modal-spring ${
           isLight
             ? "bg-white border-slate-200 text-slate-900"
             : "bg-slate-950/95 border-white/15 text-white"
@@ -83,22 +83,63 @@ export default function BreathworkModal({ open, onClose, isLight = false }) {
           </button>
         </div>
 
-        {/* Animated Breathing Orb */}
+        {/* Animated Breathing Orb with Organic Halo, Orbiting Ring & Particles */}
         <div className="flex flex-col items-center justify-center py-4 overflow-hidden">
-          <div className="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+          <div className="relative w-52 h-52 sm:w-56 sm:h-56 flex items-center justify-center">
+            {/* Outer ambient drifting halo */}
             <div
-              className={`absolute inset-2 rounded-full bg-gradient-to-br ${phase.color} opacity-20 blur-xl transition-transform duration-1000 ease-in-out`}
+              className={`absolute inset-0 rounded-full bg-gradient-to-br ${phase.color} opacity-15 blur-2xl transition-transform duration-1000 ease-in-out`}
+              style={{ transform: `scale(${running ? safeScale * 1.08 : 0.88})` }}
+            />
+            {/* Secondary pulsing ring */}
+            <div
+              className={`absolute inset-3 rounded-full border border-cyan-400/25 transition-transform duration-1000 ease-in-out`}
+              style={{
+                transform: `scale(${running ? safeScale * 1.04 : 0.9})`,
+                animation: running ? "breathRingOrbit 12s linear infinite" : undefined,
+              }}
+            >
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.9)]" />
+            </div>
+            {/* Drifting ambient particles */}
+            {[
+              "top-4 left-8",
+              "top-10 right-6",
+              "bottom-8 left-6",
+              "bottom-4 right-10",
+            ].map((pos, idx) => (
+              <span
+                key={pos}
+                className={`absolute ${pos} w-1.5 h-1.5 rounded-full bg-cyan-300/70 pointer-events-none`}
+                style={
+                  running
+                    ? {
+                        animation: `breathParticleFloat ${3.2 + idx * 0.5}s ease-in-out ${idx * 0.4}s infinite`,
+                      }
+                    : { opacity: 0.25 }
+                }
+              />
+            ))}
+            {/* Inner glow aura */}
+            <div
+              className={`absolute inset-6 rounded-full bg-gradient-to-br ${phase.color} opacity-25 blur-xl transition-transform duration-1000 ease-in-out`}
               style={{ transform: `scale(${running ? safeScale : 0.92})` }}
             />
+            {/* Main breathing core orb */}
             <div
-              className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br ${phase.color} shadow-2xl flex flex-col items-center justify-center text-white transition-transform duration-1000 ease-in-out`}
+              className={`w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br ${phase.color} shadow-2xl ring-4 ring-white/15 flex flex-col items-center justify-center text-white transition-transform duration-1000 ease-in-out relative z-10`}
               style={{ transform: `scale(${running ? safeScale : 0.92})` }}
             >
-              <span className="text-xs font-extrabold uppercase tracking-widest opacity-90">{phase.label}</span>
+              <span
+                key={phase.label}
+                className="text-xs font-extrabold uppercase tracking-widest opacity-95 animate-badge-pop"
+              >
+                {phase.label}
+              </span>
               <span className="text-4xl font-black tabular-nums leading-none mt-1">{secLeft}s</span>
             </div>
           </div>
-          <p className={`text-xs font-semibold text-center mt-4 ${isLight ? "text-slate-600" : "text-slate-300"}`}>
+          <p className={`text-xs font-semibold text-center mt-4 transition-opacity duration-300 ${isLight ? "text-slate-600" : "text-slate-300"}`}>
             {running ? phase.hint : "Press Start to begin a calm 4-second breathing cycle"}
           </p>
         </div>

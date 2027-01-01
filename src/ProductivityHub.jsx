@@ -406,7 +406,14 @@ export function FocusMode({
           </span>
 
           <div className="relative w-40 h-40 md:w-44 md:h-44 flex items-center justify-center my-0.5 md:my-1">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            {running && (
+              <div
+                className={`absolute inset-1 rounded-full blur-xl pointer-events-none animate-focus-pulse ${
+                  mode === "work" ? "bg-cyan-500/25" : "bg-amber-500/25"
+                }`}
+              />
+            )}
+            <svg className="w-full h-full -rotate-90 relative z-10" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" stroke="currentColor" strokeOpacity="0.12" strokeWidth="6" fill="none" />
               <circle
                 cx="50"
@@ -418,14 +425,23 @@ export function FocusMode({
                 fill="none"
                 strokeDasharray="283"
                 strokeDashoffset={dashOffset}
-                className="transition-all duration-700"
+                className="transition-[stroke-dashoffset] duration-700 ease-out"
+                style={{
+                  filter: running
+                    ? mode === "work"
+                      ? "drop-shadow(0 0 6px rgba(34,211,238,0.65))"
+                      : "drop-shadow(0 0 6px rgba(245,158,11,0.65))"
+                    : undefined,
+                }}
               />
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-4xl md:text-[42px] font-black tabular-nums tracking-tight">
+            <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
+              <div className="text-4xl md:text-[42px] font-black tabular-nums tracking-tight transition-transform duration-300">
                 {minsStr}:{secsStr}
               </div>
-              <div className={`text-[11px] md:text-xs mt-1 ${subText}`}>{running ? "Stay focused..." : "Paused"}</div>
+              <div className={`text-[11px] md:text-xs mt-1 font-semibold ${subText}`}>
+                {running ? "Stay focused..." : "Paused"}
+              </div>
             </div>
           </div>
 
@@ -665,8 +681,19 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
               </button>
             </div>
           </div>
-          <div className="w-full h-2.5 md:h-3 rounded-full bg-black/25 overflow-hidden mt-3 md:mt-4">
-            <div className="h-full bg-white transition-all duration-300" style={{ width: `${waterPct}%` }} />
+          <div className="relative w-full h-3 md:h-3.5 rounded-full bg-black/25 overflow-hidden mt-3 md:mt-4">
+            <div
+              className="relative h-full bg-gradient-to-r from-cyan-100 via-white to-sky-100 rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden shadow-[0_0_12px_rgba(255,255,255,0.55)]"
+              style={{ width: `${waterPct}%` }}
+            >
+              <div
+                className="absolute inset-0 w-[200%] opacity-40 animate-water-wave pointer-events-none"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(14,165,233,0.45) 25%, rgba(255,255,255,0) 50%)",
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -678,7 +705,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
               return (
                 <div
                   key={h.id}
-                  className={`p-3 md:p-4 rounded-2xl border flex items-center justify-between gap-3 transition ${
+                  className={`p-3 md:p-4 rounded-2xl border flex items-center justify-between gap-3 card-interactive animate-card-in ${
                     done
                       ? isLight
                         ? "bg-emerald-50 border-emerald-400"
@@ -690,15 +717,20 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                 >
                   <button onClick={() => toggleHabitToday(h.id)} className="flex items-center gap-3 flex-1 min-w-0 text-left">
                     <div
-                      className={`w-6 h-6 md:w-7 md:h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                      key={done ? "done" : "todo"}
+                      className={`w-6 h-6 md:w-7 md:h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${
                         done
-                          ? "bg-emerald-500 border-emerald-500 text-white"
+                          ? "bg-emerald-500 border-emerald-500 text-white animate-habit-pop shadow-[0_0_10px_rgba(16,185,129,0.4)]"
                           : isLight
                           ? "border-slate-300"
                           : "border-white/30"
                       }`}
                     >
-                      {done && <Check className="w-3.5 h-3.5 md:w-4 md:h-4 stroke-[3]" />}
+                      {done && (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 md:w-4 md:h-4">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" className="animate-check-draw" />
+                        </svg>
+                      )}
                     </div>
                     <div className="min-w-0">
                       <div className="font-bold text-sm truncate">

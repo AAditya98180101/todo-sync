@@ -901,7 +901,7 @@ export default function CalendarMode({
                     style={{ animationDelay: `${Math.min(idx * 9, 260)}ms` }}
                     className={`cal-cell-pop h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-95 ${
                       isSelected
-                        ? `ring-2 ${theme.ring}`
+                        ? `ring-2 ${theme.ring} animate-date-spring`
                         : isToday
                         ? isLight
                           ? "border-cyan-600 bg-cyan-50 cal-today-pulse"
