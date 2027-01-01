@@ -207,6 +207,16 @@ export default function App() {
   const [activeView, setActiveView] = useState("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("active");
+  const mainScrollRef = useRef(null);
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+    document.querySelectorAll(".overflow-y-auto").forEach((el) => {
+      if (el.closest("main")) el.scrollTop = 0;
+    });
+  }, [activeView]);
 
   const [tasks, setTasks] = useState(() => {
     const cached = loadCachedAuthUser();
@@ -1378,12 +1388,16 @@ export default function App() {
     return false;
   };
 
-  const filteredTasks = tasks.filter((t) => {
+  const viewTasks = tasks.filter((t) => {
     if (searchQuery.trim()) return (t.title || "").toLowerCase().includes(searchQuery.toLowerCase());
     if (activeView === "myDay" && !t.myDay) return false;
     if (activeView === "important" && !t.important) return false;
     if (activeView === "planned" && !t.dueDate && !t.alarmAt) return false;
     if (currentCustomList && t.listId !== currentCustomList.id) return false;
+    return true;
+  });
+
+  const filteredTasks = viewTasks.filter((t) => {
     if (filterStatus === "active" && t.completed) return false;
     if (filterStatus === "completed" && !t.completed) return false;
     return true;
@@ -1764,18 +1778,36 @@ export default function App() {
                 </form>
               )}
               {showNewListInput ? (
-                <form onSubmit={handleCreateList} className="flex items-center gap-1.5">
+                <form onSubmit={handleCreateList} className="flex items-center gap-1">
                   <input
                     autoFocus
                     value={newListName}
                     onChange={(e) => setNewListName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") {
+                        setShowNewListInput(false);
+                        setNewListName("");
+                      }
+                    }}
                     placeholder="List name..."
                     className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border text-xs outline-none ${
                       isLight ? "bg-slate-100 border-slate-300" : "bg-white/10 border-white/15"
                     }`}
                   />
-                  <button type="submit" className="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">
+                  <button type="submit" className="px-2 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shrink-0">
                     Add
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewListInput(false);
+                      setNewListName("");
+                    }}
+                    aria-label="Cancel new list"
+                    title="Cancel"
+                    className={`p-1.5 rounded-xl border shrink-0 ${subtleBtn}`}
+                  >
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 </form>
               ) : (
@@ -2181,8 +2213,8 @@ export default function App() {
                         ? { grad: "from-cyan-500 via-sky-500 to-blue-600", tag: "Scheduled Timeline", sub: "Upcoming deadlines and reminders", icon: Calendar }
                         : { grad: "from-indigo-600 via-violet-600 to-purple-600", tag: "Master Task Hub", sub: "All active and completed items in one view", icon: Home };
                       const HeroIcon = heroCfg.icon;
-                      const doneHere = filteredTasks.filter((t) => t.completed).length;
-                      const pctHere = filteredTasks.length ? Math.round((doneHere / filteredTasks.length) * 100) : 0;
+                      const doneHere = viewTasks.filter((t) => t.completed).length;
+                      const pctHere = viewTasks.length ? Math.round((doneHere / viewTasks.length) * 100) : 0;
                       return (
                         <div className={`mb-4 rounded-3xl p-4 sm:p-5 bg-gradient-to-r ${heroCfg.grad} text-white shadow-xl relative overflow-hidden shrink-0`}>
                           <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/15 blur-2xl" />
@@ -2200,7 +2232,7 @@ export default function App() {
                             <div className="text-right shrink-0">
                               <div className="text-2xl font-black leading-none">{pctHere}%</div>
                               <div className="text-[10px] font-bold uppercase tracking-wider text-white/80 mt-0.5">
-                                {doneHere}/{filteredTasks.length} Done
+                                {doneHere}/{viewTasks.length} Done
                               </div>
                             </div>
                           </div>
@@ -2315,7 +2347,7 @@ export default function App() {
                             </label>
                             <label className="flex items-center gap-1.5" title="Alarm / Reminder Date & Time">
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-65">
-                                <Clock className="w-3.5 h-3.5 text-amber-400" /> Alarm
+                                <Clock className={`w-3.5 h-3.5 ${alarmInput ? "text-amber-400" : "opacity-65"}`} /> Alarm
                               </span>
                               <input
                                 type="datetime-local"
@@ -2323,7 +2355,13 @@ export default function App() {
                                 onChange={(e) => setAlarmInput(e.target.value)}
                                 aria-label="Alarm / Reminder"
                                 className={`px-2.5 py-1 rounded-lg border text-xs outline-none ${
-                                  isLight ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                                  alarmInput
+                                    ? isLight
+                                      ? "bg-amber-50 border-amber-300 text-amber-900"
+                                      : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+                                    : isLight
+                                    ? "bg-slate-100 border-slate-300"
+                                    : "bg-white/5 border-white/15"
                                 }`}
                               />
                             </label>
@@ -3119,7 +3157,7 @@ export default function App() {
 
       {/* TOAST WITH UNDO */}
       {toast && (
-        <div className="fixed bottom-24 sm:bottom-5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-2xl bg-slate-950/95 text-white border border-white/15 shadow-2xl flex items-center gap-2.5 text-xs font-bold backdrop-blur-xl animate-page-in">
+        <div className="fixed bottom-24 sm:bottom-auto sm:top-5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] sm:max-w-md px-4 py-2.5 rounded-2xl bg-slate-950/95 text-white border border-white/15 shadow-2xl flex items-center gap-2.5 text-xs font-bold backdrop-blur-xl animate-page-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="leading-snug">{toast.msg}</span>
           {toast.undoFn && (

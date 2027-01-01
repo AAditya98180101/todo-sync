@@ -1654,7 +1654,7 @@ export default function ExerciseMode({
             ))}
           </div>
 
-          <div className="sticky bottom-3 z-20">
+          <div className="pt-2">
             <button
               disabled={programLocked}
               onClick={() => !programLocked && startWorkout()}
@@ -1670,7 +1670,7 @@ export default function ExerciseMode({
                 </>
               ) : (
                 <>
-                  <Play className="w-5 h-5 fill-current" /> START WORKOUT ({queue.length} EXERCISES)
+                  <Play className="w-5 h-5 fill-current" /> START WORKOUT ({selectedProgram.exercises.length} {selectedProgram.exercises.length === 1 ? "EXERCISE" : "EXERCISES"} · {queue.length} {queue.length === 1 ? "SET" : "SETS"})
                 </>
               )}
             </button>

@@ -662,7 +662,7 @@ export default function AnimatedHome({
                     <Sparkles className="w-2.5 h-2.5 md:w-3 md:h-3 text-amber-300" />
                     {lvl.rank} • {streak}🔥 Streak
                   </div>
-                  <h2 className="text-lg md:text-3xl font-black tracking-tight leading-tight truncate">
+                  <h2 className="text-lg md:text-2xl xl:text-3xl font-black tracking-tight leading-tight">
                     {greeting}, {user?.displayName?.split(" ")[0] || "Champ"}!
                   </h2>
                   <p className="text-[11px] md:text-sm text-white/90">
@@ -694,7 +694,7 @@ export default function AnimatedHome({
                   onClick={() => onNavigate("exercise")}
                   className="px-2.5 py-2 md:px-4 md:py-2.5 rounded-xl md:rounded-2xl bg-white text-slate-900 text-[11px] md:text-xs font-black flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition whitespace-nowrap"
                 >
-                  <Dumbbell className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" /> Workouts ({masteredCount}/60)
+                  <Dumbbell className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" /> Skills ({masteredCount}/60)
                 </button>
                 <button
                   onClick={() => onNavigate("focus")}
@@ -741,7 +741,7 @@ export default function AnimatedHome({
                   {activeTasksCount} left · {completedTasksCount} done
                 </div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, tasksPct)}%` : "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-400 transition-all duration-1000" style={{ width: filled && tasksPct > 0 ? `${Math.max(6, tasksPct)}%` : "0%" }} />
                 </div>
               </div>
             </div>
@@ -774,10 +774,10 @@ export default function AnimatedHome({
                   </span>
                 </div>
                 <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>
-                  {mySummary.workouts} {mySummary.workouts === 1 ? "workout" : "workouts"} • {lvl.currentXp}/{lvl.nextLevelXp}
+                  {mySummary.workouts} {mySummary.workouts === 1 ? "workout" : "workouts"} • {lvl.currentXp}/{lvl.nextLevelXp} XP
                 </div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, xpPct)}%` : "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-1000" style={{ width: filled && xpPct > 0 ? `${Math.max(6, xpPct)}%` : "0%" }} />
                 </div>
               </div>
             </div>
@@ -811,7 +811,7 @@ export default function AnimatedHome({
                 </div>
                 <div className={`text-[11px] md:text-xs mt-1 truncate ${subText}`}>Goal {focusGoal}m • Pomodoro</div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, focusPct)}%` : "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-1000" style={{ width: filled && focusPct > 0 ? `${Math.max(6, focusPct)}%` : "0%" }} />
                 </div>
               </div>
             </div>
@@ -855,7 +855,7 @@ export default function AnimatedHome({
                   {mySummary.habitsDoneToday}/{mySummary.habitsTotal || 4} habits done
                 </div>
                 <div className={`home-shimmer relative w-full h-1.5 rounded-full overflow-hidden mt-2 md:mt-2.5 ${isLight ? "bg-slate-200" : "bg-white/10"}`}>
-                  <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-400 transition-all duration-1000" style={{ width: filled ? `${Math.max(6, waterPct)}%` : "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-sky-400 transition-all duration-1000" style={{ width: filled && waterPct > 0 ? `${Math.max(6, waterPct)}%` : "0%" }} />
                 </div>
               </div>
             </div>

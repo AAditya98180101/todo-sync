@@ -497,7 +497,7 @@ export default function MobileApp({
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 { id: "focus", label: "Focus Timer", sub: "Pomodoro + Audio", icon: Target, color: "text-cyan-500", bg: "bg-cyan-500/15" },
-                { id: "habits", label: "Habits & Water", sub: "Cloud-synced heatmap", icon: Droplets, color: "text-blue-500", bg: "bg-blue-500/15" },
+                { id: "habits", label: "Habits & Water", sub: isGuest ? "Offline heatmap (local)" : "Cloud-synced heatmap", icon: Droplets, color: "text-blue-500", bg: "bg-blue-500/15" },
                 { id: "notes", label: "Quick Notes", sub: "Editable sticky notes", icon: StickyNote, color: "text-amber-500", bg: "bg-amber-500/15" },
                 { id: "account", label: "Sounds & Settings", sub: "8 tones, Sync & Backup", icon: Volume2, color: "text-pink-500", bg: "bg-pink-500/15" },
               ].map((item) => {
@@ -775,8 +775,8 @@ export default function MobileApp({
           /* MOBILE TASKS & SHARED LISTS VIEW — COMPACT ABOVE THE FOLD */
           <>
             {!searchQuery && (
-              <div className="px-3.5 pb-1.5 shrink-0">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <div className="px-3.5 pb-1.5 shrink-0 relative">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pr-6">
                   {[
                     { id: "myDay", label: "My Day", icon: Sun, count: badgeCounts.myDay },
                     { id: "important", label: "Starred", icon: Star, count: badgeCounts.important },
@@ -840,6 +840,11 @@ export default function MobileApp({
                     <Plus className="w-3.5 h-3.5" /> List
                   </button>
                 </div>
+                <div
+                  className={`pointer-events-none absolute top-0 bottom-1.5 right-3.5 w-8 bg-gradient-to-l ${
+                    isLight ? "from-slate-50 to-transparent" : "from-slate-950/90 to-transparent"
+                  }`}
+                />
               </div>
             )}
 

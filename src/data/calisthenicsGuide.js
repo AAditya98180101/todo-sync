@@ -572,7 +572,7 @@ const RAW_CALI_SKILLS = [
 ];
 
 const TRACK_WARMUPS = {
-  push: "90s wrist circles + 10 scapular push-ups + 10 shoulder pass-throughs",
+  push: "60s wrist circles + 10 scapular push-ups + 10 shoulder pass-throughs",
   pull: "60s active dead hang + 10 scapular retractions + 15 band/towel pulls",
   legs: "60s ankle knee-to-wall rocks + 10 deep Cossack shifts + 10 glute bridges",
   core: "30s cat-cow spine wave + 10 slow hollow rocks + diaphragmatic breaths",

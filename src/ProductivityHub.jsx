@@ -704,7 +704,7 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
                       <div className="font-bold text-sm truncate">
                         {h.emoji} {h.name}
                       </div>
-                      <div className={`text-[11px] ${subText}`}>{h.dates.length} total days</div>
+                      <div className={`text-[11px] ${subText}`}>{h.dates.length} total {h.dates.length === 1 ? "day" : "days"}</div>
                     </div>
                   </button>
                   <button
