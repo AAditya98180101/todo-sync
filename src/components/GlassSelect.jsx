@@ -145,7 +145,7 @@ export default function GlassSelect({
   return (
     <div
       ref={rootRef}
-      className={`relative ${open ? "z-30" : "z-10"} ${
+      className={`relative ${open ? "z-40" : "z-10"} ${
         fullWidth ? "w-full" : "inline-block"
       } ${className}`}
     >
@@ -176,8 +176,8 @@ export default function GlassSelect({
         className={`absolute ${
           align === "right" ? "right-0" : "left-0"
         } ${
-          placement === "top" ? "bottom-full mb-1.5 origin-bottom" : "top-full mt-1.5 origin-top"
-        } z-50 min-w-full w-max max-w-[min(18rem,calc(100vw-2rem))] max-h-60 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 backdrop-blur-xl transition-all duration-150 ease-out ${menuSurfaceCls} ${
+          placement === "top" ? "bottom-full mb-2 origin-bottom" : "top-full mt-2 origin-top"
+        } z-40 min-w-full w-max max-w-[min(18rem,calc(100vw-2rem))] max-h-60 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 backdrop-blur-xl transition-all duration-150 ease-out ${menuSurfaceCls} ${
           open
             ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
             : placement === "top"

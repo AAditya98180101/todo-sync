@@ -110,6 +110,7 @@ import {
 } from "./utils/backNavigation";
 import AuthExperience from "./components/AuthExperience";
 import GlassSelect from "./components/GlassSelect";
+import GlassDatePicker from "./components/GlassDatePicker";
 import AppSidebar from "./components/AppSidebar";
 import AppModals from "./components/AppModals";
 import { THEMES, getPatternStyle } from "./data/themes";
@@ -2277,7 +2278,7 @@ export default function App() {
                     </div>
 
                     {!searchQuery && (
-                      <form onSubmit={handleAddTask} className="pb-5 pt-2 shrink-0">
+                      <form onSubmit={handleAddTask} className="relative z-30 pb-5 pt-2 shrink-0">
                         <div className={`rounded-2xl border p-3 shadow-2xl ${glassCard}`}>
                           <div className="flex items-center gap-2.5">
                             <Plus className="w-5 h-5 opacity-60 shrink-0" />
@@ -2302,38 +2303,32 @@ export default function App() {
                             </button>
                           </div>
                           <div className={`flex flex-wrap items-center gap-2.5 mt-2.5 pt-2.5 border-t ${dividerCls} text-xs`}>
-                            <label className="flex items-center gap-1.5" title="Due Date">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-65">
-                                <Calendar className="w-3.5 h-3.5 text-cyan-400" /> Due
-                              </span>
-                              <input
-                                type="date"
-                                value={dueInput}
-                                onChange={(e) => setDueInput(e.target.value)}
-                                aria-label="Due Date"
-                                className={`px-2.5 py-1 rounded-lg border text-xs outline-none ${isLight ? "bg-slate-100 border-slate-300" : "bg-white/5 border-white/15"}`}
-                              />
-                            </label>
-                            <label className="flex items-center gap-1.5" title="Alarm / Reminder Date & Time">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider opacity-65">
-                                <Clock className={`w-3.5 h-3.5 ${alarmInput ? "text-amber-400" : "opacity-65"}`} /> Alarm
-                              </span>
-                              <input
-                                type="datetime-local"
-                                value={alarmInput}
-                                onChange={(e) => setAlarmInput(e.target.value)}
-                                aria-label="Alarm / Reminder"
-                                className={`px-2.5 py-1 rounded-lg border text-xs outline-none ${
-                                  alarmInput
-                                    ? isLight
-                                      ? "bg-amber-50 border-amber-300 text-amber-900"
-                                      : "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                                    : isLight
-                                    ? "bg-slate-100 border-slate-300"
-                                    : "bg-white/5 border-white/15"
-                                }`}
-                              />
-                            </label>
+                            <GlassDatePicker
+                              mode="date"
+                              label="Due"
+                              value={dueInput}
+                              onChange={setDueInput}
+                              isLight={isLight}
+                              accent="cyan"
+                              placement="top"
+                              align="left"
+                              placeholder="Set date"
+                              title="Due Date"
+                              ariaLabel="Due Date"
+                            />
+                            <GlassDatePicker
+                              mode="datetime"
+                              label="Alarm"
+                              value={alarmInput}
+                              onChange={setAlarmInput}
+                              isLight={isLight}
+                              accent="amber"
+                              placement="top"
+                              align="left"
+                              placeholder="Set alarm"
+                              title="Alarm / Reminder Date & Time"
+                              ariaLabel="Alarm / Reminder"
+                            />
                             <div className="flex items-center gap-1">
                               <Repeat className="w-3.5 h-3.5 opacity-70" />
                               <GlassSelect
@@ -2343,6 +2338,7 @@ export default function App() {
                                 isLight={isLight}
                                 accent="violet"
                                 align="right"
+                                placement="top"
                                 options={[
                                   { value: "", label: "No Repeat" },
                                   { value: "daily", label: "Daily" },
