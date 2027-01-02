@@ -297,22 +297,29 @@ export function inferPose(name = "", category = "") {
 }
 
 /**
- * Resolves the final SVG rig key for ExerciseVisual.
- * If an exercise name is passed alongside a legacy/generic pose, the specific rig wins.
+ * Resolves the final SVG rig key for ExerciseAnimation / poseRigs.js.
+ * Accepts optional exercise id so ID-based or name-based lookups both resolve to an exact rig.
+ * If an exercise name/id is passed alongside a legacy/generic pose, the specific rig wins.
  */
-export function resolvePoseKey(pose, name = "", category = "") {
+export function resolvePoseKey(pose, name = "", category = "", id = "") {
+  const cleanId = String(id || "").toLowerCase().trim();
+  const normalizedIdText = cleanId.replace(/[-_]+/g, " ");
+  const lookupName = String(name || "").trim() || normalizedIdText;
+
   if (pose && VALID_POSES.has(pose)) {
-    // Allow explicit new rigs directly; refine only if name clearly belongs to a more specific rig
-    if (name) {
-      const inferred = inferPose(name, category);
+    if (lookupName) {
+      const inferred = inferPose(lookupName, category);
       if (inferred !== pose && VALID_POSES.has(inferred)) {
         return inferred;
       }
     }
     return pose;
   }
-  if (name || category) {
-    return inferPose(name, category);
+  if (cleanId && VALID_POSES.has(cleanId)) {
+    return cleanId;
+  }
+  if (lookupName || category) {
+    return inferPose(lookupName, category);
   }
   return "jumping_jacks";
 }

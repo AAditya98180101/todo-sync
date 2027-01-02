@@ -23,6 +23,8 @@ import {
   getProgramExercises,
 } from "./exerciseLibrary";
 import ExerciseVisual from "./components/ExerciseVisual";
+import ExerciseAnimation from "./components/exercise/ExerciseAnimation";
+import { AnimationErrorBoundary } from "./components/ErrorBoundary";
 import BmiModal from "./components/BmiModal";
 import { calculateBmiData } from "./utils/bmi";
 import { playWorkoutBeep } from "./utils/audio";
@@ -1391,7 +1393,9 @@ export default function ExerciseMode({
                       />
                     </svg>
                   )}
-                  <ExerciseVisual pose={currentEx.pose} name={currentEx.name} category={currentEx.category || currentEx.muscle} imageUrl={currentEx.imageUrl} size="lg" active={!isPaused} frameless isLight={false} />
+                  <AnimationErrorBoundary resetKey={`${currentEx.id || ""}:${currentEx.pose || ""}:${currentEx.name || ""}`} size="lg" frameless isLight={false}>
+                    <ExerciseAnimation exercise={currentEx} isPlaying={!isPaused} size="lg" frameless isLight={false} />
+                  </AnimationErrorBoundary>
                 </div>
 
                 <h2 className="text-xl md:text-4xl font-black tracking-tight mt-3 md:mt-6">{currentEx.name}</h2>
@@ -1670,7 +1674,7 @@ export default function ExerciseMode({
                 </>
               ) : (
                 <>
-                  <Play className="w-5 h-5 fill-current" /> START WORKOUT ({selectedProgram.exercises.length} {selectedProgram.exercises.length === 1 ? "EXERCISE" : "EXERCISES"} · {queue.length} {queue.length === 1 ? "SET" : "SETS"})
+                  <Play className="w-5 h-5 fill-current" /> START WORKOUT ({activeExercises.length} {activeExercises.length === 1 ? "EXERCISE" : "EXERCISES"} · {queue.length} {queue.length === 1 ? "SET" : "SETS"})
                 </>
               )}
             </button>

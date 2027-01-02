@@ -76,3 +76,58 @@ export default class ErrorBoundary extends React.Component {
     );
   }
 }
+
+export class AnimationErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("[AnimationErrorBoundary]", error, info);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (!this.state.hasError) {
+      return this.props.children;
+    }
+
+    const { size = "md", isLight = false, frameless = false } = this.props;
+    const dims =
+      size === "lg"
+        ? "w-56 h-56 sm:w-64 sm:h-64"
+        : size === "xs"
+        ? "w-11 h-11 sm:w-14 sm:h-14"
+        : size === "sm"
+        ? "w-14 h-14"
+        : "w-20 h-20";
+
+    return (
+      <div
+        className={`${dims} ${
+          frameless
+            ? "rounded-full bg-slate-500/10"
+            : `rounded-2xl border ${
+                isLight ? "border-slate-300 bg-slate-100 text-slate-500" : "border-white/15 bg-white/5 text-slate-400"
+              }`
+        } flex items-center justify-center shrink-0`}
+        title="Animation unavailable"
+        role="img"
+        aria-label="Animation unavailable"
+      >
+        <AlertTriangle className={size === "lg" ? "w-8 h-8 opacity-60" : "w-5 h-5 opacity-60"} />
+      </div>
+    );
+  }
+}
+
