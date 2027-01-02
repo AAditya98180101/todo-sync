@@ -39,7 +39,7 @@ button {
 }
 
 button:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 /* Sleek translucent custom scrollbars (replaces bulky default bars) */
@@ -426,13 +426,14 @@ button:active:not(:disabled) {
   transform: scaleX(1);
 }
 
-/* Clean focus rings for keyboard accessibility */
+/* Clean standardized focus rings for keyboard accessibility */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 button:focus-visible {
-  outline: 2px solid rgba(99, 102, 241, 0.6);
+  outline: 2px solid rgba(34, 211, 238, 0.72);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
 }
 
 /* Mobile safe-area inset helpers so top headers & bottom nav never clip */
@@ -457,6 +458,37 @@ button:focus-visible {
    BIOMECHANICAL ARTICULATED EXERCISE RIG ANIMATIONS
    Tempo: controlled eccentric lowering -> brief isometric pause -> smooth concentric return
    ===================================================================== */
+
+@keyframes exerciseSwapIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-exercise-swap {
+  animation: exerciseSwapIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes skeletonGlassPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.skeleton-glass {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: subtleShimmer 2.2s linear infinite, skeletonGlassPulse 2s ease-in-out infinite;
+}
 
 @keyframes exAuraPulse {
   0%, 100% { opacity: 0.28; transform: scale(0.94); }

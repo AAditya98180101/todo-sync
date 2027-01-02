@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Check, RotateCcw, Upload, X } from "lucide-react";
+import { Check, Pause, Play, RotateCcw, Upload, X } from "lucide-react";
 import ExerciseVisual from "./ExerciseVisual";
 import { POSE_OPTIONS, STUDIO_CATEGORIES } from "../exerciseLibrary";
 import { compressImageFile } from "../utils/image";
@@ -25,6 +25,8 @@ export default function EditExerciseModal({
   const [tip, setTip] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [uploadError, setUploadError] = useState("");
+  const [previewPlaying, setPreviewPlaying] = useState(true);
+  const [previewRate, setPreviewRate] = useState(1);
 
   useEffect(() => {
     if (!open || !exercise) return;
@@ -40,6 +42,8 @@ export default function EditExerciseModal({
     setTip(exercise.tip || "");
     setImageUrl(exercise.imageUrl || "");
     setUploadError("");
+    setPreviewPlaying(true);
+    setPreviewRate(1);
   }, [open, exercise]);
 
   useEffect(() => {
@@ -106,15 +110,52 @@ export default function EditExerciseModal({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <ExerciseVisual pose={pose} name={name} category={category} imageUrl={imageUrl} size="sm" isLight={isLight} />
+            <ExerciseVisual
+              pose={pose}
+              name={name}
+              category={category}
+              imageUrl={imageUrl}
+              size="sm"
+              isPlaying={previewPlaying}
+              playbackRate={previewRate}
+              isLight={isLight}
+            />
             <div className="min-w-0">
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">
                 Edit Exercise
               </div>
               <h3 className="text-base font-black truncate">{exercise.name}</h3>
+              <div className="flex items-center gap-1.5 mt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewPlaying((p) => !p)}
+                  aria-label={previewPlaying ? "Pause animation preview" : "Play animation preview"}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-extrabold active:scale-[0.98] ${subtleBtn}`}
+                >
+                  {previewPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  {previewPlaying ? "Pause" : "Play"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewRate((r) => (r === 1 ? 0.5 : 1))}
+                  aria-label={`Set playback speed to ${previewRate === 1 ? "0.5x" : "1x"}`}
+                  className={`inline-flex items-center px-2 py-0.5 rounded-lg border text-[10px] font-extrabold tabular-nums active:scale-[0.98] ${
+                    previewRate === 0.5
+                      ? "bg-cyan-500/20 border-cyan-400/40 text-cyan-300"
+                      : subtleBtn
+                  }`}
+                >
+                  {previewRate === 0.5 ? "0.5×" : "1×"}
+                </button>
+              </div>
             </div>
           </div>
-          <button type="button" onClick={onClose} className={`p-1.5 rounded-xl border ${subtleBtn}`}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close edit exercise modal"
+            className={`p-1.5 rounded-xl border active:scale-[0.98] ${subtleBtn}`}
+          >
             <X className="w-4 h-4" />
           </button>
         </div>

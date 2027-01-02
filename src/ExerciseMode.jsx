@@ -24,6 +24,7 @@ import {
 } from "./exerciseLibrary";
 import ExerciseVisual from "./components/ExerciseVisual";
 import ExerciseAnimation from "./components/exercise/ExerciseAnimation";
+import ViewSkeleton from "./components/ViewSkeleton";
 import { AnimationErrorBoundary } from "./components/ErrorBoundary";
 import BmiModal from "./components/BmiModal";
 import { calculateBmiData } from "./utils/bmi";
@@ -341,6 +342,7 @@ export default function ExerciseMode({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [phaseTotalSeconds, setPhaseTotalSeconds] = useState(30);
   const [isPaused, setIsPaused] = useState(false);
+  const [animSpeed, setAnimSpeed] = useState(1);
   const [sessionXp, setSessionXp] = useState(0);
   const [leveledUpTo, setLeveledUpTo] = useState(null);
   const handledZeroRef = useRef(false);
@@ -1167,7 +1169,7 @@ export default function ExerciseMode({
       <>
         {animKeyframes}
         {editExerciseModal}
-        <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm font-bold opacity-70">Loading Calisthenics Guide...</div>}>
+        <Suspense fallback={<ViewSkeleton isLight={isLight} />}>
           <CalisthenicsGuide
             isLight={isLight}
             isMobile={isMobile}
@@ -1394,11 +1396,41 @@ export default function ExerciseMode({
                     </svg>
                   )}
                   <AnimationErrorBoundary resetKey={`${currentEx.id || ""}:${currentEx.pose || ""}:${currentEx.name || ""}`} size="lg" frameless isLight={false}>
-                    <ExerciseAnimation exercise={currentEx} isPlaying={!isPaused} size="lg" frameless isLight={false} />
+                    <ExerciseAnimation exercise={currentEx} isPlaying={!isPaused} playbackRate={animSpeed} size="lg" frameless isLight={false} />
                   </AnimationErrorBoundary>
                 </div>
 
-                <h2 className="text-xl md:text-4xl font-black tracking-tight mt-3 md:mt-6">{currentEx.name}</h2>
+                {/* Form inspection playback controls (0.5x slow-mo / 1x + Pause/Play) */}
+                <div className="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white/8 border border-white/12 p-1 backdrop-blur-md">
+                  <button
+                    type="button"
+                    onClick={() => setIsPaused((p) => !p)}
+                    aria-label={isPaused ? "Play exercise animation" : "Pause exercise animation"}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-white/90 hover:bg-white/15 active:scale-[0.98] transition"
+                  >
+                    {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                    <span>{isPaused ? "Play" : "Pause"}</span>
+                  </button>
+                  <span className="h-3.5 w-px bg-white/15" aria-hidden="true" />
+                  {[0.5, 1].map((rate) => (
+                    <button
+                      key={rate}
+                      type="button"
+                      onClick={() => setAnimSpeed(rate)}
+                      aria-label={`Set animation speed to ${rate}x`}
+                      aria-pressed={animSpeed === rate}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums active:scale-[0.98] transition ${
+                        animSpeed === rate
+                          ? "bg-cyan-400/25 text-cyan-200 ring-1 ring-cyan-400/40"
+                          : "text-white/60 hover:text-white hover:bg-white/10"
+                      }`}
+                    >
+                      {rate === 0.5 ? "0.5×" : "1×"}
+                    </button>
+                  ))}
+                </div>
+
+                <h2 className="text-xl md:text-4xl font-black tracking-tight mt-3 md:mt-5">{currentEx.name}</h2>
                 <p className="text-xs md:text-sm text-slate-300 mt-1 md:mt-1.5 max-w-md">{currentEx.tip}</p>
 
                 {currentEx.mode === "seconds" ? (

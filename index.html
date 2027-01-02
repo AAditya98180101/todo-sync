@@ -12,21 +12,5 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-      if (
-        typeof navigator !== "undefined" &&
-        "serviceWorker" in navigator &&
-        (window.location.protocol === "https:" || window.location.hostname === "localhost")
-      ) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("./sw.js", { updateViaCache: "none" })
-            .then((reg) => {
-              reg.update().catch(() => {});
-            })
-            .catch(() => {});
-        });
-      }
-    </script>
   </body>
 </html>

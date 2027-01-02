@@ -729,7 +729,7 @@ export default function CalendarMode({
                     setCalSystem("AD");
                     triggerAnim("pop");
                   }}
-                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
+                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-[0.98] ${
                     calSystem === "AD" ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                   }`}
                 >
@@ -750,7 +750,7 @@ export default function CalendarMode({
                     setCalSystem("BS");
                     triggerAnim("pop");
                   }}
-                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
+                  className={`px-2.5 md:px-3 py-1 md:py-1.5 rounded-lg transition active:scale-[0.98] ${
                     calSystem === "BS" ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                   }`}
                 >
@@ -804,7 +804,7 @@ export default function CalendarMode({
                   <button
                     key={r.id}
                     onClick={() => setRegionFilter(r.id)}
-                    className={`px-2 md:px-2.5 py-1 md:py-1.5 rounded-lg transition active:scale-95 ${
+                    className={`px-2 md:px-2.5 py-1 md:py-1.5 rounded-lg transition active:scale-[0.98] ${
                       regionFilter === r.id ? "bg-white text-slate-900 shadow" : "text-white/85 hover:text-white"
                     }`}
                   >
@@ -815,7 +815,7 @@ export default function CalendarMode({
 
               <button
                 onClick={() => setShowThemePicker((v) => !v)}
-                className="px-2 md:px-3 py-1.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/35 text-[11px] md:text-xs font-bold flex items-center gap-1 transition active:scale-95"
+                className="px-2 md:px-3 py-1.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/35 text-[11px] md:text-xs font-bold flex items-center gap-1 transition active:scale-[0.98]"
                 aria-label="Calendar theme"
               >
                 <Palette className="w-3.5 h-3.5 md:w-4 md:h-4" />
@@ -824,7 +824,7 @@ export default function CalendarMode({
 
               <button
                 onClick={jumpToToday}
-                className="px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl bg-white text-slate-900 text-[11px] md:text-xs font-extrabold hover:opacity-90 transition active:scale-95"
+                className="px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl bg-white text-slate-900 text-[11px] md:text-xs font-extrabold hover:opacity-90 transition active:scale-[0.98]"
                 aria-label="Jump to today"
               >
                 {calSystem === "BS" ? "आज" : "Today"}
@@ -858,7 +858,7 @@ export default function CalendarMode({
                   onClick={() => setCalThemeKey(k)}
                   className={`px-2.5 md:px-3 py-1 rounded-full text-[11px] md:text-xs font-bold bg-gradient-to-r ${t.grad} border ${
                     calThemeKey === k ? "border-white scale-105 shadow" : "border-white/25 opacity-80"
-                  } transition active:scale-95`}
+                  } transition active:scale-[0.98]`}
                 >
                   {t.label}
                 </button>
@@ -900,7 +900,7 @@ export default function CalendarMode({
                     key={key}
                     onClick={() => setSelectedDate(key)}
                     style={{ animationDelay: `${Math.min(idx * 9, 260)}ms` }}
-                    className={`cal-cell-pop h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-95 ${
+                    className={`cal-cell-pop h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-[0.98] ${
                       isSelected
                         ? `ring-2 ${theme.ring} animate-date-spring`
                         : isToday
@@ -1178,7 +1178,7 @@ export default function CalendarMode({
                 <button
                   key={item.id}
                   onClick={() => jumpToDateKey(item.date)}
-                  className={`min-w-[215px] shrink-0 md:min-w-0 text-left p-2.5 md:p-3.5 rounded-xl md:rounded-2xl border hover:scale-[1.015] active:scale-95 transition ${
+                  className={`min-w-[215px] shrink-0 md:min-w-0 text-left p-2.5 md:p-3.5 rounded-xl md:rounded-2xl border hover:scale-[1.015] active:scale-[0.98] transition ${
                     isLight
                       ? "bg-slate-50 border-slate-200 hover:border-slate-300"
                       : "bg-white/5 border-white/10 hover:border-white/25"

@@ -1,6 +1,16 @@
 import React, { useId, useState } from "react";
 import { resolvePoseKey } from "../../utils/poseMatcher";
-import { POSE_RIGS, VIEW_BOX, DEFAULT_TEMPO } from "./poseRigs";
+import { POSE_RIGS, VIEW_BOX, DEFAULT_TEMPO } from "./rigs/index.js";
+
+function scaleAnimationTempo(animation, playbackRate = 1) {
+  if (!animation || typeof animation !== "string") return animation;
+  const rate = Number(playbackRate) > 0 ? Number(playbackRate) : 1;
+  if (rate === 1) return animation;
+  return animation.replace(/(\d+(?:\.\d+)?)s\b/g, (_, num) => {
+    const scaled = Number(num) / rate;
+    return `${Number(scaled.toFixed(2))}s`;
+  });
+}
 
 /**
  * Biomechanically articulated tapered limb segment with smooth rounded joints.
@@ -19,6 +29,7 @@ function Limb({
   muscleAnim = "",
   isPlaying = false,
   muscleColor = "#22d3ee",
+  playbackRate = 1,
 }) {
   const ax = Number(x1);
   const ay = Number(y1);
@@ -63,7 +74,7 @@ function Limb({
           style={
             isPlaying
               ? {
-                  animation: muscleAnim || `exMuscleGlow ${DEFAULT_TEMPO}`,
+                  animation: scaleAnimationTempo(muscleAnim || `exMuscleGlow ${DEFAULT_TEMPO}`, playbackRate),
                   mixBlendMode: "screen",
                 }
               : { mixBlendMode: "screen" }
@@ -121,7 +132,7 @@ function Head({ cx, cy, r = 8.4, profile = "front", skin, skinFar, hair }) {
 }
 
 // Visible horizon/floor reference line + soft dynamic ground shadow
-function FloorStage({ cx = 60, y = 98, rx = 34, lineHalfW = 46, matGrad, shadowAnim, isPlaying, isLight }) {
+function FloorStage({ cx = 60, y = 98, rx = 34, lineHalfW = 46, matGrad, shadowAnim, isPlaying, isLight, playbackRate = 1 }) {
   return (
     <g>
       <line
@@ -144,7 +155,7 @@ function FloorStage({ cx = 60, y = 98, rx = 34, lineHalfW = 46, matGrad, shadowA
             ? {
                 transformOrigin: `${cx}px ${y + 0.5}px`,
                 transformBox: "view-box",
-                animation: shadowAnim,
+                animation: scaleAnimationTempo(shadowAnim, playbackRate),
               }
             : undefined
         }
@@ -265,7 +276,7 @@ function renderProp(prop, idx, isLight) {
   }
 }
 
-function renderPart(node, idx, palette, isPlaying) {
+function renderPart(node, idx, palette, isPlaying, playbackRate = 1) {
   const key = `${node.type}-${idx}`;
   const resolveColor = (k) => (k ? palette[k] ?? k : undefined);
 
@@ -275,7 +286,7 @@ function renderPart(node, idx, palette, isPlaying) {
         ? {
             transformOrigin: node.pivot,
             transformBox: "view-box",
-            animation: node.anim,
+            animation: scaleAnimationTempo(node.anim, playbackRate),
           }
         : {
             transformOrigin: node.pivot,
@@ -283,7 +294,7 @@ function renderPart(node, idx, palette, isPlaying) {
           };
       return (
         <g key={key} style={style}>
-          {(node.children || []).map((child, ci) => renderPart(child, ci, palette, isPlaying))}
+          {(node.children || []).map((child, ci) => renderPart(child, ci, palette, isPlaying, playbackRate))}
         </g>
       );
     }
@@ -302,6 +313,7 @@ function renderPart(node, idx, palette, isPlaying) {
           muscleColor={node.muscleColor}
           muscleAnim={node.muscleAnim}
           isPlaying={isPlaying}
+          playbackRate={playbackRate}
         />
       );
     case "path":
@@ -317,7 +329,7 @@ function renderPart(node, idx, palette, isPlaying) {
     case "ellipse": {
       const badgeStyle = node.muscleBadge
         ? isPlaying
-          ? { animation: node.muscleAnim, mixBlendMode: "screen" }
+          ? { animation: scaleAnimationTempo(node.muscleAnim, playbackRate), mixBlendMode: "screen" }
           : { opacity: 0.35, mixBlendMode: "screen" }
         : undefined;
       return (
@@ -374,6 +386,7 @@ export default function ExerciseAnimation({
   isLight = false,
   frameless = false,
   floatIdle = false,
+  playbackRate = 1,
 }) {
   const [imgErr, setImgErr] = useState(false);
   const rawId = useId().replace(/[:]/g, "");
@@ -455,14 +468,16 @@ export default function ExerciseAnimation({
         />
       )}
       <svg
+        key={resolvedPose}
         viewBox={VIEW_BOX}
         className={`${
           frameless ? "w-[88%] h-[88%]" : "w-[90%] h-[90%]"
-        } relative z-10 drop-shadow-[0_10px_22px_rgba(6,182,212,0.34)]`}
+        } relative z-10 drop-shadow-[0_10px_22px_rgba(6,182,212,0.34)] animate-exercise-swap`}
         style={idleAnim}
         role="img"
         aria-label={`${resolvedPose.replace(/_/g, " ")} exercise animation`}
         data-pose={resolvedPose}
+        data-playback-rate={playbackRate}
       >
         <defs>
           <linearGradient id={shirtGrad} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -496,10 +511,11 @@ export default function ExerciseAnimation({
                 shadowAnim={rig.floor.shadowAnim}
                 isPlaying={isPlaying}
                 isLight={isLight}
+                playbackRate={playbackRate}
               />
             )}
             {(rig.props || []).map((prop, i) => renderProp(prop, i, isLight))}
-            {(rig.parts || []).map((part, i) => renderPart(part, i, palette, isPlaying))}
+            {(rig.parts || []).map((part, i) => renderPart(part, i, palette, isPlaying, playbackRate))}
           </g>
         ) : null}
       </svg>

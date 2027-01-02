@@ -110,6 +110,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useInstallPrompt } from "./utils/useInstallPrompt";
+import { useServiceWorkerUpdate } from "./utils/useServiceWorkerUpdate";
+import ViewSkeleton from "./components/ViewSkeleton";
 import {
   initHistoryNavigation,
   pushHistoryView,
@@ -163,12 +165,8 @@ function GoogleIcon() {
   );
 }
 
-function ViewFallback() {
-  return (
-    <div className="flex-1 flex items-center justify-center text-sm font-bold opacity-65 gap-2">
-      <Sparkles className="w-4 h-4 animate-spin text-cyan-500" /> Loading...
-    </div>
-  );
+function ViewFallback({ isLight = false }) {
+  return <ViewSkeleton isLight={isLight} />;
 }
 
 const CUSTOM_VIEWS = ["dashboard", "exercise", "calendar", "focus", "habits", "notes", "account", "more"];
@@ -211,6 +209,7 @@ export default function App() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [focusAutoStart, setFocusAutoStart] = useState(0);
   const { canInstall, promptInstall } = useInstallPrompt();
+  const { updateAvailable, applyUpdate, dismissUpdate } = useServiceWorkerUpdate();
   const searchInputRef = useRef(null);
   const taskInputRef = useRef(null);
 
@@ -703,7 +702,11 @@ export default function App() {
       const parts = [];
       if (data.hasTasks) parts.push(`${summary.taskCount} task(s)`);
       if (data.hasLists) parts.push(`${summary.listCount} list(s)`);
-      if (summary.hasFitness) parts.push("calisthenics progress");
+      if (data.hasNotes) parts.push(`${summary.noteCount} note(s)`);
+      if (data.hasEvents) parts.push(`${summary.eventCount} event(s)`);
+      if (summary.hasHabits) parts.push("habits");
+      if (summary.hasFitness) parts.push("workouts & progress");
+      if (summary.hasFocus) parts.push("focus history");
       if (summary.hasTheme) parts.push("theme preferences");
       showToast(`Backup restored${parts.length ? `: ${parts.join(", ")}` : "!"}`);
     } catch (err) {
@@ -753,8 +756,11 @@ export default function App() {
 
       if (e.key === "/") {
         e.preventDefault();
-        if (searchInputRef.current) {
+        if (isMobile) {
+          window.dispatchEvent(new CustomEvent("todo-sync-open-search"));
+        } else if (searchInputRef.current) {
           searchInputRef.current.focus();
+          searchInputRef.current.select?.();
         } else {
           setShowCmdPalette(true);
           setCmdQuery("");
@@ -1522,7 +1528,7 @@ export default function App() {
             : "bg-amber-500/15 border-amber-500/30 text-amber-400",
           icon: WifiOff,
           spin: false,
-          label: "Offline (saved locally)",
+          label: "Offline — changes saved locally",
         }
       : isSyncing
       ? {
@@ -1576,7 +1582,7 @@ export default function App() {
           reloadLabel="Reload"
           onGoHome={() => window.location.reload()}
         >
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <MobileApp
           user={user}
           isGuest={isGuest}
@@ -2045,7 +2051,7 @@ export default function App() {
                   </div>
 
                   <div className={`rounded-3xl border p-5 ${glassCard}`}>
-                    <Suspense fallback={<ViewFallback />}>
+                    <Suspense fallback={<ViewFallback isLight={isLight} />}>
                       <SoundSettingsPanel
                         isLight={isLight}
                         notifPerm={notifPerm}
@@ -2109,7 +2115,7 @@ export default function App() {
                           <Download className="w-4 h-4 text-cyan-400" /> Export / Import Data
                         </div>
                         <p className="text-xs opacity-65 mt-1">
-                          Save all tasks, custom lists, calisthenics progress, and theme preferences as a timestamped .json file, or restore from a previous backup.
+                          Save all tasks, lists, habits, workouts, notes, and theme preferences as a validated .json file, or restore from a previous backup.
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -2190,7 +2196,7 @@ export default function App() {
                   </div>
                 </div>
               ) : activeView === "dashboard" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
+                <Suspense fallback={<ViewFallback isLight={isLight} />}>
                   <DashboardMode
                     user={user}
                     isGuest={isGuest}
@@ -2214,12 +2220,12 @@ export default function App() {
                   reloadLabel="Reload Patro"
                   onGoHome={() => setActiveView("dashboard")}
                 >
-                  <Suspense fallback={<ViewFallback />}>
+                  <Suspense fallback={<ViewFallback isLight={isLight} />}>
                     <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} tasks={tasks} />
                   </Suspense>
                 </ErrorBoundary>
               ) : activeView === "exercise" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
+                <Suspense fallback={<ViewFallback isLight={isLight} />}>
                   <ExerciseMode
                     user={user}
                     isGuest={isGuest}
@@ -2232,7 +2238,7 @@ export default function App() {
                   />
                 </Suspense>
               ) : activeView === "focus" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
+                <Suspense fallback={<ViewFallback isLight={isLight} />}>
                   <FocusMode
                     user={user}
                     isGuest={isGuest}
@@ -2248,11 +2254,11 @@ export default function App() {
                   />
                 </Suspense>
               ) : activeView === "habits" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
+                <Suspense fallback={<ViewFallback isLight={isLight} />}>
                   <HabitsMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} />
                 </Suspense>
               ) : activeView === "notes" && !searchQuery ? (
-                <Suspense fallback={<ViewFallback />}>
+                <Suspense fallback={<ViewFallback isLight={isLight} />}>
                   <NotesMode user={user} isGuest={isGuest} isLight={isLight} isMobile={false} onConvertToTask={handleConvertNoteToTask} />
                 </Suspense>
               ) : (

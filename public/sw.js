@@ -1,4 +1,4 @@
-const CACHE_NAME = "todo-sync-offline-v7";
+const CACHE_NAME = "todo-sync-offline-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,6 @@ self.addEventListener("install", (event) => {
       )
     )
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {

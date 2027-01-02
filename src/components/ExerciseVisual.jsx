@@ -18,6 +18,7 @@ export default function ExerciseVisual({
   floatIdle = false,
   frameless = false,
   isLight = false,
+  playbackRate = 1,
 }) {
   const resolvedExercise = exercise || {
     pose,
@@ -37,6 +38,7 @@ export default function ExerciseVisual({
         isLight={isLight}
         frameless={frameless}
         floatIdle={floatIdle}
+        playbackRate={playbackRate}
       />
     </AnimationErrorBoundary>
   );

@@ -49,6 +49,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { getTodayKey, getDateKeyOffset, normalizeRepeat, repeatLabel } from "./utils/date";
 import { useHistoryOverlay } from "./utils/backNavigation";
 
+import ViewSkeleton from "./components/ViewSkeleton";
 const SoundSettingsPanel = lazy(() => import("./components/SoundSettingsPanel"));
 const ExerciseMode = lazy(() => import("./ExerciseMode"));
 const CalendarMode = lazy(() => import("./CalendarMode"));
@@ -70,12 +71,8 @@ function GoogleIcon() {
 
 const TASK_VIEWS = ["myDay", "important", "planned", "tasks"];
 
-function ViewFallback() {
-  return (
-    <div className="flex-1 flex items-center justify-center text-xs font-bold opacity-65">
-      Loading...
-    </div>
-  );
+function ViewFallback({ isLight = false }) {
+  return <ViewSkeleton isLight={isLight} />;
 }
 
 export default function MobileApp({
@@ -170,16 +167,23 @@ export default function MobileApp({
       if (e.key === "Escape") {
         setShowAddSheet(false);
         setShowListSheet(false);
+        if (showSearch) {
+          setShowSearch(false);
+          setSearchQuery("");
+        }
       }
     };
     const onOpenNewTask = () => setShowAddSheet(true);
+    const onOpenSearch = () => setShowSearch(true);
     window.addEventListener("keydown", onKey);
     window.addEventListener("todo-sync-open-new-task", onOpenNewTask);
+    window.addEventListener("todo-sync-open-search", onOpenSearch);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("todo-sync-open-new-task", onOpenNewTask);
+      window.removeEventListener("todo-sync-open-search", onOpenSearch);
     };
-  }, []);
+  }, [showSearch, setSearchQuery]);
 
   const isTaskSection =
     TASK_VIEWS.includes(activeView) || activeView.startsWith("list:") || Boolean(searchQuery);
@@ -416,7 +420,7 @@ export default function MobileApp({
       {/* MAIN CONTENT */}
       <div key={searchQuery ? "search" : activeView} className="flex-1 flex flex-col min-h-0 overflow-hidden pt-1.5 pb-16 animate-page-in">
         {activeView === "dashboard" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <DashboardMode
               user={user}
               isGuest={isGuest}
@@ -431,7 +435,7 @@ export default function MobileApp({
             />
           </Suspense>
         ) : activeView === "exercise" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <ExerciseMode
               user={user}
               isGuest={isGuest}
@@ -450,12 +454,12 @@ export default function MobileApp({
             reloadLabel="Reload Patro"
             onGoHome={() => setActiveView("dashboard")}
           >
-            <Suspense fallback={<ViewFallback />}>
+            <Suspense fallback={<ViewFallback isLight={isLight} />}>
               <CalendarMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} tasks={tasks} />
             </Suspense>
           </ErrorBoundary>
         ) : activeView === "focus" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <FocusMode
               user={user}
               isGuest={isGuest}
@@ -471,11 +475,11 @@ export default function MobileApp({
             />
           </Suspense>
         ) : activeView === "habits" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <HabitsMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} />
           </Suspense>
         ) : activeView === "notes" && !searchQuery ? (
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewFallback isLight={isLight} />}>
             <NotesMode user={user} isGuest={isGuest} isLight={isLight} isMobile={true} onConvertToTask={onConvertNoteToTask} />
           </Suspense>
         ) : activeView === "more" && !searchQuery ? (
@@ -663,7 +667,7 @@ export default function MobileApp({
 
               {accountTab === "sounds" && (
                 <div className={`rounded-2xl border p-4 space-y-3 ${glassCard}`}>
-                  <Suspense fallback={<ViewFallback />}>
+                  <Suspense fallback={<ViewFallback isLight={isLight} />}>
                     <SoundSettingsPanel
                       isLight={isLight}
                       notifPerm={notifPerm}
