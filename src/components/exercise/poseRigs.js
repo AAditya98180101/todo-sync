@@ -153,15 +153,17 @@ export const POSE_RIGS = {
     floor: { cx: 60, y: 98, rx: 36, lineHalfW: 48 },
     props: [{ type: "pullup_bar", barY: 14, leftX: 20, rightX: 100, floorY: 98 }],
     parts: [
+      { type: "circle", cx: 43, cy: 14, r: 3.4, fillKey: "skin" },
+      { type: "circle", cx: 77, cy: 14, r: 3.4, fillKey: "skin" },
+      { type: "limb", x1: 43, y1: 14, x2: 46, y2: 34, w1: 6.8, w2: 7.4, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+      { type: "limb", x1: 77, y1: 14, x2: 74, y2: 34, w1: 6.8, w2: 7.4, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
       {
         type: "group",
-        pivot: "60px 14px",
-        anim: "rigPullBody 2.2s ease-in-out infinite",
+        pivot: "60px 44px",
+        anim: "rigPullTorso 2.2s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 43, y1: 14, x2: 47, y2: 38, w1: 6.8, w2: 8, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
-          { type: "limb", x1: 77, y1: 14, x2: 73, y2: 38, w1: 6.8, w2: 8, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
-          { type: "circle", cx: 43, cy: 14, r: 3.4, fillKey: "skin" },
-          { type: "circle", cx: 77, cy: 14, r: 3.4, fillKey: "skin" },
+          { type: "limb", x1: 46, y1: 30, x2: 48, y2: 40, w1: 7.8, w2: 8.2, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+          { type: "limb", x1: 74, y1: 30, x2: 72, y2: 40, w1: 7.8, w2: 8.2, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
           { type: "path", d: "M 46 36 C 50 32, 70 32, 74 36 C 77 40, 75 48, 72 56 L 69 66 C 67 69, 53 69, 51 66 L 48 56 C 45 48, 43 40, 46 36 Z", fillKey: "shirt" },
           { type: "ellipse", cx: 60, cy: 48, rx: 9, ry: 6, fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
           { type: "path", d: "M 49 62 L 71 62 L 69 74 L 51 74 Z", fillKey: "shorts" },
@@ -180,15 +182,15 @@ export const POSE_RIGS = {
     floor: { cx: 60, y: 98, rx: 34, lineHalfW: 48 },
     props: [{ type: "pullup_bar", barY: 12, leftX: 20, rightX: 100, floorY: 98 }],
     parts: [
+      { type: "circle", cx: 46, cy: 12, r: 3.4, fillKey: "skin" },
+      { type: "circle", cx: 74, cy: 12, r: 3.4, fillKey: "skin" },
+      { type: "limb", x1: 46, y1: 12, x2: 49, y2: 38, w1: 6.4, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
+      { type: "limb", x1: 74, y1: 12, x2: 71, y2: 38, w1: 6.4, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
       {
         type: "group",
-        pivot: "60px 12px",
+        pivot: "60px 38px",
         anim: "rigHangBreath 2.8s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 46, y1: 12, x2: 49, y2: 38, w1: 6.4, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "limb", x1: 74, y1: 12, x2: 71, y2: 38, w1: 6.4, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "circle", cx: 46, cy: 12, r: 3.4, fillKey: "skin" },
-          { type: "circle", cx: 74, cy: 12, r: 3.4, fillKey: "skin" },
           { type: "path", d: "M 47 36 C 51 32, 69 32, 73 36 L 70 64 L 50 64 Z", fillKey: "shirt" },
           { type: "path", d: "M 50 61 L 70 61 L 68 72 L 52 72 Z", fillKey: "shorts" },
           { type: "limb", x1: 55, y1: 70, x2: 54, y2: 92, w1: 9, w2: 6, colorKey: "skin" },
@@ -250,25 +252,25 @@ export const POSE_RIGS = {
   muscle_up: {
     tempo: "2.2s ease-in-out infinite",
     floor: { cx: 60, y: 98, rx: 36, lineHalfW: 48 },
-    props: [{ type: "pullup_bar", barY: 44, leftX: 20, rightX: 100, floorY: 98 }],
+    props: [{ type: "pullup_bar", barY: 54, leftX: 20, rightX: 100, floorY: 98 }],
     parts: [
+      { type: "circle", cx: 43, cy: 54, r: 3.4, fillKey: "skin" },
+      { type: "circle", cx: 77, cy: 54, r: 3.4, fillKey: "skin" },
       {
         type: "group",
-        pivot: "60px 44px",
-        anim: "rigMuscleUpBody 2.2s ease-in-out infinite",
+        pivot: "60px 54px",
+        anim: "rigPullTorso 2.2s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 44, y1: 44, x2: 46, y2: 56, w1: 6.6, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
-          { type: "limb", x1: 76, y1: 44, x2: 74, y2: 56, w1: 6.6, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
-          { type: "circle", cx: 44, cy: 44, r: 3.4, fillKey: "skin" },
-          { type: "circle", cx: 76, cy: 44, r: 3.4, fillKey: "skin" },
-          { type: "path", d: "M 47 34 C 52 30, 68 30, 73 34 L 70 62 L 50 62 Z", fillKey: "shirt" },
-          { type: "ellipse", cx: 60, cy: 46, rx: 8.5, ry: 6, fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
-          { type: "path", d: "M 50 58 L 70 58 L 68 69 L 52 69 Z", fillKey: "shorts" },
-          { type: "limb", x1: 55, y1: 67, x2: 54, y2: 88, w1: 9, w2: 5.8, colorKey: "skin" },
-          { type: "limb", x1: 65, y1: 67, x2: 66, y2: 88, w1: 9, w2: 5.8, colorKey: "skin" },
-          { type: "shoe", x: 52, y: 89, flip: true },
-          { type: "shoe", x: 68, y: 89 },
-          { type: "head", cx: 60, cy: 23, r: 7.8, profile: "front" },
+          { type: "limb", x1: 43, y1: 54, x2: 47, y2: 36, w1: 6.4, w2: 7.6, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+          { type: "limb", x1: 77, y1: 54, x2: 73, y2: 36, w1: 6.4, w2: 7.6, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+          { type: "path", d: "M 47 30 C 52 26, 68 26, 73 30 L 70 58 L 50 58 Z", fillKey: "shirt" },
+          { type: "ellipse", cx: 60, cy: 42, rx: 8.5, ry: 5.5, fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
+          { type: "path", d: "M 50 54 L 70 54 L 68 65 L 52 65 Z", fillKey: "shorts" },
+          { type: "limb", x1: 55, y1: 63, x2: 54, y2: 86, w1: 9, w2: 5.8, colorKey: "skin" },
+          { type: "limb", x1: 65, y1: 63, x2: 66, y2: 86, w1: 9, w2: 5.8, colorKey: "skin" },
+          { type: "shoe", x: 52, y: 87, flip: true },
+          { type: "shoe", x: 68, y: 87 },
+          { type: "head", cx: 60, cy: 19, r: 7.8, profile: "front" },
         ],
       },
     ],
@@ -279,13 +281,14 @@ export const POSE_RIGS = {
     floor: { cx: 60, y: 94, rx: 44, lineHalfW: 50 },
     props: [{ type: "low_bar", barX: 44, barY: 46, floorY: 94 }],
     parts: [
+      { type: "circle", cx: 44, cy: 46, r: 3.4, fillKey: "skin" },
+      { type: "limb", x1: 44, y1: 46, x2: 44, y2: 64, w1: 6.4, w2: 7.4, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
       {
         type: "group",
         pivot: "98px 90px",
         anim: "rigRowBody 2.2s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 44, y1: 46, x2: 44, y2: 62, w1: 6.4, w2: 7.6, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "circle", cx: 44, cy: 46, r: 3.4, fillKey: "skin" },
+          { type: "limb", x1: 44, y1: 58, x2: 44, y2: 66, w1: 7.4, w2: 7.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
           { type: "path", d: "M 38 60 L 66 72 C 69 75, 67 82, 62 82 L 34 71 C 31 68, 33 61, 38 60 Z", fillKey: "shirt" },
           { type: "ellipse", cx: 50, cy: 70, rx: 8, ry: 3.8, transform: "rotate(22 50 70)", fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
           { type: "path", d: "M 60 71 L 72 76 L 70 85 L 58 81 Z", fillKey: "shorts" },
@@ -416,7 +419,7 @@ export const POSE_RIGS = {
   wall_angels: {
     tempo: "2.8s ease-in-out infinite",
     floor: { cx: 60, y: 98, rx: 30, lineHalfW: 44 },
-    props: [{ type: "wall", side: "left", floorY: 98 }],
+    props: [{ type: "wall", side: "back", floorY: 98 }],
     parts: [
       { type: "limb", x1: 53, y1: 64, x2: 51, y2: 94, w1: 10.6, w2: 6, colorKey: "shorts" },
       { type: "limb", x1: 67, y1: 64, x2: 69, y2: 94, w1: 10.6, w2: 6, colorKey: "shorts" },
@@ -623,21 +626,21 @@ export const POSE_RIGS = {
   bulgarian_split_squat: {
     tempo: "2.3s ease-in-out infinite",
     floor: { cx: 60, y: 96, rx: 42, lineHalfW: 50, shadowAnim: "rigLungeShadow 2.3s ease-in-out infinite" },
-    props: [{ type: "box_bench", x: 10, y: 66, w: 26, h: 30 }],
+    props: [{ type: "box_bench", x: 10, y: 68, w: 26, h: 28 }],
     parts: [
+      { type: "shoe", x: 24, y: 66, flip: true, angle: 6 },
+      { type: "shoe", x: 83, y: 93 },
       {
         type: "group",
         pivot: "60px 60px",
-        anim: "rigLungeHip 2.3s infinite",
+        anim: "rigBulgarianDip 2.3s infinite",
         children: [
-          { type: "limb", x1: 56, y1: 60, x2: 36, y2: 74, w1: 10.2, w2: 7.4, colorKey: "shortsFar" },
-          { type: "limb", x1: 36, y1: 74, x2: 24, y2: 65, w1: 7.4, w2: 5.4, colorKey: "skinFar" },
-          { type: "shoe", x: 22, y: 64, flip: true, angle: 16 },
+          { type: "limb", x1: 56, y1: 60, x2: 38, y2: 72, w1: 10.2, w2: 7.4, colorKey: "shortsFar" },
+          { type: "limb", x1: 38, y1: 72, x2: 26, y2: 65, w1: 7.4, w2: 5.4, colorKey: "skinFar" },
           { type: "path", d: "M 52 28 L 66 28 L 65 60 L 51 60 Z", fillKey: "shirt" },
           { type: "path", d: "M 51 56 L 66 56 L 65 67 L 50 67 Z", fillKey: "shorts" },
-          { type: "limb", x1: 60, y1: 62, x2: 78, y2: 75, w1: 11.8, w2: 8.4, colorKey: "shorts", muscleGlow: true, muscleColor: "#22d3ee" },
-          { type: "limb", x1: 78, y1: 75, x2: 80, y2: 92, w1: 8.2, w2: 5.8, colorKey: "skin" },
-          { type: "shoe", x: 83, y: 93 },
+          { type: "limb", x1: 60, y1: 62, x2: 78, y2: 74, w1: 11.8, w2: 8.4, colorKey: "shorts", muscleGlow: true, muscleColor: "#22d3ee" },
+          { type: "limb", x1: 78, y1: 74, x2: 80, y2: 91, w1: 8.2, w2: 5.8, colorKey: "skin" },
           { type: "limb", x1: 60, y1: 37, x2: 68, y2: 54, w1: 7.4, w2: 5.2, colorKey: "skin" },
           { type: "head", cx: 59, cy: 19, r: 8.2, profile: "side" },
         ],
@@ -927,15 +930,15 @@ export const POSE_RIGS = {
     floor: { cx: 60, y: 98, rx: 36, lineHalfW: 48 },
     props: [{ type: "parallel_bars", y: 46, leftX: 32, rightX: 88, floorY: 98 }],
     parts: [
+      { type: "circle", cx: 42, cy: 46, r: 3.2, fillKey: "skin" },
+      { type: "circle", cx: 78, cy: 46, r: 3.2, fillKey: "skin" },
       {
         type: "group",
         pivot: "60px 46px",
-        anim: "rigDipBody 2.2s ease-in-out infinite",
+        anim: "rigDipTorso 2.2s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 46, y1: 32, x2: 42, y2: 46, w1: 7.8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "limb", x1: 74, y1: 32, x2: 78, y2: 46, w1: 7.8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "circle", cx: 42, cy: 46, r: 3.2, fillKey: "skin" },
-          { type: "circle", cx: 78, cy: 46, r: 3.2, fillKey: "skin" },
+          { type: "limb", x1: 46, y1: 30, x2: 42, y2: 44, w1: 7.8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
+          { type: "limb", x1: 74, y1: 30, x2: 78, y2: 44, w1: 7.8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
           { type: "path", d: "M 46 28 C 50 24, 70 24, 74 28 L 70 58 L 50 58 Z", fillKey: "shirt" },
           { type: "ellipse", cx: 60, cy: 42, rx: 8.5, ry: 5.5, fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
           { type: "path", d: "M 50 54 L 70 54 L 68 65 L 52 65 Z", fillKey: "shorts" },
@@ -954,17 +957,17 @@ export const POSE_RIGS = {
     floor: { cx: 60, y: 94, rx: 44, lineHalfW: 50 },
     props: [{ type: "box_bench", x: 12, y: 62, w: 28, h: 32 }],
     parts: [
+      { type: "circle", cx: 34, cy: 62, r: 3.2, fillKey: "skin" },
+      { type: "limb", x1: 54, y1: 76, x2: 92, y2: 88, w1: 10, w2: 5.8, colorKey: "skin" },
+      { type: "shoe", x: 95, y: 89 },
       {
         type: "group",
         pivot: "48px 66px",
         anim: "rigBenchDipBody 2.2s ease-in-out infinite",
         children: [
           { type: "limb", x1: 48, y1: 48, x2: 34, y2: 62, w1: 8, w2: 5.6, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
-          { type: "circle", cx: 34, cy: 62, r: 3, fillKey: "skin" },
           { type: "path", d: "M 42 42 L 54 42 L 56 72 L 42 72 Z", fillKey: "shirt" },
           { type: "path", d: "M 42 68 L 58 68 L 58 78 L 42 78 Z", fillKey: "shorts" },
-          { type: "limb", x1: 54, y1: 74, x2: 92, y2: 88, w1: 10, w2: 5.8, colorKey: "skin" },
-          { type: "shoe", x: 95, y: 89 },
           { type: "head", cx: 48, cy: 32, r: 7.8, profile: "side" },
         ],
       },
@@ -1077,12 +1080,13 @@ export const POSE_RIGS = {
         pivot: "60px 92px",
         anim: "rigDownDogBreath 3s ease-in-out infinite",
         children: [
-          { type: "limb", x1: 54, y1: 32, x2: 22, y2: 90, w1: 10.8, w2: 6, colorKey: "shorts", muscleGlow: true, muscleColor: "#34d399" },
-          { type: "shoe", x: 20, y: 91, flip: true },
-          { type: "path", d: "M 52 30 L 60 32 L 80 62 L 68 66 Z", fillKey: "shirt" },
-          { type: "limb", x1: 74, y1: 63, x2: 96, y2: 90, w1: 7.8, w2: 5.2, colorKey: "skin" },
+          { type: "limb", x1: 54, y1: 32, x2: 24, y2: 90, w1: 10.2, w2: 6, colorKey: "shorts" },
+          { type: "shoe", x: 22, y: 91, flip: true },
+          { type: "path", d: "M 50 30 L 60 32 L 78 62 L 66 66 Z", fillKey: "shirt" },
+          { type: "ellipse", cx: 64, cy: 48, rx: 6.5, ry: 3.5, transform: "rotate(56 64 48)", fillKey: "emerald", muscleBadge: true, muscleAnim: "exMuscleGlow 3s ease-in-out infinite" },
+          { type: "limb", x1: 74, y1: 63, x2: 96, y2: 90, w1: 7.4, w2: 5.2, colorKey: "skin" },
           { type: "ellipse", cx: 98, cy: 91.5, rx: 4.4, ry: 2, fillKey: "skin" },
-          { type: "head", cx: 74, cy: 58, r: 7.2, profile: "side" },
+          { type: "head", cx: 70, cy: 70, r: 7.4, profile: "side" },
         ],
       },
     ],
@@ -1131,26 +1135,21 @@ export const POSE_RIGS = {
 
   stretch: {
     tempo: "3.2s ease-in-out infinite",
-    floor: { cx: 62, y: 92, rx: 44, lineHalfW: 50 },
+    floor: { cx: 60, y: 92, rx: 46, lineHalfW: 52 },
     props: [],
     parts: [
-      { type: "limb", x1: 46, y1: 80, x2: 20, y2: 84, w1: 11.2, w2: 6.8, colorKey: "shorts", muscleGlow: true, muscleColor: "#34d399" },
-      { type: "shoe", x: 18, y: 84.5, flip: true, angle: -8 },
+      { type: "limb", x1: 44, y1: 84, x2: 96, y2: 86, w1: 11, w2: 6, colorKey: "shorts", muscleGlow: true, muscleColor: "#34d399" },
+      { type: "shoe", x: 99, y: 85, angle: -82 },
+      { type: "path", d: "M 34 74 L 52 74 L 52 88 L 32 88 Z", fillKey: "shorts" },
       {
         type: "group",
-        pivot: "45px 78px",
-        anim: "rigStretchTorso 3.2s ease-in-out infinite",
+        pivot: "42px 82px",
+        anim: "rigStretchFold 3.2s ease-in-out infinite",
         children: [
-          { type: "path", d: "M 42 78 Q 62 76 76 46 L 66 42 Q 54 66 38 68 Z", fillKey: "shirt" },
-          {
-            type: "group",
-            pivot: "72px 48px",
-            anim: "rigStretchArm 3.2s ease-in-out infinite",
-            children: [
-              { type: "limb", x1: 72, y1: 48, x2: 84, y2: 84, w1: 7.8, w2: 5.6, colorKey: "skin" },
-            ],
-          },
-          { type: "head", cx: 82, cy: 34, r: 8.2, profile: "side" },
+          { type: "path", d: "M 36 46 L 52 46 L 49 80 L 34 80 Z", fillKey: "shirt" },
+          { type: "ellipse", cx: 43, cy: 64, rx: 5, ry: 7.5, fillKey: "emerald", muscleBadge: true, muscleAnim: "exMuscleGlow 3.2s ease-in-out infinite" },
+          { type: "limb", x1: 48, y1: 52, x2: 82, y2: 72, w1: 7.6, w2: 5.2, colorKey: "skin" },
+          { type: "head", cx: 45, cy: 36, r: 8, profile: "side" },
         ],
       },
     ],
@@ -1175,7 +1174,7 @@ export const POSE_RIGS = {
           {
             type: "group",
             pivot: "46px 35px",
-            anim: "rigBurpeeArms 1.9s cubic-bezier(0.32,0,0.24,1) infinite",
+            anim: "rigBurpeeArmL 1.9s cubic-bezier(0.32,0,0.24,1) infinite",
             children: [
               { type: "limb", x1: 46, y1: 35, x2: 34, y2: 51, w1: 8, w2: 6, colorKey: "skin" },
               { type: "limb", x1: 34, y1: 51, x2: 29, y2: 66, w1: 6, w2: 4.6, colorKey: "skin" },
@@ -1184,7 +1183,7 @@ export const POSE_RIGS = {
           {
             type: "group",
             pivot: "74px 35px",
-            anim: "rigBurpeeArms 1.9s cubic-bezier(0.32,0,0.24,1) infinite",
+            anim: "rigBurpeeArmR 1.9s cubic-bezier(0.32,0,0.24,1) infinite",
             children: [
               { type: "limb", x1: 74, y1: 35, x2: 86, y2: 51, w1: 8, w2: 6, colorKey: "skin" },
               { type: "limb", x1: 86, y1: 51, x2: 91, y2: 66, w1: 6, w2: 4.6, colorKey: "skin" },
@@ -1258,17 +1257,131 @@ export const POSE_RIGS = {
       },
     ],
   },
+
+  // ================================================================
+  // 8. POSTURE-SPECIFIC RIGS (Standing Mobility, Quadruped, Lateral)
+  // ================================================================
+  standing_stretch: {
+    tempo: "2.8s ease-in-out infinite",
+    floor: { cx: 60, y: 98, rx: 28, lineHalfW: 44 },
+    props: [],
+    parts: [
+      { type: "limb", x1: 54, y1: 63, x2: 52, y2: 95, w1: 11.2, w2: 6, colorKey: "shorts" },
+      { type: "limb", x1: 66, y1: 63, x2: 68, y2: 95, w1: 11.2, w2: 6, colorKey: "shorts" },
+      { type: "shoe", x: 50, y: 96, flip: true },
+      { type: "shoe", x: 70, y: 96 },
+      {
+        type: "group",
+        pivot: "47px 35px",
+        anim: "rigStandArmL 2.8s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 47, y1: 35, x2: 33, y2: 49, w1: 8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#34d399" },
+          { type: "limb", x1: 33, y1: 49, x2: 26, y2: 37, w1: 5.8, w2: 4.6, colorKey: "skin" },
+        ],
+      },
+      {
+        type: "group",
+        pivot: "73px 35px",
+        anim: "rigStandArmR 2.8s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 73, y1: 35, x2: 87, y2: 49, w1: 8, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#34d399" },
+          { type: "limb", x1: 87, y1: 49, x2: 94, y2: 37, w1: 5.8, w2: 4.6, colorKey: "skin" },
+        ],
+      },
+      { type: "path", d: "M 47 31 C 51 28, 69 28, 73 31 L 70 62 L 50 62 Z", fillKey: "shirt" },
+      { type: "ellipse", cx: 60, cy: 42, rx: 9, ry: 4.5, fillKey: "emerald", muscleBadge: true, muscleAnim: "exMuscleGlow 2.8s ease-in-out infinite" },
+      { type: "path", d: "M 50 58 L 70 58 L 69 69 L 51 69 Z", fillKey: "shorts" },
+      { type: "rect", x: 56.5, y: 24, width: 7, height: 7, rx: 3.5, fillKey: "skin" },
+      { type: "head", cx: 60, cy: 18.5, r: 8.6, profile: "front" },
+    ],
+  },
+
+  quadruped: {
+    tempo: "2.4s ease-in-out infinite",
+    floor: { cx: 60, y: 92, rx: 46, lineHalfW: 52 },
+    props: [],
+    parts: [
+      { type: "limb", x1: 42, y1: 60, x2: 36, y2: 88, w1: 10.6, w2: 7.4, colorKey: "shortsFar" },
+      { type: "limb", x1: 36, y1: 88, x2: 18, y2: 88, w1: 7.2, w2: 5.4, colorKey: "skinFar" },
+      { type: "limb", x1: 76, y1: 56, x2: 78, y2: 88, w1: 7.8, w2: 5.2, colorKey: "skinFar" },
+      {
+        type: "group",
+        pivot: "42px 60px",
+        anim: "rigQuadrupedLeg 2.4s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 42, y1: 60, x2: 14, y2: 60, w1: 10.6, w2: 6, colorKey: "shorts", muscleGlow: true, muscleColor: "#34d399" },
+          { type: "shoe", x: 12, y: 60, flip: true },
+        ],
+      },
+      { type: "path", d: "M 38 52 L 80 50 C 84 52, 83 62, 78 63 L 38 64 C 34 63, 34 54, 38 52 Z", fillKey: "shirt" },
+      { type: "ellipse", cx: 59, cy: 57, rx: 12, ry: 3.8, fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.4s ease-in-out infinite" },
+      {
+        type: "group",
+        pivot: "78px 54px",
+        anim: "rigQuadrupedArm 2.4s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 78, y1: 54, x2: 102, y2: 52, w1: 7.8, w2: 5.2, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+        ],
+      },
+      { type: "ellipse", cx: 79, cy: 89.5, rx: 4.4, ry: 2, fillKey: "skin" },
+      { type: "head", cx: 88, cy: 46, r: 7.8, profile: "side" },
+    ],
+  },
+
+  side_plank: {
+    tempo: "2.6s ease-in-out infinite",
+    floor: { cx: 60, y: 92, rx: 46, lineHalfW: 52 },
+    props: [],
+    parts: [
+      { type: "limb", x1: 80, y1: 60, x2: 80, y2: 86, w1: 8.2, w2: 5.6, colorKey: "skin", muscleGlow: true, muscleColor: "#38bdf8" },
+      { type: "limb", x1: 80, y1: 86, x2: 96, y2: 88, w1: 5.6, w2: 4.8, colorKey: "skin" },
+      {
+        type: "group",
+        pivot: "16px 88px",
+        anim: "rigSidePlankBreath 2.6s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 44, y1: 70, x2: 16, y2: 87, w1: 10.4, w2: 6, colorKey: "shorts" },
+          { type: "shoe", x: 15, y: 88, flip: true, angle: -18 },
+          { type: "path", d: "M 42 64 L 82 52 C 86 55, 85 64, 79 65 L 44 76 C 38 75, 38 66, 42 64 Z", fillKey: "shirt" },
+          { type: "ellipse", cx: 62, cy: 64, rx: 12, ry: 3.8, transform: "rotate(-16 62 64)", fillKey: "muscle", muscleBadge: true, muscleAnim: "exMuscleGlow 2.6s ease-in-out infinite" },
+          { type: "limb", x1: 78, y1: 56, x2: 78, y2: 28, w1: 7.4, w2: 5.2, colorKey: "skin", muscleGlow: true, muscleColor: "#22d3ee" },
+          { type: "head", cx: 90, cy: 48, r: 7.8, profile: "front" },
+        ],
+      },
+    ],
+  },
+
+  side_lying: {
+    tempo: "2.2s ease-in-out infinite",
+    floor: { cx: 60, y: 92, rx: 48, lineHalfW: 52 },
+    props: [],
+    parts: [
+      { type: "limb", x1: 60, y1: 82, x2: 98, y2: 86, w1: 10.2, w2: 6, colorKey: "shortsFar" },
+      { type: "shoe", x: 100, y: 86 },
+      { type: "path", d: "M 28 74 L 62 76 L 62 88 L 28 88 Z", fillKey: "shirt" },
+      { type: "path", d: "M 58 76 L 72 76 L 72 88 L 58 88 Z", fillKey: "shorts" },
+      { type: "ellipse", cx: 66, cy: 76, rx: 6, ry: 4, fillKey: "emerald", muscleBadge: true, muscleAnim: "exMuscleGlow 2.2s ease-in-out infinite" },
+      { type: "limb", x1: 30, y1: 84, x2: 18, y2: 88, w1: 7.2, w2: 5, colorKey: "skin" },
+      { type: "head", cx: 20, cy: 76, r: 7.6, profile: "side" },
+      {
+        type: "group",
+        pivot: "66px 79px",
+        anim: "rigSideLyingLeg 2.2s ease-in-out infinite",
+        children: [
+          { type: "limb", x1: 66, y1: 79, x2: 102, y2: 78, w1: 10.4, w2: 5.8, colorKey: "skin", muscleGlow: true, muscleColor: "#34d399" },
+          { type: "shoe", x: 104, y: 78 },
+        ],
+      },
+    ],
+  },
 };
 
 export const POSE_RIG_KEYS = Object.keys(POSE_RIGS);
 
 /**
  * Returns the exact biomechanical rig config for a pose key.
- * Throws a clear error in development if an unknown rig key is requested rather
- * than silently falling back to a standing/floating figure.
+ * Returns null if unknown so no exercise ever silently falls back to a wrong posture.
  */
 export function getPoseRig(poseKey) {
-  const rig = POSE_RIGS[poseKey];
-  if (rig) return rig;
-  return POSE_RIGS.jumping_jacks;
+  return POSE_RIGS[poseKey] || null;
 }

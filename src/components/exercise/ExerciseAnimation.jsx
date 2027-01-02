@@ -195,12 +195,22 @@ function renderProp(prop, idx, isLight) {
     }
     case "wall": {
       const { side = "left", floorY = 96 } = prop;
-      const x = side === "left" ? 6 : 100;
-      const w = 14;
-      const edgeX = side === "left" ? x + w : x;
       const fill = isLight ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.16)";
       const edge = isLight ? "#334155" : "#cbd5e1";
       const hatch = isLight ? "rgba(51,65,85,0.24)" : "rgba(226,232,240,0.18)";
+      if (side === "back") {
+        return (
+          <g key={key}>
+            <rect x="20" y="6" width="80" height={floorY - 6} rx="4" fill={fill} stroke={edge} strokeWidth="1.4" strokeOpacity="0.45" />
+            {[22, 38, 54, 70, 86].map((y) => (
+              <line key={y} x1="24" y1={y} x2="96" y2={y - 8} stroke={hatch} strokeWidth="1.1" strokeLinecap="round" />
+            ))}
+          </g>
+        );
+      }
+      const x = side === "left" ? 6 : 100;
+      const w = 14;
+      const edgeX = side === "left" ? x + w : x;
       return (
         <g key={key}>
           <rect x={x} y="6" width={w} height={floorY - 6} rx="2" fill={fill} />
