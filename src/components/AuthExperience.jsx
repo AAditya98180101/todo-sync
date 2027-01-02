@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { THEMES, THEME_CATEGORIES, getPatternStyle } from "../data/themes";
+import { useDialogA11y } from "../utils/useDialogA11y";
 
 function GoogleIcon({ size = "w-5 h-5" }) {
   return (
@@ -122,14 +123,21 @@ export default function AuthExperience({
     ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800"
     : "bg-white/10 hover:bg-white/15 border-white/15 text-white";
 
+  const themeDrawerRef = useDialogA11y(showThemeDrawer, () => setShowThemeDrawer(false));
+
   const themeDrawer = showThemeDrawer && (
     <div
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={() => setShowThemeDrawer(false)}
     >
       <div
+        ref={themeDrawerRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Choose theme"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full sm:max-w-xl max-h-[82dvh] rounded-t-3xl sm:rounded-3xl border p-5 overflow-y-auto shadow-2xl animate-page-in ${
+        className={`w-full sm:max-w-xl max-h-[82dvh] rounded-t-3xl sm:rounded-3xl border p-5 overflow-y-auto shadow-2xl animate-page-in outline-none ${
           isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
         }`}
       >

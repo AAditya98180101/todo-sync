@@ -54,4 +54,29 @@ describe("backup JSON validation", () => {
       hasTheme: true,
     });
   });
+
+  it("rejects non-object JSON arrays, invalid lists, and invalid themePreferences.uiPrefs", () => {
+    expect(() => parseBackupJson("[]")).toThrow(/expected a JSON object/i);
+    expect(() =>
+      parseBackupJson(JSON.stringify({ lists: [{ id: "1" }] }))
+    ).toThrow(/missing a valid "name"/i);
+    expect(() =>
+      parseBackupJson(JSON.stringify({ themePreferences: { uiPrefs: "bad" } }))
+    ).toThrow(/uiPrefs/i);
+    expect(() =>
+      parseBackupJson(JSON.stringify({ tasks: "not-an-array" }))
+    ).toThrow(/must be an array/i);
+  });
+
+  it("accepts partial backups containing only theme preferences", () => {
+    const parsed = parseBackupJson(
+      JSON.stringify({ themePreferences: { themeId: "ocean" } })
+    );
+    expect(parsed.hasTasks).toBe(false);
+    expect(summarizeBackupData(parsed)).toMatchObject({
+      taskCount: 0,
+      hasTheme: true,
+      hasFitness: false,
+    });
+  });
 });

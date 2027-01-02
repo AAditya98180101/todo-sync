@@ -18,7 +18,6 @@ import {
   Share2,
   Mic,
   MicOff,
-  Repeat,
   Volume2,
   Sparkles,
   X,
@@ -28,8 +27,6 @@ import {
   Target,
   Droplets,
   StickyNote,
-  Sliders,
-  User,
   Shield,
   Trophy,
   EyeOff,
@@ -39,7 +36,6 @@ import {
   Wifi,
   WifiOff,
   Grid,
-  Edit3,
   AlertCircle,
   ArrowLeft,
   RefreshCw,
@@ -239,9 +235,10 @@ export default function MobileApp({
     : activeView;
 
   const todayKey = getTodayKey();
+  const [nowMs] = useState(() => Date.now());
   const isOverdue = (task) => {
     if (task.completed) return false;
-    if (task.alarmAt && new Date(task.alarmAt).getTime() < Date.now()) return true;
+    if (task.alarmAt && new Date(task.alarmAt).getTime() < nowMs) return true;
     if (task.dueDate && task.dueDate < todayKey) return true;
     return false;
   };
@@ -1016,6 +1013,9 @@ export default function MobileApp({
       {showAddSheet && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end animate-modal-backdrop" onClick={() => setShowAddSheet(false)}>
           <form
+            role="dialog"
+            aria-modal="true"
+            aria-label="New Task"
             onSubmit={onSubmitMobileTask}
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-h-[90dvh] overflow-y-auto safe-bottom rounded-t-3xl border-t p-4 pb-6 space-y-3.5 shadow-2xl animate-sheet-up ${
@@ -1145,6 +1145,9 @@ export default function MobileApp({
       {showListSheet && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-end" onClick={() => setShowListSheet(false)}>
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shared and Custom Lists"
             onClick={(e) => e.stopPropagation()}
             className={`w-full max-h-[88dvh] overflow-y-auto safe-bottom rounded-t-3xl border-t p-5 pb-7 space-y-5 shadow-2xl animate-page-in ${
               isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"

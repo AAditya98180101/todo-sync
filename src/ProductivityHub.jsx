@@ -23,7 +23,6 @@ import {
   Pin,
   Search,
   Trophy,
-  Check,
   StickyNote,
   Target,
   Award,
@@ -98,14 +97,21 @@ export function FocusMode({
 
   // Reset & sync focus log on user change / cloud snapshot
   useEffect(() => {
+    let active = true;
     const today = getTodayKey();
     const local = readJsonStorage(focusKey, { todayDate: today, todayMins: 0, sessions: 0, updatedAt: 0 });
     const normalized =
       local.todayDate !== today ? { ...local, todayDate: today, todayMins: 0 } : local;
-    setFocusLog(normalized);
+    queueMicrotask(() => {
+      if (active) setFocusLog(normalized);
+    });
     writeJsonStorage(focusKey, normalized);
 
-    if (!user || isGuest) return;
+    if (!user || isGuest) {
+      return () => {
+        active = false;
+      };
+    }
     const unsub = onSnapshot(
       doc(db, "focusLogs", user.uid),
       (snap) => {
@@ -125,8 +131,16 @@ export function FocusMode({
       },
       () => {}
     );
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [user, isGuest, focusKey]);
+
+  const volumeRef = useRef(volume);
+  useEffect(() => {
+    volumeRef.current = volume;
+  }, [volume]);
 
   // Ambient Sound Controller
   useEffect(() => {
@@ -147,7 +161,7 @@ export function FocusMode({
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
       const gain = ctx.createGain();
-      gain.gain.value = volume * 0.4;
+      gain.gain.value = volumeRef.current * 0.4;
       gain.connect(ctx.destination);
 
       if (soundType === "drone") {
@@ -251,7 +265,6 @@ export function FocusMode({
   useEffect(() => {
     if (!running || secondsLeft > 0 || handledZeroRef.current) return;
     handledZeroRef.current = true;
-    setRunning(false);
 
     if (typeof playAlarmSound === "function") playAlarmSound();
 
@@ -265,7 +278,6 @@ export function FocusMode({
         sessions: (focusLog.sessions || 0) + 1,
         updatedAt: Date.now(),
       };
-      setFocusLog(nextLog);
       writeJsonStorage(focusKey, nextLog);
       if (user && !isGuest) {
         setDoc(doc(db, "focusLogs", user.uid), nextLog, { merge: true }).catch(() => {});
@@ -276,16 +288,23 @@ export function FocusMode({
       if (typeof notifyExternal === "function") {
         notifyExternal("Focus Session Done! 🎯", `Great job! +25 XP earned. Take a ${preset.brk}m break.`);
       }
-      setMode("break");
-      setSecondsLeft(preset.brk * 60);
-      setTotalSeconds(preset.brk * 60);
+      queueMicrotask(() => {
+        setRunning(false);
+        setFocusLog(nextLog);
+        setMode("break");
+        setSecondsLeft(preset.brk * 60);
+        setTotalSeconds(preset.brk * 60);
+      });
     } else {
       if (typeof notifyExternal === "function") {
         notifyExternal("Break Over! ⚡", "Ready for your next study session?");
       }
-      setMode("work");
-      setSecondsLeft(preset.work * 60);
-      setTotalSeconds(preset.work * 60);
+      queueMicrotask(() => {
+        setRunning(false);
+        setMode("work");
+        setSecondsLeft(preset.work * 60);
+        setTotalSeconds(preset.work * 60);
+      });
     }
   }, [running, secondsLeft, mode, totalSeconds, focusLog, preset, focusKey, user, isGuest, playAlarmSound, notifyExternal, privacyReady, hideLeaderboard]);
 
@@ -568,9 +587,16 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
       habits: DEFAULT_HABITS,
       updatedAt: 0,
     });
-    setData(local);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setData(local);
+    });
 
-    if (!user || isGuest) return;
+    if (!user || isGuest) {
+      return () => {
+        active = false;
+      };
+    }
     const unsub = onSnapshot(
       doc(db, "habitsProfiles", user.uid),
       (snap) => {
@@ -853,8 +879,16 @@ export function NotesMode({ user, isGuest = false, isLight = false, onConvertToT
   const [editColor, setEditColor] = useState("amber");
 
   useEffect(() => {
-    setNotes(readJsonStorage(notesKey, []));
-    if (!user || isGuest) return;
+    let active = true;
+    const localNotes = readJsonStorage(notesKey, []);
+    queueMicrotask(() => {
+      if (active) setNotes(localNotes);
+    });
+    if (!user || isGuest) {
+      return () => {
+        active = false;
+      };
+    }
     const q = query(collection(db, "notes"), where("userId", "==", user.uid));
     const unsub = onSnapshot(
       q,
@@ -1191,9 +1225,16 @@ export function DashboardMode({
   const [habitsState, setHabitsState] = useState(() => readJsonStorage(habitsKey, {}));
 
   useEffect(() => {
-    setFit(readJsonStorage(fitnessKey, {}));
-    setFocus(readJsonStorage(focusKey, {}));
-    setHabitsState(readJsonStorage(habitsKey, {}));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setFit(readJsonStorage(fitnessKey, {}));
+      setFocus(readJsonStorage(focusKey, {}));
+      setHabitsState(readJsonStorage(habitsKey, {}));
+    });
+    return () => {
+      active = false;
+    };
   }, [fitnessKey, focusKey, habitsKey]);
 
   const [filled, setFilled] = useState(false);
@@ -1241,17 +1282,23 @@ export function DashboardMode({
 
   const [leaders, setLeaders] = useState([]);
   useEffect(() => {
+    let active = true;
     if (!user || isGuest) {
-      setLeaders([
-        {
-          id: "guest",
-          name: "You (Guest)",
-          xp: fit.xp || 0,
-          level: lvl.level,
-          workouts: getLeaderboardWorkouts(fit),
-        },
-      ]);
-      return;
+      queueMicrotask(() => {
+        if (!active) return;
+        setLeaders([
+          {
+            id: "guest",
+            name: "You (Guest)",
+            xp: fit.xp || 0,
+            level: lvl.level,
+            workouts: getLeaderboardWorkouts(fit),
+          },
+        ]);
+      });
+      return () => {
+        active = false;
+      };
     }
 
     // Privacy guard: NEVER write to public leaderboard before remote hideFromLeaderboard is loaded
@@ -1286,7 +1333,7 @@ export function DashboardMode({
     return () => unsub();
   }, [user, isGuest, fit, lvl.level, privacyReady, hideLeaderboard]);
 
-  const hour = new Date().getHours();
+  const [hour] = useState(() => new Date().getHours());
   const greeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
 
   const cardBg = isLight

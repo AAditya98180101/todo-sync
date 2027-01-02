@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X, Play, Pause, RotateCcw, Wind } from "lucide-react";
 import { BREATH_PHASES } from "../data/fitnessDisciplines";
+import { useDialogA11y } from "../utils/useDialogA11y";
 
 export default function BreathworkModal({ open, onClose, isLight = false }) {
   const [running, setRunning] = useState(false);
@@ -10,8 +11,10 @@ export default function BreathworkModal({ open, onClose, isLight = false }) {
 
   const phaseRef = useRef(phaseIdx);
   const secRef = useRef(secLeft);
-  phaseRef.current = phaseIdx;
-  secRef.current = secLeft;
+  useEffect(() => {
+    phaseRef.current = phaseIdx;
+    secRef.current = secLeft;
+  }, [phaseIdx, secLeft]);
 
   useEffect(() => {
     if (!open || !running) return;
@@ -34,6 +37,8 @@ export default function BreathworkModal({ open, onClose, isLight = false }) {
     return () => clearInterval(id);
   }, [open, running]);
 
+  const dialogRef = useDialogA11y(open, onClose);
+
   if (!open) return null;
 
   const phase = BREATH_PHASES[phaseIdx];
@@ -54,8 +59,13 @@ export default function BreathworkModal({ open, onClose, isLight = false }) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Box Breathing"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl space-y-5 animate-modal-spring ${
+        className={`w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl space-y-5 animate-modal-spring outline-none ${
           isLight
             ? "bg-white border-slate-200 text-slate-900"
             : "bg-slate-950/95 border-white/15 text-white"

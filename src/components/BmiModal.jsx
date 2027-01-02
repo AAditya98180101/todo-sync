@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
   Activity,
   X,
@@ -20,6 +20,7 @@ import {
   convertBmiProfileUnit,
 } from "../utils/bmi";
 import { getTodayKey } from "../utils/date";
+import { useDialogA11y } from "../utils/useDialogA11y";
 
 function WeightHistoryChart({ entries = [], unit = "metric", isLight = false, onDelete }) {
   const [metric, setMetric] = useState("weight"); // "weight" | "bmi"
@@ -185,14 +186,7 @@ export default function BmiModal({
 }) {
   const [logSaved, setLogSaved] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const dialogRef = useDialogA11y(open, onClose);
 
   if (!open) return null;
 
@@ -235,8 +229,13 @@ export default function BmiModal({
       className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-modal-backdrop"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Smart BMI, Calories and Trend"
         onClick={(e) => e.stopPropagation()}
-        className={`ex-sheet-up animate-modal-spring w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl ${
+        className={`ex-sheet-up animate-modal-spring w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl outline-none ${
           isLight
             ? "bg-white border-slate-200 text-slate-900"
             : "bg-slate-950/95 border-white/15 text-white"

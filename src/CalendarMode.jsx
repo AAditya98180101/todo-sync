@@ -340,7 +340,7 @@ export default function CalendarMode({
   const themeLocalKey = `todo_sync_cal_theme_v1`;
   const fitnessKey = getFitnessStorageKey(user?.uid);
 
-  const today = new Date();
+  const [today] = useState(() => new Date());
   const todayKey = getTodayKey();
   const todayBs = adKeyToBs(todayKey) || { year: 2083, month: 8, day: 15 };
 
@@ -373,8 +373,14 @@ export default function CalendarMode({
 
   const [workoutDates, setWorkoutDates] = useState([]);
   useEffect(() => {
+    let active = true;
     const f = readJsonStorage(fitnessKey, null);
-    setWorkoutDates(Array.isArray(f?.completedDates) ? f.completedDates : []);
+    queueMicrotask(() => {
+      if (active) setWorkoutDates(Array.isArray(f?.completedDates) ? f.completedDates : []);
+    });
+    return () => {
+      active = false;
+    };
   }, [fitnessKey]);
 
   useEffect(() => {
@@ -384,10 +390,17 @@ export default function CalendarMode({
   }, [calThemeKey, themeLocalKey]);
 
   useEffect(() => {
+    let active = true;
     const localSaved = readJsonStorage(eventsLocalKey, []);
-    setEvents(localSaved);
+    queueMicrotask(() => {
+      if (active) setEvents(localSaved);
+    });
 
-    if (!user || isGuest) return;
+    if (!user || isGuest) {
+      return () => {
+        active = false;
+      };
+    }
 
     const q = query(collection(db, "events"), where("userId", "==", user.uid));
     const unsub = onSnapshot(

@@ -4,6 +4,7 @@ import ExerciseVisual from "./ExerciseVisual";
 import GlassSelect from "./GlassSelect";
 import { POSE_OPTIONS, STUDIO_CATEGORIES } from "../exerciseLibrary";
 import { compressImageFile } from "../utils/image";
+import { useDialogA11y } from "../utils/useDialogA11y";
 
 export default function EditExerciseModal({
   open,
@@ -31,30 +32,30 @@ export default function EditExerciseModal({
 
   useEffect(() => {
     if (!open || !exercise) return;
-    setName(exercise.name || "");
-    setCategory(exercise.category || exercise.muscle || "Full Body");
-    setDifficulty(exercise.difficulty || "medium");
-    setMode(exercise.mode === "seconds" ? "seconds" : "reps");
-    setValue(Math.max(1, Number(exercise.value) || 12));
-    setSets(Math.max(1, Number(exercise.sets) || 3));
-    setRest(Math.max(5, Number(exercise.rest) || 20));
-    setLowImpact(Boolean(exercise.lowImpact));
-    setPose(exercise.pose || "jumping_jacks");
-    setTip(exercise.tip || "");
-    setImageUrl(exercise.imageUrl || "");
-    setUploadError("");
-    setPreviewPlaying(true);
-    setPreviewRate(1);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setName(exercise.name || "");
+      setCategory(exercise.category || exercise.muscle || "Full Body");
+      setDifficulty(exercise.difficulty || "medium");
+      setMode(exercise.mode === "seconds" ? "seconds" : "reps");
+      setValue(Math.max(1, Number(exercise.value) || 12));
+      setSets(Math.max(1, Number(exercise.sets) || 3));
+      setRest(Math.max(5, Number(exercise.rest) || 20));
+      setLowImpact(Boolean(exercise.lowImpact));
+      setPose(exercise.pose || "jumping_jacks");
+      setTip(exercise.tip || "");
+      setImageUrl(exercise.imageUrl || "");
+      setUploadError("");
+      setPreviewPlaying(true);
+      setPreviewRate(1);
+    });
+    return () => {
+      active = false;
+    };
   }, [open, exercise]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const dialogRef = useDialogA11y(open, onClose);
 
   if (!open || !exercise) return null;
 
@@ -103,9 +104,14 @@ export default function EditExerciseModal({
       onClick={onClose}
     >
       <form
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Edit Exercise"
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 space-y-4 shadow-2xl animate-modal-spring ${
+        className={`w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 space-y-4 shadow-2xl animate-modal-spring outline-none ${
           isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
         }`}
       >

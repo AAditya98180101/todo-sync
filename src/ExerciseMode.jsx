@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import {
   collection,
   doc,
@@ -50,14 +50,10 @@ import {
   migrateAllLegacyProgress,
 } from "./utils/progressMigration";
 import {
-  getDifficultyRequiredLevel,
   getEffectiveDifficultyForUser,
   getExerciseRequiredLevel,
-  getProgramRequiredLevel,
   isAllUnlocked,
-  isDifficultyUnlocked,
   isExerciseUnlocked,
-  isProgramUnlocked,
 } from "./utils/levelUnlock";
 import {
   Dumbbell,
@@ -66,14 +62,9 @@ import {
   Pause,
   SkipForward,
   Check,
-  Flame,
   Trophy,
   ArrowLeft,
-  Share2,
   Trash2,
-  Clock,
-  ChevronRight,
-  Award,
   Volume2,
   VolumeX,
   Sparkles,
@@ -83,18 +74,13 @@ import {
   ArrowUp,
   ArrowDown,
   Upload,
-  Copy,
-  Activity,
-  Cloud,
-  BookOpen,
   Lock,
-  LogOut,
-  RotateCcw,
-  Unlock,
 } from "lucide-react";
 import EditExerciseModal from "./components/EditExerciseModal";
 import FitnessHubView from "./components/FitnessHubView";
 import BreathworkModal from "./components/BreathworkModal";
+import ExerciseLibraryView from "./components/exercise/ExerciseLibraryView";
+import WorkoutDetailView from "./components/exercise/WorkoutDetailView";
 
 const CalisthenicsGuide = lazy(() => import("./components/CalisthenicsGuide"));
 
@@ -206,16 +192,19 @@ export default function ExerciseMode({
 
   const [stats, setStats] = useState(() => migrateAllLegacyProgress(user?.uid));
   const statsRef = useRef(stats);
-  statsRef.current = stats;
+  useEffect(() => {
+    statsRef.current = stats;
+  }, [stats]);
 
-  const [editingGoal, setEditingGoal] = useState(false);
-
-  const pushStatsToCloud = (nextStats) => {
-    syncFitnessAndLeaderboard(user, isGuest, nextStats, {
-      privacyReady,
-      hideFromLeaderboard: hideLeaderboard,
-    }).catch(() => {});
-  };
+  const pushStatsToCloud = useCallback(
+    (nextStats) => {
+      syncFitnessAndLeaderboard(user, isGuest, nextStats, {
+        privacyReady,
+        hideFromLeaderboard: hideLeaderboard,
+      }).catch(() => {});
+    },
+    [user, isGuest, privacyReady, hideLeaderboard]
+  );
 
   const updateStats = (updater) => {
     setStats((prev) => {
@@ -231,8 +220,11 @@ export default function ExerciseMode({
 
   // Reload & sync fitness profile on user change + listen to global unlock/progress events
   useEffect(() => {
+    let active = true;
     const local = migrateAllLegacyProgress(user?.uid);
-    setStats(local);
+    queueMicrotask(() => {
+      if (active) setStats(local);
+    });
 
     const onFitnessExternalUpdate = () => {
       const latest = readJsonStorage(storageKey, null);
@@ -248,8 +240,13 @@ export default function ExerciseMode({
     window.addEventListener("todo-sync-fitness-updated", onFitnessExternalUpdate);
 
     if (!user || isGuest) {
-      setCloudSynced(false);
-      return () => window.removeEventListener("todo-sync-fitness-updated", onFitnessExternalUpdate);
+      queueMicrotask(() => {
+        if (active) setCloudSynced(false);
+      });
+      return () => {
+        active = false;
+        window.removeEventListener("todo-sync-fitness-updated", onFitnessExternalUpdate);
+      };
     }
 
     const profileRef = doc(db, "fitnessProfiles", user.uid);
@@ -272,10 +269,11 @@ export default function ExerciseMode({
       () => setCloudSynced(false)
     );
     return () => {
+      active = false;
       window.removeEventListener("todo-sync-fitness-updated", onFitnessExternalUpdate);
       unsub();
     };
-  }, [user, isGuest, storageKey]);
+  }, [user, isGuest, storageKey, pushStatsToCloud]);
 
   const bmiProfile = { ...DEFAULT_BMI_PROFILE, ...stats.bmiProfile };
   const bmiResult = calculateBmiData(bmiProfile);
@@ -349,8 +347,16 @@ export default function ExerciseMode({
   const handledZeroRef = useRef(false);
 
   useEffect(() => {
-    setCustomWorkouts(readJsonStorage(customLocalKey, []));
-    if (!user || isGuest) return;
+    let active = true;
+    const localCustom = readJsonStorage(customLocalKey, []);
+    queueMicrotask(() => {
+      if (active) setCustomWorkouts(localCustom);
+    });
+    if (!user || isGuest) {
+      return () => {
+        active = false;
+      };
+    }
     const q = query(collection(db, "workouts"), where("members", "array-contains", user.uid));
     const unsub = onSnapshot(
       q,
@@ -365,7 +371,10 @@ export default function ExerciseMode({
       },
       () => {}
     );
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [user, isGuest, customLocalKey]);
 
   const effectiveLibrary = useMemo(
@@ -403,10 +412,7 @@ export default function ExerciseMode({
   const isPresetCustomized = Boolean(
     activePresetOverrideKey && Array.isArray(stats.programOverrides?.[activePresetOverrideKey])
   );
-  const activeExercises = useMemo(
-    () => getEffectiveWorkoutExercises(activeWorkout, effectiveDiffKey),
-    [activeWorkout, effectiveDiffKey, stats.programOverrides, stats.exerciseOverrides]
-  );
+  const activeExercises = getEffectiveWorkoutExercises(activeWorkout, effectiveDiffKey);
 
   const isPresetTiered = Boolean(activeWorkout?.tieredExercises) && !isPresetCustomized;
   const isMobilityOnly = activeWorkout?.tag === "Warm-Up" || activeWorkout?.tag === "Cool-Down";
@@ -436,8 +442,6 @@ export default function ExerciseMode({
   const streak = computeStreak(stats.completedDates);
   const weekDays = getWeekDays();
   const completedThisWeek = weekDays.filter((d) => (stats.completedDates || []).includes(d.key)).length;
-  const weekPct = Math.min(100, Math.round((completedThisWeek / Math.max(1, stats.weeklyGoal || 4)) * 100));
-  const streakPct = Math.min(100, Math.round((Math.min(streak, 14) / 14) * 100));
 
   const triggerChime = () => {
     if (typeof playAlarmSound === "function") playAlarmSound();
@@ -537,6 +541,11 @@ export default function ExerciseMode({
     }
   }, [secondsLeft, page, phase, isPaused, voiceEnabled]);
 
+  const timerCallbacksRef = useRef({ triggerChime, notifyExternal, handleCompleteExercise });
+  useEffect(() => {
+    timerCallbacksRef.current = { triggerChime, notifyExternal, handleCompleteExercise };
+  });
+
   // Handle phase completion exactly once when secondsLeft hits 0
   useEffect(() => {
     if (page !== "player" || phase === "done" || isPaused || !currentEx) return;
@@ -544,18 +553,22 @@ export default function ExerciseMode({
     if (!needsTimer || secondsLeft > 0 || handledZeroRef.current) return;
 
     handledZeroRef.current = true;
-    if (phase === "rest") {
-      triggerChime();
-      sendBrowserAlert("Rest Over! 💪", `Up next: ${currentEx.name}`, notifyExternal);
-      speakCoach(`Go! ${currentEx.name}`, voiceEnabled);
-      setIsRoundBreak(false);
-      setPhase("work");
-      const nextSec = currentEx.mode === "seconds" ? currentEx.value : 0;
-      setSecondsLeft(nextSec);
-      setPhaseTotalSeconds(Math.max(1, nextSec));
-    } else {
-      handleCompleteExercise(true);
-    }
+    const { triggerChime: chime, notifyExternal: notify, handleCompleteExercise: complete } =
+      timerCallbacksRef.current;
+    queueMicrotask(() => {
+      if (phase === "rest") {
+        chime();
+        sendBrowserAlert("Rest Over! 💪", `Up next: ${currentEx.name}`, notify);
+        speakCoach(`Go! ${currentEx.name}`, voiceEnabled);
+        setIsRoundBreak(false);
+        setPhase("work");
+        const nextSec = currentEx.mode === "seconds" ? currentEx.value : 0;
+        setSecondsLeft(nextSec);
+        setPhaseTotalSeconds(Math.max(1, nextSec));
+      } else {
+        complete(true);
+      }
+    });
   }, [secondsLeft, page, phase, isPaused, currentEx, currentStep, voiceEnabled]);
 
   const startWorkout = () => {
@@ -1042,123 +1055,30 @@ export default function ExerciseMode({
   // ALL EXERCISES LIBRARY MANAGER (EDIT ALL 100+ MOVES)
   // ==========================================================
   if (page === "library") {
-    const customOverrideCount = Object.keys(stats.exerciseOverrides || {}).length;
     return (
-      <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-3 md:py-4 pb-6 md:pb-28">
-        {animKeyframes}
-        {editExerciseModal}
-        <div className="max-w-6xl mx-auto space-y-3 md:space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-3">
-            <button
-              onClick={() => setPage("hub")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl text-xs font-extrabold transition ${subtleBtn}`}
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to Hub
-            </button>
-            {customOverrideCount > 0 && (
-              <button
-                onClick={() => updateStats((prev) => ({ ...prev, exerciseOverrides: {} }))}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${subtleBtn}`}
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset All ({customOverrideCount})
-              </button>
-            )}
-          </div>
-
-          <div className={`rounded-3xl border p-3.5 md:p-5 space-y-3 md:space-y-4 ${cardBg}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-lg md:text-2xl font-black">All Exercises ({effectiveLibrary.length})</h2>
-                <p className={`text-xs mt-0.5 hidden md:block ${subText}`}>
-                  Edit any exercise&apos;s name, reps/seconds, sets, rest, animation pose, photo, or coaching tip. Changes sync across your account.
-                </p>
-              </div>
-              <button
-                onClick={openNewBuilder}
-                className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow shrink-0"
-              >
-                <Plus className="w-4 h-4" /> New Routine
-              </button>
-            </div>
-
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-3 opacity-50" />
-              <input
-                value={libSearch}
-                onChange={(e) => setLibSearch(e.target.value)}
-                placeholder="Search any of the 100+ exercises..."
-                className={`w-full pl-10 pr-4 py-2 md:py-2.5 rounded-xl border text-sm outline-none ${inputCls}`}
-              />
-            </div>
-
-            <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 md:pb-0 md:flex-wrap gap-1.5">
-              {STUDIO_CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setLibCategory(c)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition shrink-0 whitespace-nowrap ${
-                    libCategory === c ? "bg-emerald-600 text-white" : subtleBtn
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredLibrary.map((ex) => {
-                const edited = Boolean(stats.exerciseOverrides?.[ex.id]);
-                const unlocked = isExerciseUnlocked(ex, userLevel, allUnlocked);
-                const reqLv = getExerciseRequiredLevel(ex);
-                return (
-                  <div
-                    key={ex.id}
-                    className={`p-3.5 rounded-2xl border flex items-center gap-3 transition ${
-                      !unlocked
-                        ? isLight
-                          ? "bg-slate-100/70 border-slate-200 opacity-75"
-                          : "bg-white/[0.03] border-white/10 opacity-75"
-                        : edited
-                        ? isLight
-                          ? "bg-amber-50/70 border-amber-300"
-                          : "bg-amber-500/10 border-amber-400/35"
-                        : isLight
-                        ? "bg-slate-50 border-slate-200"
-                        : "bg-white/5 border-white/10"
-                    }`}
-                  >
-                    <ExerciseVisual pose={ex.pose} name={ex.name} category={ex.category || ex.muscle} imageUrl={ex.imageUrl} size="sm" isLight={isLight} />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-bold text-sm truncate">{ex.name}</span>
-                        {!unlocked && (
-                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 flex items-center gap-0.5 shrink-0">
-                            <Lock className="w-2.5 h-2.5" /> Lv. {reqLv}
-                          </span>
-                        )}
-                        {edited && (
-                          <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 shrink-0">
-                            Edited
-                          </span>
-                        )}
-                      </div>
-                      <div className={`text-[11px] mt-0.5 ${subText}`}>
-                        {ex.category} • {ex.value} {ex.mode === "seconds" ? "s" : "reps"} × {ex.sets} sets • {ex.rest}s rest
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setEditExTarget({ scope: "library", exercise: ex })}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0 ${subtleBtn}`}
-                    >
-                      <Edit3 className="w-3.5 h-3.5 text-cyan-500" /> Edit
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
+      <ExerciseLibraryView
+        animKeyframes={animKeyframes}
+        editExerciseModal={editExerciseModal}
+        setPage={setPage}
+        stats={stats}
+        updateStats={updateStats}
+        effectiveLibrary={effectiveLibrary}
+        openNewBuilder={openNewBuilder}
+        libSearch={libSearch}
+        setLibSearch={setLibSearch}
+        STUDIO_CATEGORIES={STUDIO_CATEGORIES}
+        libCategory={libCategory}
+        setLibCategory={setLibCategory}
+        filteredLibrary={filteredLibrary}
+        userLevel={userLevel}
+        allUnlocked={allUnlocked}
+        isLight={isLight}
+        cardBg={cardBg}
+        subText={subText}
+        subtleBtn={subtleBtn}
+        inputCls={inputCls}
+        setEditExTarget={setEditExTarget}
+      />
     );
   }
 
@@ -1490,231 +1410,40 @@ export default function ExerciseMode({
   // SCREEN 2: WORKOUT DETAIL / EXERCISE LIST PREVIEW
   // ==========================================================
   if (page === "detail" && activeWorkout) {
-    const queue = buildWorkoutQueue();
-    const estMins = Math.max(
-      4,
-      Math.round(
-        (queue.reduce((sum, s) => sum + (s.ex.mode === "seconds" ? s.ex.value : s.ex.value * 2.5) + s.ex.rest, 0) +
-          Math.max(0, totalRounds - 1) * 45) /
-          60
-      )
-    );
-    const estCals = Math.round(estMins * (effectiveDiffKey === "hard" ? 9 : effectiveDiffKey === "medium" ? 7 : 5));
-    const isOwner = !activeWorkout.ownerId || activeWorkout.ownerId === (user?.uid || "guest");
-    const programLocked = Boolean(!activeWorkout.isCustom && !isProgramUnlocked(activeWorkout, userLevel, allUnlocked));
-    const reqProgramLv = getProgramRequiredLevel(activeWorkout.id);
-
     return (
-      <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3.5 md:px-6 py-3 md:py-4 pb-6 md:pb-28">
-        {animKeyframes}
-        {bmiModal}
-        {editExerciseModal}
-        <div className="max-w-5xl mx-auto">
-          <button
-            onClick={() => {
-              setDiffLockMsg("");
-              setPage("hub");
-            }}
-            className="flex items-center gap-2 text-sm font-semibold opacity-80 hover:opacity-100 mb-3 md:mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" /> All Programs
-          </button>
-
-          {programLocked && (
-            <div className={`mb-3.5 md:mb-4 p-3.5 md:p-4 rounded-2xl border flex items-center gap-3 text-xs md:text-sm ${isLight ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-amber-500/15 border-amber-500/35 text-amber-200"}`}>
-              <Lock className="w-5 h-5 text-amber-500 shrink-0" />
-              <div>
-                <div className="font-black">Program Locked until Level {reqProgramLv} (You are Level {userLevel})</div>
-                <div className="opacity-85 text-xs mt-0.5">
-                  Complete unlocked Beginner workouts or tasks to earn XP and level up to unlock this program.
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className={`rounded-3xl p-4 md:p-8 bg-gradient-to-r ${activeWorkout.gradient} text-white shadow-xl mb-4 md:mb-6`}>
-            <div className="flex flex-wrap items-start justify-between gap-3 md:gap-4">
-              <div>
-                <span className="text-[11px] md:text-xs font-bold uppercase tracking-wider bg-black/25 px-2.5 md:px-3 py-1 rounded-full">
-                  {isPresetTiered || isMobilityOnly ? "Circuit" : "Per-Exercise Sets"} • {totalRounds} {totalRounds === 1 ? "Round" : "Rounds"}
-                  {isPresetCustomized ? " • Customized" : ""}
-                </span>
-                <h2 className="text-2xl md:text-4xl font-black mt-1.5 md:mt-2">{activeWorkout.name}</h2>
-                <p className="text-white/90 text-xs md:text-sm mt-1">
-                  {queue.length} total sets across {activeExercises.length} exercises.
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5 mt-3 md:mt-4 text-[11px] md:text-xs font-bold">
-                  <span className="bg-black/25 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">{activeExercises.length} Exercises</span>
-                  <span className="bg-black/25 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">{queue.length} Total Sets</span>
-                  <span className="bg-black/25 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" /> ~{estMins} min
-                  </span>
-                  <span className="bg-black/25 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full flex items-center gap-1">
-                    <Flame className="w-3.5 h-3.5" /> ~{estCals} kcal
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={() => openEditBuilder(activeWorkout, false)}
-                  className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-bold flex items-center gap-1.5 transition"
-                >
-                  <Edit3 className="w-4 h-4" /> Edit Routine
-                </button>
-                {!activeWorkout.isCustom && (
-                  <button
-                    onClick={() => openEditBuilder(activeWorkout, true)}
-                    className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-bold flex items-center gap-1.5 transition"
-                  >
-                    <Copy className="w-4 h-4" /> Copy
-                  </button>
-                )}
-                {isPresetCustomized && (
-                  <button
-                    onClick={() => resetPresetWorkout(activeWorkout)}
-                    className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-bold flex items-center gap-1.5 transition"
-                  >
-                    <RotateCcw className="w-4 h-4" /> Reset
-                  </button>
-                )}
-                {activeWorkout.shareCode && (
-                  <button
-                    onClick={() => copyShareCode(activeWorkout.shareCode)}
-                    className="px-3 py-1.5 md:px-3.5 md:py-2 rounded-xl bg-black/25 hover:bg-black/40 text-xs font-bold flex items-center gap-1.5 transition"
-                  >
-                    {copiedCode ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-                    {copiedCode ? "Copied!" : `Code: ${activeWorkout.shareCode}`}
-                  </button>
-                )}
-                {activeWorkout.isCustom && (
-                  <button
-                    onClick={() => deleteCustomWorkout(activeWorkout)}
-                    className="p-2 rounded-xl bg-black/25 hover:bg-rose-600 transition"
-                    title={isOwner ? "Delete workout" : "Leave shared workout"}
-                    aria-label={isOwner ? "Delete workout" : "Leave shared workout"}
-                  >
-                    {isOwner ? <Trash2 className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {activeWorkout.tieredExercises && (
-              <>
-                <div className="flex flex-wrap items-center gap-2 mt-3.5 md:mt-5">
-                  {Object.entries(DIFFICULTIES).map(([key, cfg]) => {
-                    const diffUnlocked = isDifficultyUnlocked(key, userLevel, allUnlocked);
-                    const reqDiffLv = getDifficultyRequiredLevel(key);
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => {
-                          if (!diffUnlocked) {
-                            setDiffLockMsg(`${cfg.label} unlocks at Level ${reqDiffLv} (You are Level ${userLevel}). Complete workouts or tasks to earn XP!`);
-                            return;
-                          }
-                          setDiffLockMsg("");
-                          updateStats((s) => ({ ...s, difficulty: key }));
-                        }}
-                        className={`px-3.5 md:px-4 py-1.5 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 whitespace-nowrap ${
-                          effectiveDiffKey === key
-                            ? "bg-white text-slate-900 shadow"
-                            : diffUnlocked
-                            ? "bg-black/25 text-white/90 hover:bg-black/35"
-                            : "bg-black/20 text-white/65 border border-white/15"
-                        }`}
-                      >
-                        {!diffUnlocked && <Lock className="w-3 h-3 shrink-0" />}
-                        {cfg.label} ({getEffectiveWorkoutExercises(activeWorkout, key).length})
-                      </button>
-                    );
-                  })}
-                </div>
-                {diffLockMsg && (
-                  <div className="mt-2.5 px-3 py-2 rounded-xl bg-black/35 border border-white/20 text-xs font-bold text-amber-200 flex items-center gap-2">
-                    <Lock className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-                    <span>{diffLockMsg}</span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 md:gap-3.5 mb-5 md:mb-8">
-            {activeExercises.map((ex, idx) => (
-              <div
-                key={ex.id || idx}
-                className={`rounded-2xl border p-3 md:p-4 flex items-center gap-3 md:gap-3.5 hover:border-emerald-400/50 transition ${cardBg}`}
-              >
-                <ExerciseVisual pose={ex.pose} name={ex.name} category={ex.category || ex.muscle} imageUrl={ex.imageUrl} size="sm" active isLight={isLight} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm md:text-base truncate">
-                      {idx + 1}. {ex.name}
-                    </span>
-                    {ex.lowImpact && (
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                          isLight ? "bg-sky-100 text-sky-800" : "bg-sky-500/20 text-sky-300"
-                        }`}
-                      >
-                        Low Impact
-                      </span>
-                    )}
-                  </div>
-                  <div className={`text-xs mt-1 ${subText}`}>
-                    <strong className="text-emerald-500">
-                      {ex.mode === "seconds" ? `${ex.value} sec` : `${ex.value} reps`}
-                    </strong>{" "}
-                    × {isPresetTiered || isMobilityOnly ? totalRounds : ex.sets || 1} sets • {ex.rest}s rest
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEditExTarget({
-                      scope: "detail",
-                      index: idx,
-                      exercise: {
-                        ...ex,
-                        sets: isPresetTiered || isMobilityOnly ? totalRounds : ex.sets || 1,
-                      },
-                    })
-                  }
-                  className={`p-2 rounded-xl shrink-0 transition ${subtleBtn}`}
-                  title="Edit this exercise"
-                  aria-label={`Edit ${ex.name}`}
-                >
-                  <Edit3 className="w-4 h-4 text-cyan-500" />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-2">
-            <button
-              disabled={programLocked}
-              onClick={() => !programLocked && startWorkout()}
-              className={`w-full py-3.5 md:py-4 rounded-2xl font-black text-base md:text-lg flex items-center justify-center gap-2 shadow-2xl transition ${
-                programLocked
-                  ? "bg-slate-600/80 text-white/80 cursor-not-allowed"
-                  : "bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-emerald-500/30 hover:scale-[1.01]"
-              }`}
-            >
-              {programLocked ? (
-                <>
-                  <Lock className="w-5 h-5" /> UNLOCKS AT LEVEL {reqProgramLv}
-                </>
-              ) : (
-                <>
-                  <Play className="w-5 h-5 fill-current" /> START WORKOUT ({activeExercises.length} {activeExercises.length === 1 ? "EXERCISE" : "EXERCISES"} · {queue.length} {queue.length === 1 ? "SET" : "SETS"})
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
+      <WorkoutDetailView
+        animKeyframes={animKeyframes}
+        bmiModal={bmiModal}
+        editExerciseModal={editExerciseModal}
+        activeWorkout={activeWorkout}
+        activeExercises={activeExercises}
+        buildWorkoutQueue={buildWorkoutQueue}
+        totalRounds={totalRounds}
+        effectiveDiffKey={effectiveDiffKey}
+        DIFFICULTIES={DIFFICULTIES}
+        getEffectiveWorkoutExercises={getEffectiveWorkoutExercises}
+        isPresetTiered={isPresetTiered}
+        isMobilityOnly={isMobilityOnly}
+        isPresetCustomized={isPresetCustomized}
+        user={user}
+        userLevel={userLevel}
+        allUnlocked={allUnlocked}
+        isLight={isLight}
+        cardBg={cardBg}
+        subText={subText}
+        subtleBtn={subtleBtn}
+        diffLockMsg={diffLockMsg}
+        setDiffLockMsg={setDiffLockMsg}
+        setPage={setPage}
+        openEditBuilder={openEditBuilder}
+        resetPresetWorkout={resetPresetWorkout}
+        copyShareCode={copyShareCode}
+        copiedCode={copiedCode}
+        deleteCustomWorkout={deleteCustomWorkout}
+        updateStats={updateStats}
+        setEditExTarget={setEditExTarget}
+        startWorkout={startWorkout}
+      />
     );
   }
 

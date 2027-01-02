@@ -112,12 +112,19 @@ export default function AnimatedHome({
   const [compareFriendId, setCompareFriendId] = useState(null);
 
   useEffect(() => {
-    setFit(readJsonStorage(fitnessKey, {}));
-    setFocus(readJsonStorage(focusKey, {}));
-    setHabitsState(readJsonStorage(habitsKey, {}));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setFit(readJsonStorage(fitnessKey, {}));
+      setFocus(readJsonStorage(focusKey, {}));
+      setHabitsState(readJsonStorage(habitsKey, {}));
+    });
     const onFitUpdated = () => setFit(readJsonStorage(fitnessKey, {}));
     window.addEventListener("todo-sync-fitness-updated", onFitUpdated);
-    return () => window.removeEventListener("todo-sync-fitness-updated", onFitUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener("todo-sync-fitness-updated", onFitUpdated);
+    };
   }, [fitnessKey, focusKey, habitsKey]);
 
   useEffect(() => {
@@ -126,17 +133,26 @@ export default function AnimatedHome({
   }, []);
 
   useEffect(() => {
+    let active = true;
     if (!user || isGuest) {
-      setFriendsState({
-        myProfile: null,
-        friends: [],
-        incomingRequests: [],
-        outgoingRequests: [],
+      queueMicrotask(() => {
+        if (!active) return;
+        setFriendsState({
+          myProfile: null,
+          friends: [],
+          incomingRequests: [],
+          outgoingRequests: [],
+        });
       });
-      return;
+      return () => {
+        active = false;
+      };
     }
     const unsub = subscribeFriendsState(user, setFriendsState);
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [user, isGuest]);
 
   useEffect(() => {
@@ -229,7 +245,7 @@ export default function AnimatedHome({
     }
   };
 
-  const hour = new Date().getHours();
+  const [hour] = useState(() => new Date().getHours());
   const greeting = hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
 
   const cardBg = isLight

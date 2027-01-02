@@ -80,21 +80,25 @@ export default class ErrorBoundary extends React.Component {
 export class AnimationErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, prevResetKey: props.resetKey };
   }
 
   static getDerivedStateFromError() {
     return { hasError: true };
   }
 
-  componentDidCatch(error, info) {
-    console.error("[AnimationErrorBoundary]", error, info);
+  static getDerivedStateFromProps(props, state) {
+    if (state.prevResetKey !== props.resetKey) {
+      return {
+        prevResetKey: props.resetKey,
+        hasError: false,
+      };
+    }
+    return null;
   }
 
-  componentDidUpdate(prevProps) {
-    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
-      this.setState({ hasError: false });
-    }
+  componentDidCatch(error, info) {
+    console.error("[AnimationErrorBoundary]", error, info);
   }
 
   render() {
