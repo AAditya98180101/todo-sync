@@ -93,12 +93,13 @@ VITE_FIREBASE_APP_ID=your_firebase_app_id
 ├── .github/workflows/ci.yml      # GitHub Actions CI (lint, test, build)
 ├── .env.example                  # Firebase env variable template
 ├── .gitattributes                # Enforces LF line endings across OSes
+├── firestore.rules               # Cloud Firestore Security Rules
 ├── public/
 │   ├── manifest.json             # PWA manifest
 │   ├── sw.js                     # Offline service worker & chunk recovery
 │   └── .well-known/assetlinks.json
 └── src/
-    ├── App.jsx                   # Desktop workspace & modals
+    ├── App.jsx                   # Desktop workspace & state orchestration
     ├── MobileApp.jsx             # Mobile-first shell & sheets
     ├── ExerciseMode.jsx          # Workouts, timer & custom studio
     ├── CalendarMode.jsx          # English/Nepali (AD/BS) Patro calendar
@@ -106,9 +107,12 @@ VITE_FIREBASE_APP_ID=your_firebase_app_id
     ├── exerciseLibrary.js        # 100+ tiered workout programs
     ├── firebase.js               # Auth & Firestore initialization
     ├── components/
+    │   ├── AppModals.jsx         # Shared desktop/mobile modals & dialogs
+    │   ├── GlassDatePicker.jsx   # Dark-glass date/time popover picker
     │   ├── exercise/
     │   │   ├── ExerciseAnimation.jsx
-    │   │   └── poseRigs.js       # Articulated SVG rigs & props
+    │   │   ├── poseRigs.js       # Barrel re-export for pose rigs
+    │   │   └── rigs/             # Modular articulated SVG rigs (dips, floor, hanging, mobility, standing, wall)
     │   └── ...
     ├── data/
     │   ├── calisthenicsGuide.js  # 60-step skill roadmap
@@ -119,6 +123,8 @@ VITE_FIREBASE_APP_ID=your_firebase_app_id
         ├── poseMatcher.test.js   # Vitest rig & posture integrity suite
         └── ...
 ```
+
+> **Firestore Rules:** Whenever `firestore.rules` is updated, run `firebase deploy --only firestore:rules` to push rule changes to the live Firebase project.
 
 ---
 

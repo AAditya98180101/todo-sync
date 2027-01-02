@@ -137,7 +137,7 @@ export default function AuthExperience({
         aria-modal="true"
         aria-label="Choose theme"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full sm:max-w-xl max-h-[82dvh] rounded-t-3xl sm:rounded-3xl border p-5 overflow-y-auto shadow-2xl animate-page-in outline-none ${
+        className={`w-full sm:max-w-xl max-h-[82dvh] rounded-t-3xl sm:rounded-3xl border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5 overflow-y-auto shadow-2xl animate-page-in outline-none ${
           isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
         }`}
       >

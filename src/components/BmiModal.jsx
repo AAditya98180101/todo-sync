@@ -235,7 +235,7 @@ export default function BmiModal({
         aria-modal="true"
         aria-label="Smart BMI, Calories and Trend"
         onClick={(e) => e.stopPropagation()}
-        className={`ex-sheet-up animate-modal-spring w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden shadow-2xl outline-none ${
+        className={`ex-sheet-up animate-modal-spring w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border-t sm:border flex flex-col max-h-[88dvh] sm:max-h-[90vh] overflow-hidden pb-[env(safe-area-inset-bottom)] sm:pb-0 shadow-2xl outline-none ${
           isLight
             ? "bg-white border-slate-200 text-slate-900"
             : "bg-slate-950/95 border-white/15 text-white"

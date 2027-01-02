@@ -18,6 +18,11 @@ export function useServiceWorkerUpdate() {
       return;
     }
 
+    const isNativeShell = Boolean(
+      window.Capacitor?.isNativePlatform?.() || window.__TAURI_INTERNALS__
+    );
+    if (isNativeShell) return;
+
     const isSecure =
       window.location.protocol === "https:" ||
       window.location.hostname === "localhost" ||

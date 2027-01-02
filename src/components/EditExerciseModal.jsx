@@ -111,7 +111,7 @@ export default function EditExerciseModal({
         aria-label="Edit Exercise"
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 space-y-4 shadow-2xl animate-modal-spring outline-none ${
+        className={`w-full sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 shadow-2xl animate-modal-spring outline-none ${
           isLight ? "bg-white border-slate-200 text-slate-900" : "bg-slate-950 border-white/15 text-white"
         }`}
       >
