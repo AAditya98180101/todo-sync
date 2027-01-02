@@ -1016,7 +1016,7 @@ export default function MobileApp({
           >
             <div className="flex items-center justify-between">
               <div className="text-base font-black">New Task</div>
-              <button type="button" onClick={() => setShowAddSheet(false)} className={`p-1.5 rounded-xl border ${subtleBtn}`}>
+              <button type="button" onClick={() => setShowAddSheet(false)} className={`p-1.5 rounded-xl border ${subtleBtn}`} aria-label="Close new task sheet">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1139,7 +1139,7 @@ export default function MobileApp({
           >
             <div className="flex items-center justify-between">
               <div className="text-base font-black">Shared &amp; Custom Lists</div>
-              <button onClick={() => setShowListSheet(false)} className={`p-1.5 rounded-xl border ${subtleBtn}`}>
+              <button onClick={() => setShowListSheet(false)} className={`p-1.5 rounded-xl border ${subtleBtn}`} aria-label="Close shared and custom lists sheet">
                 <X className="w-4 h-4" />
               </button>
             </div>

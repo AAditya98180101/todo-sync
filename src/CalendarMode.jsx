@@ -825,6 +825,7 @@ export default function CalendarMode({
               <button
                 onClick={jumpToToday}
                 className="px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl bg-white text-slate-900 text-[11px] md:text-xs font-extrabold hover:opacity-90 transition active:scale-95"
+                aria-label="Jump to today"
               >
                 {calSystem === "BS" ? "आज" : "Today"}
               </button>

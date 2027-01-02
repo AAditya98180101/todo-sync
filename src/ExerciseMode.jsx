@@ -1559,6 +1559,7 @@ export default function ExerciseMode({
                     onClick={() => deleteCustomWorkout(activeWorkout)}
                     className="p-2 rounded-xl bg-black/25 hover:bg-rose-600 transition"
                     title={isOwner ? "Delete workout" : "Leave shared workout"}
+                    aria-label={isOwner ? "Delete workout" : "Leave shared workout"}
                   >
                     {isOwner ? <Trash2 className="w-4 h-4" /> : <LogOut className="w-4 h-4" />}
                   </button>

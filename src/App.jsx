@@ -2356,16 +2356,16 @@ export default function App() {
                                   {task.note && <span className="opacity-65 truncate max-w-[200px]">• {task.note}</span>}
                                 </div>
                               </button>
-                              <button onClick={() => openEditTask(task)} className={`p-1.5 rounded-lg opacity-60 hover:opacity-100 ${hoverItem}`} title="Edit task">
+                              <button onClick={() => openEditTask(task)} className={`p-1.5 rounded-lg opacity-60 hover:opacity-100 ${hoverItem}`} title="Edit task" aria-label={`Edit task: ${task.title}`}>
                                 <Edit3 className="w-4 h-4" />
                               </button>
-                              <button onClick={() => toggleTaskField(task, "important")} className={`p-1.5 rounded-lg active:scale-90 transition-transform ${hoverItem}`} title="Toggle important">
+                              <button onClick={() => toggleTaskField(task, "important")} className={`p-1.5 rounded-lg active:scale-90 transition-transform ${hoverItem}`} title="Toggle important" aria-label={task.important ? `Unmark important: ${task.title}` : `Mark important: ${task.title}`}>
                                 <Star
                                   key={task.important ? "imp-on" : "imp-off"}
                                   className={`w-4 h-4 transition-colors ${task.important ? "fill-amber-400 text-amber-400 animate-star-pop" : "opacity-45 hover:opacity-100"}`}
                                 />
                               </button>
-                              <button onClick={() => deleteTask(task)} className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75 hover:opacity-100 active:scale-90 transition-transform" title="Delete task">
+                              <button onClick={() => deleteTask(task)} className="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-500 opacity-75 hover:opacity-100 active:scale-90 transition-transform" title="Delete task" aria-label={`Delete task: ${task.title}`}>
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
@@ -2391,6 +2391,7 @@ export default function App() {
                               onClick={toggleVoice}
                               className={`p-2 rounded-xl transition ${isListening ? "bg-rose-500 text-white animate-pulse" : `${hoverItem} opacity-75`}`}
                               title="Voice input"
+                              aria-label={isListening ? "Stop voice input" : "Start voice input"}
                             >
                               {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                             </button>
@@ -2571,7 +2572,7 @@ export default function App() {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black">Edit Task</h3>
-              <button type="button" onClick={() => setEditingTask(null)} className={`p-1.5 rounded-xl border ${subtleBtn}`}>
+              <button type="button" onClick={() => setEditingTask(null)} className={`p-1.5 rounded-xl border ${subtleBtn}`} aria-label="Close edit task modal">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2700,7 +2701,7 @@ export default function App() {
                 <button onClick={applyRandomTheme} className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 ${subtleBtn}`}>
                   <Shuffle className="w-3.5 h-3.5" /> Surprise
                 </button>
-                <button onClick={() => setShowThemeMenu(false)} className={`p-1.5 rounded-xl ${hoverItem}`}>
+                <button onClick={() => setShowThemeMenu(false)} className={`p-1.5 rounded-xl ${hoverItem}`} aria-label="Close theme studio">
                   <X className="w-4 h-4" />
                 </button>
               </div>
