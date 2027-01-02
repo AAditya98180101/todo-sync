@@ -108,6 +108,7 @@ export default function MobileApp({
   isListening,
   toggleVoice,
   handleAddTask,
+  onQuickAddTask,
   toggleTaskField,
   deleteTask,
   onEditTask,
@@ -467,6 +468,8 @@ export default function MobileApp({
               isLight={isLight}
               isMobile={true}
               tasks={tasks}
+              customLists={customLists}
+              onQuickAddTask={onQuickAddTask}
               notifyExternal={notifyExternal}
               playAlarmSound={playAlarmChime}
               privacyReady={privacyReady}

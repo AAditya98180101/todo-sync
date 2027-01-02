@@ -1178,6 +1178,36 @@ export default function App() {
     }
   };
 
+  const handleQuickAddTask = async (rawTitle) => {
+    const title = String(rawTitle || "").trim();
+    if (!title) return "";
+    const payload = {
+      title,
+      completed: false,
+      important: false,
+      myDay: true,
+      dueDate: "",
+      alarmAt: "",
+      repeat: "",
+      note: "",
+      listId: "",
+      userId: user?.uid || "guest",
+      createdAt: Date.now(),
+    };
+    if (isGuest) {
+      const id = `g-${Date.now()}`;
+      saveGuestTasks([{ ...payload, id }, ...tasks]);
+      showToast(`Added & linked "${title}"`);
+      return id;
+    }
+    if (user) {
+      const ref = await addDoc(collection(db, "tasks"), payload);
+      showToast(`Added & linked "${title}"`);
+      return ref.id;
+    }
+    return "";
+  };
+
   // Toggle task field WITH true recurrence support!
   const toggleTaskField = async (task, field) => {
     const nextVal = !task[field];
@@ -1657,6 +1687,7 @@ export default function App() {
           handleExportCsv={handleExportCsv}
           handleImportBackupFile={handleImportBackupFile}
           onConvertNoteToTask={handleConvertNoteToTask}
+          onQuickAddTask={handleQuickAddTask}
           guestMigrationCount={guestMigrationCount}
           onMigrateGuestData={handleMigrateGuestData}
           onDismissGuestMigration={dismissGuestMigration}
@@ -2246,6 +2277,8 @@ export default function App() {
                     isLight={isLight}
                     isMobile={false}
                     tasks={tasks}
+                    customLists={customLists}
+                    onQuickAddTask={handleQuickAddTask}
                     notifyExternal={notifyExternal}
                     playAlarmSound={playAlarmChime}
                     privacyReady={privacyReady}

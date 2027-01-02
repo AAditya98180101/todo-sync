@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { getTodayKey, getLastNDays } from "./utils/date";
 import GlassSelect from "./components/GlassSelect";
+import TaskLinkDropdown from "./components/TaskLinkDropdown";
 import {
   getLeaderboardWorkouts,
   mergeCloudAndLocalPending,
@@ -63,6 +64,8 @@ export function FocusMode({
   isGuest = false,
   isLight = false,
   tasks = [],
+  customLists = [],
+  onQuickAddTask,
   notifyExternal,
   playAlarmSound,
   privacyReady = false,
@@ -446,23 +449,14 @@ export function FocusMode({
             </div>
           </div>
 
-          <GlassSelect
+          <TaskLinkDropdown
+            tasks={tasks}
+            customLists={customLists}
             value={linkedTaskId}
             onChange={(val) => setLinkedTaskId(String(val))}
-            ariaLabel="Link a task"
+            onQuickAddTask={onQuickAddTask}
             isLight={isLight}
-            accent="cyan"
-            fullWidth
             className="mt-2.5 md:mt-3 max-w-sm"
-            buttonClassName={`w-full px-3.5 md:px-4 py-2 rounded-xl border text-xs font-semibold outline-none ${
-              isLight ? "bg-slate-100 border-slate-300 text-slate-900" : "bg-white/10 border-white/15 text-white"
-            }`}
-            options={[
-              { value: "", label: "Link a task (optional)..." },
-              ...tasks
-                .filter((t) => !t.completed)
-                .map((t) => ({ value: t.id, label: `🎯 ${t.title}` })),
-            ]}
           />
 
           <div className="flex items-center gap-2.5 md:gap-3 mt-3 md:mt-3.5 w-full max-w-sm">
