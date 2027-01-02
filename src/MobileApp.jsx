@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import UserAvatar from "./components/UserAvatar";
 import ErrorBoundary from "./components/ErrorBoundary";
+import GlassSelect from "./components/GlassSelect";
 import { getTodayKey, getDateKeyOffset, normalizeRepeat, repeatLabel } from "./utils/date";
 import { useHistoryOverlay } from "./utils/backNavigation";
 
@@ -1066,22 +1067,27 @@ export default function MobileApp({
               >
                 Tomorrow
               </button>
-              <select
+              <GlassSelect
                 value={normalizeRepeat(repeatInput)}
-                onChange={(e) => setRepeatInput(e.target.value)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border outline-none ${
+                onChange={(val) => setRepeatInput(String(val))}
+                ariaLabel="Repeat frequency"
+                isLight={isLight}
+                accent="violet"
+                align="right"
+                options={[
+                  { value: "", label: "No Repeat" },
+                  { value: "daily", label: "Daily" },
+                  { value: "weekdays", label: "Weekdays" },
+                  { value: "weekly", label: "Weekly" },
+                  { value: "monthly", label: "Monthly" },
+                ]}
+                buttonClassName={`px-3 py-1.5 rounded-full text-xs font-bold border outline-none ${
                   normalizeRepeat(repeatInput)
                     ? "bg-violet-600 text-white border-violet-600"
                     : subtleBtn
                 }`}
-                aria-label="Repeat frequency"
-              >
-                <option value="" className="text-slate-900">No Repeat</option>
-                <option value="daily" className="text-slate-900">Daily</option>
-                <option value="weekdays" className="text-slate-900">Weekdays</option>
-                <option value="weekly" className="text-slate-900">Weekly</option>
-                <option value="monthly" className="text-slate-900">Monthly</option>
-              </select>
+                menuClassName="min-w-[8.5rem]"
+              />
             </div>
 
             <div className="space-y-2.5">

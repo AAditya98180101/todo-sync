@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Check, Pause, Play, RotateCcw, Upload, X } from "lucide-react";
 import ExerciseVisual from "./ExerciseVisual";
+import GlassSelect from "./GlassSelect";
 import { POSE_OPTIONS, STUDIO_CATEGORIES } from "../exerciseLibrary";
 import { compressImageFile } from "../utils/image";
 
@@ -172,47 +173,57 @@ export default function EditExerciseModal({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div>
+            <div className="min-w-0">
               <label className="text-[11px] font-bold opacity-70 block mb-1">Category</label>
-              <select
+              <GlassSelect
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
-              >
-                {STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => (
-                  <option key={c} value={c} className="text-slate-900">
-                    {c}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setCategory(String(val))}
+                ariaLabel="Exercise category"
+                isLight={isLight}
+                accent="emerald"
+                fullWidth
+                options={STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => ({
+                  value: c,
+                  label: c,
+                }))}
+                buttonClassName={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
+              />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="text-[11px] font-bold opacity-70 block mb-1">Difficulty</label>
-              <select
+              <GlassSelect
                 value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-xs font-bold capitalize outline-none ${inputCls}`}
-              >
-                {["easy", "medium", "hard"].map((d) => (
-                  <option key={d} value={d} className="text-slate-900">
-                    {d}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setDifficulty(String(val))}
+                ariaLabel="Exercise difficulty"
+                isLight={isLight}
+                accent="emerald"
+                align="right"
+                fullWidth
+                options={["easy", "medium", "hard"].map((d) => ({
+                  value: d,
+                  label: d.charAt(0).toUpperCase() + d.slice(1),
+                }))}
+                buttonClassName={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div>
+            <div className="min-w-0">
               <label className="text-[11px] font-bold opacity-70 block mb-1">Mode</label>
-              <select
+              <GlassSelect
                 value={mode}
-                onChange={(e) => setMode(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
-              >
-                <option value="reps" className="text-slate-900">Reps</option>
-                <option value="seconds" className="text-slate-900">Seconds</option>
-              </select>
+                onChange={(val) => setMode(String(val))}
+                ariaLabel="Exercise mode"
+                isLight={isLight}
+                accent="emerald"
+                fullWidth
+                options={[
+                  { value: "reps", label: "Reps" },
+                  { value: "seconds", label: "Seconds" },
+                ]}
+                buttonClassName={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
+              />
             </div>
             <div>
               <label className="text-[11px] font-bold opacity-70 block mb-1">
@@ -249,19 +260,19 @@ export default function EditExerciseModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
+            <div className="min-w-0">
               <label className="text-[11px] font-bold opacity-70 block mb-1">Animation Pose</label>
-              <select
+              <GlassSelect
                 value={pose}
-                onChange={(e) => setPose(e.target.value)}
-                className={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
-              >
-                {POSE_OPTIONS.map((p) => (
-                  <option key={p.id} value={p.id} className="text-slate-900">
-                    {p.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setPose(String(val))}
+                ariaLabel="Animation pose"
+                isLight={isLight}
+                accent="emerald"
+                placement="top"
+                fullWidth
+                options={POSE_OPTIONS.map((p) => ({ value: p.id, label: p.label }))}
+                buttonClassName={`w-full px-3 py-2 rounded-xl border text-xs font-bold outline-none ${inputCls}`}
+              />
             </div>
             <div className="flex flex-col justify-end">
               <label className="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer select-none">

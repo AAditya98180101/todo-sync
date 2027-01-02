@@ -36,6 +36,7 @@ import {
 } from "./utils/date";
 import { mergeCloudAndLocalPending, readJsonStorage, writeJsonStorage } from "./utils/offlineSync";
 import { getFitnessStorageKey } from "./utils/xpSync";
+import GlassSelect from "./components/GlassSelect";
 
 // ---------------- 5 GLOWING CALENDAR THEMES ----------------
 const CAL_THEMES = {
@@ -641,7 +642,7 @@ export default function CalendarMode({
       : "cal-pop-in";
 
   return (
-    <div className="flex-1 h-full overflow-y-auto overscroll-contain px-3 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
+    <div className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden overscroll-contain px-3 md:px-6 py-2.5 md:py-4 pb-6 md:pb-24">
       <style>{`
         @keyframes calFadeIn {
           from { opacity: 0; transform: translateY(8px); }
@@ -692,11 +693,13 @@ export default function CalendarMode({
         }
       `}</style>
 
-      <div className="max-w-6xl mx-auto space-y-3 md:space-y-5">
+      <div className="w-full max-w-6xl mx-auto min-w-0 space-y-3 md:space-y-5">
         {/* Top Hero Bar */}
-        <div className={`relative overflow-hidden rounded-2xl md:rounded-3xl p-3 md:p-6 bg-gradient-to-r ${theme.grad} text-white shadow-xl`}>
-          <div className="cal-hero-shimmer" />
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 md:gap-4">
+        <div className={`relative z-20 rounded-2xl md:rounded-3xl p-3 md:p-5 xl:p-6 bg-gradient-to-r ${theme.grad} text-white shadow-xl`}>
+          <div className="absolute inset-0 overflow-hidden rounded-2xl md:rounded-3xl pointer-events-none">
+            <div className="cal-hero-shimmer" />
+          </div>
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 md:gap-4 min-w-0">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wider bg-black/20 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full w-fit mb-1 md:mb-2">
                 <Sparkles className="w-3 h-3 md:w-3.5 md:h-3.5 cal-float" />
@@ -712,7 +715,7 @@ export default function CalendarMode({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5 md:gap-2 w-full md:w-auto min-w-0">
               <div className="flex items-center bg-black/30 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-extrabold">
                 <button
                   onClick={() => {
@@ -759,40 +762,44 @@ export default function CalendarMode({
               </div>
 
               <div className="flex items-center gap-1 bg-black/25 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-bold">
-                <select
-                  aria-label="Select month"
+                <GlassSelect
+                  ariaLabel="Select month"
                   value={calSystem === "BS" ? bsMonth : viewMonth}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    if (calSystem === "BS") setBsMonth(val);
-                    else setViewMonth(val);
+                  onChange={(val) => {
+                    const num = Number(val);
+                    if (calSystem === "BS") setBsMonth(num);
+                    else setViewMonth(num);
                     triggerAnim("pop");
                   }}
-                  className="bg-transparent text-white font-bold px-1.5 py-1 rounded-lg outline-none cursor-pointer"
-                >
-                  {(calSystem === "BS" ? BS_MONTHS_NP : MONTHS_EN).map((mName, idx) => (
-                    <option key={mName} value={idx} className="text-slate-900">
-                      {calSystem === "BS" ? mName : mName.slice(0, 3)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Select year"
+                  options={(calSystem === "BS" ? BS_MONTHS_NP : MONTHS_EN).map((mName, idx) => ({
+                    value: idx,
+                    label: mName,
+                    displayLabel: calSystem === "BS" ? mName : mName.slice(0, 3),
+                  }))}
+                  accent="amber"
+                  keepDarkSurface
+                  buttonClassName="px-2 py-1 rounded-lg bg-transparent hover:bg-white/10 text-white font-bold text-[11px] md:text-xs"
+                  menuClassName="min-w-[9rem]"
+                />
+                <GlassSelect
+                  ariaLabel="Select year"
                   value={calSystem === "BS" ? bsYear : viewYear}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    if (calSystem === "BS") setBsYear(val);
-                    else setViewYear(val);
+                  onChange={(val) => {
+                    const num = Number(val);
+                    if (calSystem === "BS") setBsYear(num);
+                    else setViewYear(num);
                     triggerAnim("pop");
                   }}
-                  className="bg-transparent text-white font-extrabold px-1.5 py-1 rounded-lg outline-none cursor-pointer"
-                >
-                  {(calSystem === "BS" ? BS_YEARS : AD_YEARS).map((yr) => (
-                    <option key={yr} value={yr} className="text-slate-900">
-                      {calSystem === "BS" ? `${toNpDigits(yr)} (${yr})` : yr}
-                    </option>
-                  ))}
-                </select>
+                  options={(calSystem === "BS" ? BS_YEARS : AD_YEARS).map((yr) => ({
+                    value: yr,
+                    label: calSystem === "BS" ? `${toNpDigits(yr)} (${yr})` : String(yr),
+                  }))}
+                  accent="amber"
+                  keepDarkSurface
+                  align="right"
+                  buttonClassName="px-2 py-1 rounded-lg bg-transparent hover:bg-white/10 text-white font-extrabold text-[11px] md:text-xs tabular-nums"
+                  menuClassName={calSystem === "BS" ? "min-w-[9rem]" : "min-w-[6.5rem]"}
+                />
               </div>
 
               <div className="flex items-center bg-black/25 p-0.5 md:p-1 rounded-xl text-[11px] md:text-xs font-bold">
@@ -868,9 +875,9 @@ export default function CalendarMode({
         </div>
 
         {/* Main 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-5">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-4 xl:gap-5 min-w-0">
           {/* LEFT: Month Grid */}
-          <div className={`lg:col-span-7 rounded-2xl md:rounded-3xl border p-2.5 md:p-5 ${cardBg}`}>
+          <div className={`lg:col-span-7 min-w-0 rounded-2xl md:rounded-3xl border p-2.5 md:p-4 xl:p-5 ${cardBg}`}>
             <div className="grid grid-cols-7 text-center mb-1 md:mb-2">
               {(calSystem === "BS" ? WEEKDAYS_NP : WEEKDAYS_EN).map((w, i) => (
                 <div
@@ -884,9 +891,9 @@ export default function CalendarMode({
               ))}
             </div>
 
-            <div key={`${calSystem}-${monthAnimKey}`} className={`grid grid-cols-7 gap-1 md:gap-2 ${gridAnimClass}`}>
+            <div key={`${calSystem}-${monthAnimKey}`} className={`grid grid-cols-7 gap-1 md:gap-2 min-w-0 ${gridAnimClass}`}>
               {cells.map((cell, idx) => {
-                if (!cell) return <div key={`empty-${idx}`} className="h-10 md:h-16" />;
+                if (!cell) return <div key={`empty-${idx}`} className="h-10 md:h-16 min-w-0" />;
                 const key = cell.adKey;
                 const isToday = key === todayKey;
                 const isSelected = key === selectedDate;
@@ -900,7 +907,7 @@ export default function CalendarMode({
                     key={key}
                     onClick={() => setSelectedDate(key)}
                     style={{ animationDelay: `${Math.min(idx * 9, 260)}ms` }}
-                    className={`cal-cell-pop h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-[0.98] ${
+                    className={`cal-cell-pop min-w-0 h-10 md:h-16 rounded-xl md:rounded-2xl border p-1 md:p-1.5 flex flex-col justify-between transition duration-150 hover:scale-[1.03] active:scale-[0.98] ${
                       isSelected
                         ? `ring-2 ${theme.ring} animate-date-spring`
                         : isToday
@@ -971,7 +978,7 @@ export default function CalendarMode({
           </div>
 
           {/* RIGHT: Selected Day Details + Add Event */}
-          <div className={`lg:col-span-5 rounded-2xl md:rounded-3xl border p-3.5 md:p-5 flex flex-col gap-3 md:gap-4 ${cardBg}`}>
+          <div className={`lg:col-span-5 min-w-0 rounded-2xl md:rounded-3xl border p-3.5 md:p-4 xl:p-5 flex flex-col gap-3 md:gap-4 ${cardBg}`}>
             <div key={`sel-${selectedDate}`} className="flex items-start justify-between gap-2 cal-anim">
               <div className="min-w-0">
                 <div className={`text-[10px] md:text-xs font-bold uppercase tracking-wider ${subText}`}>Selected Date</div>
@@ -1105,7 +1112,7 @@ export default function CalendarMode({
                   placeholder="Event name (e.g., Exam, Birthday)"
                   className={`w-full px-3 md:px-3.5 py-2 md:py-2.5 rounded-xl border text-xs md:text-sm outline-none ${inputCls}`}
                 />
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 min-w-0">
                   <div className="min-w-0 space-y-1">
                     <label
                       htmlFor="cal-ev-time"
@@ -1129,19 +1136,18 @@ export default function CalendarMode({
                     >
                       <Tag className="w-3 h-3 text-violet-400" /> Tag
                     </label>
-                    <select
+                    <GlassSelect
                       id="cal-ev-tag"
+                      ariaLabel="Event tag"
                       value={evColor}
-                      onChange={(e) => setEvColor(e.target.value)}
-                      aria-label="Event tag"
-                      className={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs outline-none ${inputCls}`}
-                    >
-                      {EVENT_COLORS.map((c) => (
-                        <option key={c.id} value={c.id} className="text-slate-900">
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setEvColor(String(val))}
+                      options={EVENT_COLORS.map((c) => ({ value: c.id, label: c.label }))}
+                      isLight={isLight}
+                      accent="amber"
+                      align="right"
+                      fullWidth
+                      buttonClassName={`w-full min-w-0 px-2.5 md:px-3 py-2 rounded-xl border text-xs font-semibold outline-none ${inputCls}`}
+                    />
                   </div>
                 </div>
                 <input

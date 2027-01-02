@@ -118,6 +118,7 @@ import {
   useHistoryOverlay,
 } from "./utils/backNavigation";
 import AuthExperience from "./components/AuthExperience";
+import GlassSelect from "./components/GlassSelect";
 import { THEMES, THEME_CATEGORIES, getPatternStyle } from "./data/themes";
 
 const MobileApp = lazy(() => import("./MobileApp"));
@@ -2440,24 +2441,29 @@ export default function App() {
                             </label>
                             <div className="flex items-center gap-1">
                               <Repeat className="w-3.5 h-3.5 opacity-70" />
-                              <select
+                              <GlassSelect
                                 value={normalizeRepeat(repeatInput)}
-                                onChange={(e) => setRepeatInput(e.target.value)}
-                                className={`px-2 py-1 rounded-lg border text-xs font-semibold outline-none ${
+                                onChange={(val) => setRepeatInput(String(val))}
+                                ariaLabel="Repeat frequency"
+                                isLight={isLight}
+                                accent="violet"
+                                align="right"
+                                options={[
+                                  { value: "", label: "No Repeat" },
+                                  { value: "daily", label: "Daily" },
+                                  { value: "weekdays", label: "Weekdays" },
+                                  { value: "weekly", label: "Weekly" },
+                                  { value: "monthly", label: "Monthly" },
+                                ]}
+                                buttonClassName={`px-2 py-1 rounded-lg border text-xs font-semibold outline-none ${
                                   normalizeRepeat(repeatInput)
                                     ? "bg-violet-600 text-white border-violet-600"
                                     : isLight
                                     ? "bg-slate-100 border-slate-300 text-slate-800"
                                     : "bg-white/5 border-white/15 text-white"
                                 }`}
-                                aria-label="Repeat frequency"
-                              >
-                                <option value="" className="text-slate-900">No Repeat</option>
-                                <option value="daily" className="text-slate-900">Daily</option>
-                                <option value="weekdays" className="text-slate-900">Weekdays</option>
-                                <option value="weekly" className="text-slate-900">Weekly</option>
-                                <option value="monthly" className="text-slate-900">Monthly</option>
-                              </select>
+                                menuClassName="min-w-[8.5rem]"
+                              />
                             </div>
                           </div>
                         </div>
@@ -2609,19 +2615,25 @@ export default function App() {
                 </div>
                 <div className="min-w-0">
                   <label className="text-[11px] font-bold uppercase opacity-65 block mb-1">Repeat</label>
-                  <select
+                  <GlassSelect
                     value={editRepeat}
-                    onChange={(e) => setEditRepeat(e.target.value)}
-                    className={`w-full min-w-0 px-2.5 py-2 rounded-xl border text-xs outline-none ${
-                      isLight ? "bg-slate-50 border-slate-300" : "bg-white/5 border-white/15"
+                    onChange={(val) => setEditRepeat(String(val))}
+                    ariaLabel="Repeat frequency"
+                    isLight={isLight}
+                    accent="violet"
+                    align="right"
+                    fullWidth
+                    options={[
+                      { value: "", label: "None" },
+                      { value: "daily", label: "Daily" },
+                      { value: "weekdays", label: "Weekdays" },
+                      { value: "weekly", label: "Weekly" },
+                      { value: "monthly", label: "Monthly" },
+                    ]}
+                    buttonClassName={`w-full min-w-0 px-2.5 py-2 rounded-xl border text-xs font-semibold outline-none ${
+                      isLight ? "bg-slate-50 border-slate-300 text-slate-900" : "bg-white/5 border-white/15 text-white"
                     }`}
-                  >
-                    <option value="" className="text-slate-900">None</option>
-                    <option value="daily" className="text-slate-900">Daily</option>
-                    <option value="weekdays" className="text-slate-900">Weekdays</option>
-                    <option value="weekly" className="text-slate-900">Weekly</option>
-                    <option value="monthly" className="text-slate-900">Monthly</option>
-                  </select>
+                  />
                 </div>
               </div>
 

@@ -35,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { getTodayKey, getLastNDays } from "./utils/date";
+import GlassSelect from "./components/GlassSelect";
 import {
   getLeaderboardWorkouts,
   mergeCloudAndLocalPending,
@@ -445,22 +446,24 @@ export function FocusMode({
             </div>
           </div>
 
-          <select
+          <GlassSelect
             value={linkedTaskId}
-            onChange={(e) => setLinkedTaskId(e.target.value)}
-            className={`mt-2.5 md:mt-3 w-full max-w-sm px-3.5 md:px-4 py-2 rounded-xl border text-xs font-semibold outline-none ${
+            onChange={(val) => setLinkedTaskId(String(val))}
+            ariaLabel="Link a task"
+            isLight={isLight}
+            accent="cyan"
+            fullWidth
+            className="mt-2.5 md:mt-3 max-w-sm"
+            buttonClassName={`w-full px-3.5 md:px-4 py-2 rounded-xl border text-xs font-semibold outline-none ${
               isLight ? "bg-slate-100 border-slate-300 text-slate-900" : "bg-white/10 border-white/15 text-white"
             }`}
-          >
-            <option value="" className="text-slate-900">Link a task (optional)...</option>
-            {tasks
-              .filter((t) => !t.completed)
-              .map((t) => (
-                <option key={t.id} value={t.id} className="text-slate-900">
-                  🎯 {t.title}
-                </option>
-              ))}
-          </select>
+            options={[
+              { value: "", label: "Link a task (optional)..." },
+              ...tasks
+                .filter((t) => !t.completed)
+                .map((t) => ({ value: t.id, label: `🎯 ${t.title}` })),
+            ]}
+          />
 
           <div className="flex items-center gap-2.5 md:gap-3 mt-3 md:mt-3.5 w-full max-w-sm">
             <button
@@ -752,19 +755,24 @@ export function HabitsMode({ user, isGuest = false, isLight = false }) {
           </div>
 
           <form onSubmit={addHabit} className="flex flex-wrap gap-2">
-            <select
+            <GlassSelect
               value={newEmoji}
-              onChange={(e) => setNewEmoji(e.target.value)}
-              className={`px-2.5 md:px-3 py-2 rounded-xl border text-sm outline-none shrink-0 ${
-                isLight ? "bg-slate-100 border-slate-300" : "bg-white/10 border-white/15"
+              onChange={(val) => setNewEmoji(String(val))}
+              ariaLabel="Habit icon"
+              isLight={isLight}
+              accent="emerald"
+              placement="top"
+              showCheck={false}
+              options={["⭐", "📖", "💧", "🧘", "💻", "🏃", "🥗", "😴", "🎯"].map((em) => ({
+                value: em,
+                label: em,
+              }))}
+              buttonClassName={`px-2.5 md:px-3 py-2 rounded-xl border text-sm outline-none shrink-0 ${
+                isLight ? "bg-slate-100 border-slate-300 text-slate-900" : "bg-white/10 border-white/15 text-white"
               }`}
-            >
-              {["⭐", "📖", "💧", "🧘", "💻", "🏃", "🥗", "😴", "🎯"].map((em) => (
-                <option key={em} value={em} className="text-slate-900">
-                  {em}
-                </option>
-              ))}
-            </select>
+              menuClassName="min-w-[4.5rem]"
+              optionClassName="justify-center text-base py-1.5"
+            />
             <input
               value={newHabit}
               onChange={(e) => setNewHabit(e.target.value)}

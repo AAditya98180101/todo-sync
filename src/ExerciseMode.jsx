@@ -27,6 +27,7 @@ import ExerciseAnimation from "./components/exercise/ExerciseAnimation";
 import ViewSkeleton from "./components/ViewSkeleton";
 import { AnimationErrorBoundary } from "./components/ErrorBoundary";
 import BmiModal from "./components/BmiModal";
+import GlassSelect from "./components/GlassSelect";
 import { calculateBmiData } from "./utils/bmi";
 import { playWorkoutBeep } from "./utils/audio";
 import { getTodayKey, formatLocalDateKey } from "./utils/date";
@@ -1782,17 +1783,19 @@ export default function ExerciseMode({
                 placeholder="Workout name (e.g., Morning Full Body)"
                 className={`md:col-span-2 px-3.5 md:px-4 py-2.5 rounded-xl border text-sm font-semibold outline-none disabled:opacity-70 min-w-0 ${inputCls}`}
               />
-              <select
+              <GlassSelect
                 value={builderTag}
-                onChange={(e) => setBuilderTag(e.target.value)}
-                className={`px-3.5 md:px-4 py-2.5 rounded-xl border text-sm outline-none ${inputCls}`}
-              >
-                {STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => (
-                  <option key={c} value={c} className="text-slate-900">
-                    {c}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setBuilderTag(String(val))}
+                ariaLabel="Workout category"
+                isLight={isLight}
+                accent="emerald"
+                fullWidth
+                options={STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => ({
+                  value: c,
+                  label: c,
+                }))}
+                buttonClassName={`w-full px-3.5 md:px-4 py-2.5 rounded-xl border text-sm font-semibold outline-none ${inputCls}`}
+              />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`text-xs font-bold mr-1 ${subText}`}>Cover Theme:</span>
@@ -1959,28 +1962,35 @@ export default function ExerciseMode({
                       placeholder="Exercise name (e.g., Pull-ups)"
                       className={`px-3.5 py-2.5 rounded-xl border text-sm outline-none ${inputCls}`}
                     />
-                    <select
+                    <GlassSelect
                       value={exMuscle}
-                      onChange={(e) => setExMuscle(e.target.value)}
-                      className={`px-3.5 py-2.5 rounded-xl border text-sm outline-none ${inputCls}`}
-                    >
-                      {STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => (
-                        <option key={c} value={c} className="text-slate-900">
-                          Category: {c}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setExMuscle(String(val))}
+                      ariaLabel="Exercise category"
+                      isLight={isLight}
+                      accent="emerald"
+                      fullWidth
+                      options={STUDIO_CATEGORIES.filter((c) => c !== "All").map((c) => ({
+                        value: c,
+                        label: `Category: ${c}`,
+                      }))}
+                      buttonClassName={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-semibold outline-none ${inputCls}`}
+                    />
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <select
+                    <GlassSelect
                       value={exMode}
-                      onChange={(e) => setExMode(e.target.value)}
-                      className={`px-3 py-2 rounded-xl border text-sm outline-none ${inputCls}`}
-                    >
-                      <option value="reps" className="text-slate-900">Reps</option>
-                      <option value="seconds" className="text-slate-900">Seconds</option>
-                    </select>
+                      onChange={(val) => setExMode(String(val))}
+                      ariaLabel="Exercise mode"
+                      isLight={isLight}
+                      accent="emerald"
+                      fullWidth
+                      options={[
+                        { value: "reps", label: "Reps" },
+                        { value: "seconds", label: "Seconds" },
+                      ]}
+                      buttonClassName={`w-full px-3 py-2 rounded-xl border text-sm font-semibold outline-none ${inputCls}`}
+                    />
                     <input
                       type="number"
                       min="1"
@@ -2008,17 +2018,19 @@ export default function ExerciseMode({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <select
+                    <GlassSelect
                       value={exPose}
-                      onChange={(e) => setExPose(e.target.value)}
-                      className={`px-3.5 py-2.5 rounded-xl border text-sm outline-none ${inputCls}`}
-                    >
-                      {POSE_OPTIONS.map((p) => (
-                        <option key={p.id} value={p.id} className="text-slate-900">
-                          Animation: {p.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setExPose(String(val))}
+                      ariaLabel="Exercise animation pose"
+                      isLight={isLight}
+                      accent="emerald"
+                      fullWidth
+                      options={POSE_OPTIONS.map((p) => ({
+                        value: p.id,
+                        label: `Animation: ${p.label}`,
+                      }))}
+                      buttonClassName={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-semibold outline-none ${inputCls}`}
+                    />
                     <label
                       className={`flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed text-xs font-bold cursor-pointer transition ${
                         isLight
